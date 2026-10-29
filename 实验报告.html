@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<title>实验报告</title>
+<style>
+@page { size: A4; margin: 18mm 16mm 16mm 16mm; }
+html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+body {
+  font-family: "Noto Sans CJK SC","Noto Sans CJK","Source Han Sans SC",
+               "WenQuanYi Zen Hei","Microsoft YaHei",sans-serif;
+  font-size: 10.5pt; line-height: 1.62; color: #1a1d21; max-width: 100%;
+}
+h1 { font-size: 20pt; color:#0f3b63; border-bottom:3px solid #0f3b63;
+     padding-bottom:6px; margin: 0 0 14px; letter-spacing:.5px; }
+h2 { font-size: 14pt; color:#12507f; margin-top:26px; padding-left:9px;
+     border-left:5px solid #2b7bbd; page-break-after: avoid; }
+h3 { font-size: 11.8pt; color:#1c5f92; margin-top:18px; page-break-after: avoid; }
+h4 { font-size: 10.8pt; color:#2b7bbd; margin-top:14px; page-break-after: avoid; }
+p { margin: .55em 0; text-align: justify; }
+code { font-family:"JetBrains Mono","DejaVu Sans Mono",Consolas,monospace;
+       background:#f0f4f8; color:#b03060; padding:1px 4px; border-radius:3px;
+       font-size: 9pt; }
+pre { background:#f6f8fa; border:1px solid #dde3ea; border-left:4px solid #2b7bbd;
+      border-radius:4px; padding:9px 12px; overflow-x:auto; page-break-inside:avoid;
+      margin: 10px 0; }
+pre code { background:none; color:#24292f; padding:0; font-size:8.6pt; line-height:1.45; }
+table { border-collapse: collapse; width:100%; margin:11px 0; font-size:9.3pt;
+        page-break-inside: avoid; }
+th { background:#e8eff7; color:#0f3b63; font-weight:600; border:1px solid #c3d3e3;
+     padding:6px 8px; }
+td { border:1px solid #d6dfe8; padding:5px 8px; vertical-align: top; }
+/* 防止含长 ASCII 字符串（如命令、登录号）的单元格把其它列挤成一条窄缝 */
+td, th { overflow-wrap: break-word; }
+td code, th code { overflow-wrap: anywhere; }
+td:first-child { min-width: 5.8em; }
+tr:nth-child(even) td { background:#fafcfe; }
+blockquote { margin:10px 0; padding:8px 14px; background:#fff8e6;
+             border-left:4px solid #e0a800; color:#5c4700; border-radius:0 4px 4px 0; }
+hr { border:none; border-top:1px solid #dfe6ee; margin:22px 0; }
+ul,ol { margin:.5em 0 .5em 1.4em; padding:0; }
+li { margin:.22em 0; }
+li.sub { list-style-type: circle; margin-left: 1.3em; }
+a { color:#1a6fbf; text-decoration:none; word-break: break-all; }
+strong { color:#0f3b63; }
+</style></head>
+<body>
+<h1>生物医学大数据数据库检索综合实验报告</h1>
+<p><strong>题目：从基因到小分子配体——NM_005406.3 在 GenBank / UniProt / PDB / PubChem 四个数据库中的跨库检索与数据挖掘</strong></p>
+<table><thead><tr><th style="text-align:left">项目</th><th style="text-align:left">内容</th></tr></thead><tbody><tr><td style="text-align:left">实验对象</td><td style="text-align:left">核酸序列 <strong>NM_005406.3</strong></td></tr><tr><td style="text-align:left">涉及数据库</td><td style="text-align:left">NCBI GenBank、UniProtKB、RCSB PDB、PubChem</td></tr><tr><td style="text-align:left">检索链条</td><td style="text-align:left">核酸序列 → 基因 → 蛋白 → 三维结构 → 结合配体 → 化合物性质</td></tr><tr><td style="text-align:left">实验环境</td><td style="text-align:left">Linux (x86_64)、Python 3.15、curl、Google Chrome (PDF 渲染)</td></tr><tr><td style="text-align:left">数据获取方式</td><td style="text-align:left">各数据库官方 REST API（可复现脚本随附）</td></tr><tr><td style="text-align:left">报告生成日期</td><td style="text-align:left">见文末「文件清单」中文件的时间戳</td></tr></tbody></table>
+<hr/>
+<h2>一、实验目的</h2>
+<ol>
+<li>掌握 GenBank 核酸序列数据库的检索、FASTA / GenBank 两种格式的下载方法，并能逐字段解读 GenBank 平面文件（flat file）中 LOCUS、DEFINITION、ACCESSION、VERSION、KEYWORDS、SOURCE、REFERENCE、COMMENT、FEATURES、ORIGIN 等主要字段的生物学含义。</li>
+<li>学会从一条 mRNA 记录（NM_005406.3）回溯到其编码基因（gene），并理解 mRNA、CDS、蛋白产物三者的坐标与长度换算关系。</li>
+<li>掌握 UniProtKB 的检索与使用，能为指定基因找到人源（Homo sapiens）经人工审阅（reviewed / Swiss-Prot）的规范条目，获取蛋白中英文名称、序列、分子量、结构域与功能注释，并下载 FASTA 序列。</li>
+<li>掌握 RCSB PDB 的结构检索与筛选，能按实验方法（X-ray）、分辨率、是否含配体等条件筛选晶体复合物结构，正确理解「分辨率」与结构质量的关系，并下载 PDB / mmCIF 结构文件与配体化学组分字典。</li>
+<li>掌握从 PDB 配体（三字母化学组分代码）到 PubChem 化合物（CID）的映射方法，能获取分子量、分子式、SMILES 等分子描述符，并下载 SDF 结构文件。</li>
+<li>训练「跨库数据串联」的数据整合能力：把分散在四个异构数据库中的记录，用统一的生物学实体标识符（Accession / GeneID / UniProt AC / PDB ID / CCD ID / CID / InChIKey）连接成一条可追溯的证据链。</li>
+</ol>
+<hr/>
+<h2>二、实验环境与工具</h2>
+<h3>2.1 软硬件环境</h3>
+<table><thead><tr><th style="text-align:left">类别</th><th style="text-align:left">配置</th></tr></thead><tbody><tr><td style="text-align:left">操作系统</td><td style="text-align:left">Linux x86_64</td></tr><tr><td style="text-align:left">Python</td><td style="text-align:left">3.15（仅使用标准库 <code>urllib</code> / <code>json</code> / <code>re</code> / <code>hashlib</code>，无第三方依赖）</td></tr><tr><td style="text-align:left">命令行工具</td><td style="text-align:left"><code>curl</code>、<code>wget</code>、<code>awk</code>、<code>grep</code>、<code>diff</code>、<code>sha256sum</code></td></tr><tr><td style="text-align:left">报告渲染</td><td style="text-align:left">Google Chrome headless（HTML → PDF）</td></tr><tr><td style="text-align:left">中文支持</td><td style="text-align:left">Noto Sans CJK SC</td></tr></tbody></table>
+<h3>2.2 使用的数据库接口</h3>
+<table><thead><tr><th style="text-align:left">数据库</th><th style="text-align:left">接口</th><th style="text-align:left">用途</th></tr></thead><tbody><tr><td style="text-align:left">NCBI GenBank</td><td style="text-align:left">E-utilities <code>efetch.fcgi</code>（<code>db=nuccore</code> / <code>db=protein</code>）</td><td style="text-align:left">下载 FASTA 与 GenBank 平面文件</td></tr><tr><td style="text-align:left">UniProtKB</td><td style="text-align:left">REST <code>rest.uniprot.org/uniprotkb/</code></td><td style="text-align:left">检索条目、下载 <code>.json</code> / <code>.fasta</code> / <code>.txt</code></td></tr><tr><td style="text-align:left">RCSB PDB</td><td style="text-align:left">Search API v2 <code>search.rcsb.org/rcsbsearch/v2/query</code>&lt;br&gt;Data API <code>data.rcsb.org/rest/v1/core/…</code>、GraphQL <code>data.rcsb.org/graphql</code>&lt;br&gt;文件服务 <code>files.rcsb.org/download/…</code></td><td style="text-align:left">结构检索、元数据与配体信息、结构文件下载</td></tr><tr><td style="text-align:left">PubChem</td><td style="text-align:left">PUG REST <code>pubchem.ncbi.nlm.nih.gov/rest/pug/</code></td><td style="text-align:left">化合物检索、性质获取、SDF 下载</td></tr></tbody></table>
+<blockquote><strong>说明</strong>：本实验全部数据均通过上述官方 API 实时获取，未使用任何二手转载数据；每条数据都保留了原始响应文件作为证据，可用随附脚本一键复现。</blockquote>
+<h3>2.3 工作目录结构</h3>
+<pre><code>生物医学大数据/
+├── 01_NCBI_GenBank/     # 核酸序列与 GenBank 记录、解析脚本与解析结果
+├── 02_UniProt/          # 蛋白条目、FASTA、交叉引用证据
+├── 03_PDB/              # 结构候选表、PDB/mmCIF 文件、配体信息
+├── 04_PubChem/          # 化合物性质、SDF 文件、原始 JSON
+├── tools/               # 报告渲染与文件清单生成脚本
+├── 实验报告.md / .html / .pdf
+└── 文件清单.md / .tsv</code></pre>
+<hr/>
+<h2>三、实验总体流程</h2>
+<pre><code> ┌─────────────────────────────────────────────────────────────────┐
+ │  NM_005406.3  （GenBank 核酸序列）                                │
+ └───────────────────────────┬─────────────────────────────────────┘
+                             │ ① efetch db=nuccore
+                             ▼
+ ┌─────────────────────────────────────────────────────────────────┐
+ │  GenBank 平面文件解读                                            │
+ │  · LOCUS 9446 bp mRNA linear PRI                                 │
+ │  · FEATURES: gene 1..9446 / CDS 904..4968 / 33 个 exon           │
+ │  · 基因名 = ROCK1                                                │
+ └───────────────────────────┬─────────────────────────────────────┘
+                             │ ② 基因名 → UniProt 检索 gene:ROCK1 + organism_id:9606
+                             ▼
+ ┌─────────────────────────────────────────────────────────────────┐
+ │  UniProtKB Q13464 (ROCK1_HUMAN)                                  │
+ │  · Rho-associated protein kinase 1 / ROCK-I / p160ROCK           │
+ │  · 1354 aa, 158175 Da, EC 2.7.11.39                              │
+ └───────────────────────────┬─────────────────────────────────────┘
+                             │ ③ UniProt PDB 交叉引用 + RCSB 检索
+                             ▼
+ ┌─────────────────────────────────────────────────────────────────┐
+ │  RCSB PDB：33 个人源 ROCK1 结构 → 按方法/配体/分辨率筛选          │
+ │  · 最终入选 3V8S（2.29 Å，X-ray，ROCK1–吲唑脲类抑制剂复合物）      │
+ └───────────────────────────┬─────────────────────────────────────┘
+                             │ ④ 读取配体化学组分（CCD）
+                             ▼
+ ┌─────────────────────────────────────────────────────────────────┐
+ │  配体 0HD = 1-(1H-indazol-5-yl)-3-(2-phenylethyl)urea            │
+ └───────────────────────────┬─────────────────────────────────────┘
+                             │ ⑤ 名称 / InChIKey 映射到 PubChem
+                             ▼
+ ┌─────────────────────────────────────────────────────────────────┐
+ │  PubChem CID 56596554                                            │
+ │  · C16H16N4O, MW 280.32, SMILES, SDF                             │
+ └─────────────────────────────────────────────────────────────────┘</code></pre>
+<p>全程用到的<strong>实体标识符链</strong>（这是跨库整合的关键）：</p>
+<pre><code>NM_005406.3  →  GeneID:6093  →  UniProt Q13464  →  PDB 3V8S
+             →  CCD 0HD  →  InChIKey XEZOXLSEWZHMQY-UHFFFAOYSA-N  →  PubChem CID 56596554</code></pre>
+<hr/>
+<h2>四、NCBI GenBank —— 核酸序列检索与字段解读</h2>
+<h3>4.1 检索与下载</h3>
+<p>GenBank 属于 International Nucleotide Sequence Database Collaboration（INSDC）成员库，与 EMBL（欧洲）、DDBJ（日本）每日交换数据。NM_ 前缀表示 <strong>RefSeq（Reference Sequence）</strong> 中的 <strong>mRNA</strong> 参考序列，属于 NCBI 人工审阅的非冗余参考序列集。</p>
+<p>本实验用 E-utilities <code>efetch</code> 直接按登录号版本号取记录：</p>
+<pre><code class="lang-bash"># ① FASTA 格式（仅序列与描述行）
+curl -sS &quot;https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?\
+db=nuccore&amp;id=NM_005406.3&amp;rettype=fasta&amp;retmode=text&quot; \
+     -o 01_NCBI_GenBank/NM_005406.3.fasta
+
+# ② GenBank 完整平面文件（含 FEATURES / ORIGIN 全部注释）
+curl -sS &quot;https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?\
+db=nuccore&amp;id=NM_005406.3&amp;rettype=gbwithparts&amp;retmode=text&quot; \
+     -o 01_NCBI_GenBank/NM_005406.3.gb
+
+# ③ 交叉验证用：该 mRNA 编码的蛋白序列
+curl -sS &quot;https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?\
+db=protein&amp;id=NP_005397.1&amp;rettype=fasta&amp;retmode=text&quot; \
+     -o 01_NCBI_GenBank/protein.fasta</code></pre>
+<p><strong>下载结果核对</strong></p>
+<table><thead><tr><th style="text-align:left">文件</th><th style="text-align:left">内容</th><th style="text-align:left">校验</th></tr></thead><tbody><tr><td style="text-align:left"><code>NM_005406.3.fasta</code></td><td style="text-align:left">描述行 + 9446 nt 序列</td><td style="text-align:left">描述行以 <code>&gt;NM_005406.3</code> 开头 ✅</td></tr><tr><td style="text-align:left"><code>NM_005406.3.gb</code></td><td style="text-align:left">完整平面文件（34 KB）</td><td style="text-align:left">含 LOCUS / FEATURES / ORIGIN / <code>//</code> ✅</td></tr><tr><td style="text-align:left"><code>protein.fasta</code></td><td style="text-align:left">NP_005397.1，1354 aa</td><td style="text-align:left">与自翻译结果一致 ✅</td></tr></tbody></table>
+<p>FASTA 描述行：</p>
+<pre><code>&gt;NM_005406.3 Homo sapiens Rho associated coiled-coil containing protein kinase 1 (ROCK1), mRNA</code></pre>
+<h3>4.2 记录头部原文（前 6 行）</h3>
+<pre><code>LOCUS       NM_005406               9446 bp    mRNA    linear   PRI 08-FEB-2026
+DEFINITION  Homo sapiens Rho associated coiled-coil containing protein kinase 1
+            (ROCK1), mRNA.
+ACCESSION   NM_005406 XM_001713904 XM_001722015 XM_001723570
+VERSION     NM_005406.3
+KEYWORDS    RefSeq; MANE Select.
+SOURCE      Homo sapiens (human)</code></pre>
+<h3>4.3 GenBank 主要字段含义（结合本记录实际取值）</h3>
+<p>这是本实验的核心知识点之一。GenBank 平面文件由「头部注释区」和「序列区」两部分组成，头部又可分为<strong>标识区</strong>（LOCUS→KEYWORDS）、<strong>来源区</strong>（SOURCE→ORGANISM）、<strong>文献区</strong>（REFERENCE）、<strong>注释区</strong>（COMMENT）、<strong>特征表区</strong>（FEATURES），最后是 <strong>ORIGIN</strong> 序列区。</p>
+<h4>4.3.1 标识与描述字段</h4>
+<table><thead><tr><th style="text-align:left">字段</th><th style="text-align:left">含义（中文）</th><th style="text-align:left">本记录取值</th><th style="text-align:left">解读</th></tr></thead><tbody><tr><td style="text-align:left"><strong>LOCUS</strong></td><td style="text-align:left">记录的名称行，是最重要的一行，包含 6 个子字段</td><td style="text-align:left"><code>NM_005406  9446 bp  mRNA  linear  PRI  08-FEB-2026</code></td><td style="text-align:left">见下方逐子字段拆解</td></tr><tr><td style="text-align:left">LOCUS 子字段 1：<em>locus name</em></td><td style="text-align:left">记录名（通常等于主登录号）</td><td style="text-align:left"><code>NM_005406</code></td><td style="text-align:left">不含版本号</td></tr><tr><td style="text-align:left">LOCUS 子字段 2：<em>sequence length</em></td><td style="text-align:left">序列长度</td><td style="text-align:left"><code>9446 bp</code></td><td style="text-align:left">碱基对（单链核酸亦用 bp，非 nt 标注）</td></tr><tr><td style="text-align:left">LOCUS 子字段 3：<em>molecule type</em></td><td style="text-align:left">分子类型</td><td style="text-align:left"><code>mRNA</code></td><td style="text-align:left">取值可为 DNA / RNA / mRNA / rRNA / tRNA / cRNA 等</td></tr><tr><td style="text-align:left">LOCUS 子字段 4：<em>topology</em></td><td style="text-align:left">拓扑结构</td><td style="text-align:left"><code>linear</code></td><td style="text-align:left">linear = 线性 / circular = 环状</td></tr><tr><td style="text-align:left">LOCUS 子字段 5：<em>GenBank division</em></td><td style="text-align:left">数据分部分类</td><td style="text-align:left"><code>PRI</code></td><td style="text-align:left">PRI = <strong>PRI</strong>mates 灵长类；其它如 ROD（啮齿）、MAM（哺乳）、PLN（植物）、BCT（细菌）、VRL（病毒）、SYN（合成）</td></tr><tr><td style="text-align:left">LOCUS 子字段 6：<em>date</em></td><td style="text-align:left">最近修改日期</td><td style="text-align:left"><code>08-FEB-2026</code></td><td style="text-align:left">格式 DD-MMM-YYYY</td></tr><tr><td style="text-align:left"><strong>DEFINITION</strong></td><td style="text-align:left">记录内容的一句话描述</td><td style="text-align:left"><code>Homo sapiens Rho associated coiled-coil containing protein kinase 1 (ROCK1), mRNA.</code></td><td style="text-align:left">格式为「物种 + 基因产物全称 +（基因符号），分子类型」</td></tr><tr><td style="text-align:left"><strong>ACCESSION</strong></td><td style="text-align:left">主登录号 + 次要登录号（历史版本/被合并记录）</td><td style="text-align:left"><code>NM_005406 XM_001713904 XM_001722015 XM_001723570</code></td><td style="text-align:left">注意：XM_ 前缀是<strong>自动预测</strong>的模型序列，作为旧版本/相关记录列在此处</td></tr><tr><td style="text-align:left"><strong>VERSION</strong></td><td style="text-align:left">主登录号 + <strong>版本号</strong></td><td style="text-align:left"><code>NM_005406.3</code></td><td style="text-align:left">第 3 版；每次序列或其注释有实质变更就递增。<strong>引用序列时必须带版本号</strong></td></tr><tr><td style="text-align:left"><strong>KEYWORDS</strong></td><td style="text-align:left">关键词</td><td style="text-align:left"><code>RefSeq; MANE Select.</code></td><td style="text-align:left"><code>MANE Select</code> 表示该转录本是 <strong>MANE</strong>（<strong>M</strong>atched <strong>A</strong>nnotation from <strong>N</strong>CBI and <strong>E</strong>MBL-<strong>E</strong>BI）计划选定的「RefSeq 与 Ensembl 一一对应的代表转录本」，临床与变异报告中优先使用</td></tr><tr><td style="text-align:left"><strong>SOURCE</strong></td><td style="text-align:left">生物来源（俗名）</td><td style="text-align:left"><code>Homo sapiens (human)</code></td><td style="text-align:left"></td></tr><tr><td style="text-align:left"><strong>ORGANISM</strong></td><td style="text-align:left">生物来源（学名）</td><td style="text-align:left"><code>Homo sapiens</code></td><td style="text-align:left">紧跟缩进的下一行是完整<strong>分类谱系</strong>（lineage）</td></tr><tr><td style="text-align:left">ORGANISM 谱系行</td><td style="text-align:left">分类学层级</td><td style="text-align:left"><code>Eukaryota; Metazoa; Chordata; Craniata; Vertebrata; Euteleostomi; Mammalia; Eutheria; Euarchontoglires; Primates; Haplorrhini; Catarrhini; Hominidae; Homo.</code></td><td style="text-align:left">从域到属共 14 级；TaxID = <strong>9606</strong></td></tr><tr><td style="text-align:left"><strong>REFERENCE</strong></td><td style="text-align:left">文献引用（编号 + 覆盖碱基范围）</td><td style="text-align:left">共 <strong>10 条</strong></td><td style="text-align:left">见 4.3.2</td></tr><tr><td style="text-align:left"><strong>COMMENT</strong></td><td style="text-align:left">自由文本注释</td><td style="text-align:left">RefSeq 类别等</td><td style="text-align:left">见 4.3.3</td></tr><tr><td style="text-align:left"><strong>FEATURES</strong></td><td style="text-align:left">特征表（注释区核心）</td><td style="text-align:left">见 4.4</td><td style="text-align:left">描述序列上各功能片段的<strong>坐标</strong>与<strong>限定词（qualifier）</strong></td></tr><tr><td style="text-align:left"><strong>ORIGIN</strong></td><td style="text-align:left">序列本体</td><td style="text-align:left">9446 nt</td><td style="text-align:left">左侧为碱基位置标尺，右侧为序列，<strong>空格与数字不属于序列</strong></td></tr><tr><td style="text-align:left"><strong><code>//</code></strong></td><td style="text-align:left">记录结束标记</td><td style="text-align:left">—</td><td style="text-align:left">每条 GenBank 记录以 <code>//</code> 结束</td></tr></tbody></table>
+<h4>4.3.2 REFERENCE 字段</h4>
+<p>每条 REFERENCE 由 <code>REFERENCE 编号 （覆盖的碱基范围）</code> 加上 <code>AUTHORS</code>（作者）、<code>TITLE</code>（标题）、<code>JOURNAL</code>（期刊·卷·期·页码·年份）、<code>PUBMED</code>（PubMed ID，可反查原文）、<code>REMARK</code>（备注）组成。</p>
+<p>本记录共 <strong>10 条</strong>参考文献。其中前 5 条 REMARK 都是 <strong>GeneRIF</strong>（Gene Reference Into Function）——即针对该基因功能的简短文献摘要，这是 RefSeq 基因记录的特有注释类型，示例：</p>
+<table><thead><tr><th style="text-align:left">#</th><th style="text-align:left">标题（截取）</th><th style="text-align:left">期刊 / PubMed ID</th></tr></thead><tbody><tr><td style="text-align:left">1</td><td style="text-align:left">TRIM40 interacts with ROCK1 directly and inhibits colorectal cancer cell proliferation…</td><td style="text-align:left">Biochim Biophys Acta Mol Cell Res 1871(8):119855 (2024) / <strong>39357549</strong></td></tr><tr><td style="text-align:left">2</td><td style="text-align:left">Inhibition of the FOXO1-ROCK1 axis mitigates cardiomyocyte injury…</td><td style="text-align:left">Life Sci 357:123084 (2024) / <strong>39374570</strong></td></tr><tr><td style="text-align:left">6</td><td style="text-align:left">Identification of the Rho-binding domain of p160ROCK…</td><td style="text-align:left">J Biol Chem 271(38):23022-23028 (1996) / <strong>8798490</strong></td></tr><tr><td style="text-align:left">7</td><td style="text-align:left">The small GTP-binding protein Rho binds to and activates a 160 kDa…</td><td style="text-align:left">EMBO J 15(8):1885-1893 (1996) / <strong>8617235</strong></td></tr></tbody></table>
+<p>其中第 6、7 条是 ROCK1 的<strong>经典奠基性文献</strong>（1996 年同时鉴定 p160ROCK 与 Rho 结合域）。</p>
+<h4>4.3.3 COMMENT 字段（RefSeq 特有信息）</h4>
+<p>本记录的 COMMENT 段包含极有价值的信息：</p>
+<table><thead><tr><th style="text-align:left">子项</th><th style="text-align:left">取值</th><th style="text-align:left">含义</th></tr></thead><tbody><tr><td style="text-align:left">RefSeq category</td><td style="text-align:left"><code>REVIEWED REFSEQ</code></td><td style="text-align:left"><strong>人工审阅</strong>的参考序列（非自动预测），由 NCBI 工作人员校对</td></tr><tr><td style="text-align:left">Curated by</td><td style="text-align:left">NCBI staff</td><td style="text-align:left">审阅者</td></tr><tr><td style="text-align:left">Derived from</td><td style="text-align:left"><code>AK057038.1, U43195.1, AU121527.1, AC036178.11</code></td><td style="text-align:left">该参考序列由这些原始 GenBank/EMBL 记录拼接、校对而来（<code>PRIMARY</code> 段给出逐段拼接对照表）</td></tr><tr><td style="text-align:left">RefSeqGene</td><td style="text-align:left">yes</td><td style="text-align:left">该记录同时是 RefSeqGene 标准参考（用于基因变异命名，如 <code>NM_005406.3:c.123A&gt;G</code>）</td></tr><tr><td style="text-align:left">Replacement</td><td style="text-align:left">Nov 22, 2018 替换 NM_005406.2</td><td style="text-align:left">版本更替历史</td></tr><tr><td style="text-align:left">COMPLETENESS</td><td style="text-align:left"><code>full length</code></td><td style="text-align:left">序列完整覆盖整个 mRNA</td></tr><tr><td style="text-align:left">MANE</td><td style="text-align:left"><code>ENST00000399799.3 / ENSP00000382697.1</code></td><td style="text-align:left">MANE Select 对应的 Ensembl 转录本/蛋白</td></tr><tr><td style="text-align:left">SUMMARY</td><td style="text-align:left">一段基因功能文字摘要</td><td style="text-align:left">说明该基因编码 Rho 下游的丝氨酸/苏氨酸激酶，磷酸化并激活 LIMK，进而磷酸化 cofilin</td></tr></tbody></table>
+<h3>4.4 FEATURES 特征表解读（本记录共 58 条特征）</h3>
+<p><code>FEATURES</code> 是 GenBank 文件的<strong>注释核心</strong>：它以「特征键名（feature key）+ 位置（location）+ 限定词（/qualifier=value）」三段式描述序列上的各功能片段。位置采用<strong>1-based、闭区间</strong>表示，链方向用 <code>complement(…)</code> 表示负链。</p>
+<p><strong>本记录的特征统计</strong>：</p>
+<table><thead><tr><th style="text-align:left">feature key</th><th style="text-align:right">条数</th><th style="text-align:left">生物学含义</th></tr></thead><tbody><tr><td style="text-align:left"><code>source</code></td><td style="text-align:right">1</td><td style="text-align:left">序列来源（物种、染色体、组织）</td></tr><tr><td style="text-align:left"><code>gene</code></td><td style="text-align:right">1</td><td style="text-align:left">基因区间</td></tr><tr><td style="text-align:left"><code>exon</code></td><td style="text-align:right"><strong>33</strong></td><td style="text-align:left">外显子（ROCK1 有 33 个外显子）</td></tr><tr><td style="text-align:left"><code>CDS</code></td><td style="text-align:right">1</td><td style="text-align:left">蛋白编码区</td></tr><tr><td style="text-align:left"><code>misc_feature</code></td><td style="text-align:right">12</td><td style="text-align:left">其他功能位点（PTM 位点、结合区等，多由 UniProt 传播而来）</td></tr><tr><td style="text-align:left"><code>regulatory</code></td><td style="text-align:right">5</td><td style="text-align:left">调控元件（均为 <code>polyA_signal_sequence</code>，即多聚腺苷酸化信号 AATAAA）</td></tr><tr><td style="text-align:left"><code>polyA_site</code></td><td style="text-align:right">5</td><td style="text-align:left">多聚腺苷酸化位点</td></tr><tr><td style="text-align:left"><strong>合计</strong></td><td style="text-align:right"><strong>58</strong></td><td style="text-align:left"></td></tr></tbody></table>
+<h4>4.4.1 <code>source</code> 与 <code>gene</code></h4>
+<pre><code>     source          1..9446
+                     /organism=&quot;Homo sapiens&quot;
+                     /mol_type=&quot;mRNA&quot;
+                     /db_xref=&quot;taxon:9606&quot;
+                     /chromosome=&quot;18&quot;
+                     /map=&quot;18q11.1&quot;
+     gene            1..9446
+                     /gene=&quot;ROCK1&quot;
+                     /gene_synonym=&quot;P160ROCK; ROCK-I&quot;
+                     /note=&quot;Rho associated coiled-coil containing protein kinase 1&quot;
+                     /db_xref=&quot;GeneID:6093&quot;
+                     /db_xref=&quot;HGNC:HGNC:10251&quot;
+                     /db_xref=&quot;MIM:601702&quot;</code></pre>
+<ul>
+<li><strong>位置 <code>1..9446</code></strong>：该特征覆盖全长序列。</li>
+<li><strong><code>/db_xref</code></strong> 是跨库链接的关键：<code>GeneID:6093</code> 指向 NCBI Gene 数据库，<code>HGNC:10251</code> 指向 HUGO 基因命名委员会，<code>MIM:601702</code> 指向 OMIM。这些正是本实验后续跨库检索的桥梁。</li>
+</ul>
+<h4>4.4.2 <code>CDS</code>（编码序列，最关键的特征）</h4>
+<pre><code>     CDS             904..4968
+                     /gene=&quot;ROCK1&quot;
+                     /gene_synonym=&quot;P160ROCK; ROCK-I&quot;
+                     /EC_number=&quot;2.7.11.39&quot;
+                     /note=&quot;renal carcinoma antigen NY-REN-35; p160 ROCK-1&quot;
+                     /codon_start=1
+                     /product=&quot;rho-associated protein kinase 1&quot;
+                     /protein_id=&quot;NP_005397.1&quot;
+                     /db_xref=&quot;CCDS:CCDS11870.2&quot;
+                     /db_xref=&quot;GeneID:6093&quot;
+                     /db_xref=&quot;HGNC:HGNC:10251&quot;
+                     /db_xref=&quot;MIM:601702&quot;
+                     /translation=&quot;MSTGDSFETRFEKMDNLLRDPKSEVNSDCLLDGLDALVYDLDFP…&quot;</code></pre>
+<table><thead><tr><th style="text-align:left">限定词</th><th style="text-align:left">含义</th><th style="text-align:left">本记录取值与解读</th></tr></thead><tbody><tr><td style="text-align:left">位置 <code>904..4968</code></td><td style="text-align:left">CDS 在 mRNA 上的起止坐标</td><td style="text-align:left">起始 904，终止 4968（含终止密码子）</td></tr><tr><td style="text-align:left"><code>/codon_start</code></td><td style="text-align:left">第一个密码子的读码偏移</td><td style="text-align:left"><code>1</code> 表示从 CDS 第 1 个碱基开始读码（该碱基即密码子第 1 位）</td></tr><tr><td style="text-align:left"><code>/transl_table</code></td><td style="text-align:left">遗传密码表</td><td style="text-align:left">缺省 = <strong>1</strong>（标准遗传密码）</td></tr><tr><td style="text-align:left"><code>/protein_id</code></td><td style="text-align:left">蛋白产物登录号</td><td style="text-align:left"><strong>NP_005397.1</strong>（P = Protein）</td></tr><tr><td style="text-align:left"><code>/product</code></td><td style="text-align:left">产物名称</td><td style="text-align:left"><code>rho-associated protein kinase 1</code></td></tr><tr><td style="text-align:left"><code>/EC_number</code></td><td style="text-align:left">酶学委员会编号</td><td style="text-align:left"><strong>2.7.11.39</strong>（蛋白丝氨酸/苏氨酸激酶，非特异性）</td></tr><tr><td style="text-align:left"><code>/note</code></td><td style="text-align:left">补充说明</td><td style="text-align:left">别名 NY-REN-35、p160 ROCK-1</td></tr><tr><td style="text-align:left"><code>/db_xref="CCDS:CCDS11870.2"</code></td><td style="text-align:left">共识编码序列数据库</td><td style="text-align:left">CCDS 表示该 CDS 经 Ensembl/NCBI/UCSC 三方共识确认</td></tr><tr><td style="text-align:left"><code>/translation</code></td><td style="text-align:left"><strong>翻译后的氨基酸序列</strong></td><td style="text-align:left">1354 aa，可直接与 UniProt 比对</td></tr></tbody></table>
+<p><strong>长度换算验证（本实验用脚本自行完成）</strong>：</p>
+<pre><code>CDS 长度 = 4968 − 904 + 1 = 4065 nt
+密码子数 = 4065 / 3 = 1355
+终止密码子 = TAA（坐标 4966..4968）
+实际氨基酸数 = 1355 − 1（终止符不计入残基）= 1354 aa
+校验：4065 = 3 × 1354 + 3  ✅</code></pre>
+<p>同时脚本按 CDS 坐标从 <code>ORIGIN</code> 序列重新翻译，与 <code>/translation=</code> 逐残基比对 → <strong>完全一致（mismatch = 0）</strong>，并与 <code>efetch db=protein</code> 下载的 NP_005397.1 再次比对 → <strong>完全一致</strong>。三重校验通过，说明该记录的坐标与翻译注释内部自洽。</p>
+<h4>4.4.3 <code>exon</code>（外显子）</h4>
+<p>共 <strong>33 条</strong> exon 特征，首条为：</p>
+<pre><code>     exon            1..996
+                     /gene=&quot;ROCK1&quot;
+                     /inference=&quot;alignment:Splign:2.1.0&quot;</code></pre>
+<p><code>/inference="alignment:Splign:2.1.0"</code> 说明该外显子边界是通过 <strong>Splign</strong> 程序把 mRNA 比对回基因组（AC036178.11）推断出来的。33 个外显子共同拼成 9446 nt 的成熟 mRNA，这解释了为何 mRNA 只有 9.4 kb，而 ROCK1 的基因组跨度远大于其成熟转录本（内含子占绝大部分）。</p>
+<h4>4.4.4 <code>misc_feature</code>（功能位点，由 UniProt 传播）</h4>
+<p>本记录有 12 条，注释了翻译后修饰位点和蛋白结合区，例如：</p>
+<pre><code>     misc_feature    847..849
+                     /note=&quot;upstream in-frame stop codon&quot;      ← CDS 上游的同框终止密码子
+     misc_feature    907..909
+                     /note=&quot;N-acetylserine.&quot;                    ← N 端 Ser 乙酰化（蛋白起始 Met 被切除）
+     misc_feature    2005..3084
+                     /note=&quot;…Region: Interaction with FHOD1.&quot;   ← 与 FHOD1 的互作区
+     misc_feature    3895..3933
+                     /note=&quot;…Region: RHOA binding&quot;              ← RhoA 结合区（nt 坐标）</code></pre>
+<p>注意 <code>/note</code> 中的 <code>ECO:0000269|PubMed:…</code> 是 <strong>ECO 证据代码</strong>（Evidence &amp; Conclusion Ontology），标明该注释的证据来源。这些注释是从 UniProt <strong>传播（propagated）</strong> 过来的，体现了 GenBank 与 UniProt 之间的双向数据同步。</p>
+<h4>4.4.5 <code>regulatory</code> 与 <code>polyA_site</code></h4>
+<pre><code>     regulatory      6401..6406
+                     /regulatory_class=&quot;polyA_signal_sequence&quot;    ← AATAAA 加尾信号
+     polyA_site      6425                                         ← 实际多聚腺苷酸化切割位点</code></pre>
+<p>本记录有 <strong>5 组</strong> polyA 信号 + 5 个 polyA 位点，说明 ROCK1 存在<strong>可变多聚腺苷酸化（alternative polyadenylation, APA）</strong>，可产生 3′UTR 长度不同的转录本。</p>
+<h3>4.5 基因鉴定结果</h3>
+<p>综合 <code>DEFINITION</code>、<code>gene</code> 特征、<code>CDS /gene=</code> 与 <code>/db_xref=GeneID:6093</code> 四处证据，可以确定：</p>
+<blockquote><strong>NM_005406.3 所包含的基因为 <code>ROCK1</code></strong>  - 基因全称：<strong>Rho associated coiled-coil containing protein kinase 1</strong>（Rho 相关卷曲螺旋蛋白激酶 1） - 基因同义名：<code>P160ROCK</code>、<code>ROCK-I</code> - 物种：<em>Homo sapiens</em>（人，TaxID 9606），染色体定位 <strong>18q11.1</strong> - NCBI Gene ID：<strong>6093</strong>；HGNC：<strong>10251</strong>；OMIM：<strong>601702</strong> - 编码蛋白：<strong>NP_005397.1</strong>，1354 aa，EC 2.7.11.39</blockquote>
+<hr/>
+<h2>五、UniProt —— 蛋白信息与 FASTA 序列</h2>
+<h3>5.1 检索策略</h3>
+<p>UniProtKB 由 <strong>Swiss-Prot（人工审阅，reviewed）</strong> 与 <strong>TrEMBL（自动注释，unreviewed）</strong> 两部分组成。为保证注释质量，本实验限定检索 reviewed 条目：</p>
+<pre><code class="lang-bash">curl -sS &quot;https://rest.uniprot.org/uniprotkb/search?\
+query=gene:ROCK1+AND+organism_id:9606+AND+reviewed:true&amp;format=json&amp;size=5&quot; \
+     -o 02_UniProt/search_result.json</code></pre>
+<p><strong>检索结果：命中 1 条</strong>（说明人源 ROCK1 在 Swiss-Prot 中只有一个规范条目），即：</p>
+<pre><code>Accession : Q13464
+EntryName : ROCK1_HUMAN</code></pre>
+<h3>5.2 蛋白名称（本实验要求的核心信息）</h3>
+<table><thead><tr><th style="text-align:left">项目</th><th style="text-align:left">内容</th></tr></thead><tbody><tr><td style="text-align:left"><strong>UniProt 推荐全名</strong>&lt;br&gt;（<code>recommendedFullName</code>）</td><td style="text-align:left"><strong>Rho-associated protein kinase 1</strong></td></tr><tr><td style="text-align:left"><strong>中文译名</strong></td><td style="text-align:left"><strong>Rho 相关蛋白激酶 1</strong>（亦译「Rho 相关卷曲螺旋蛋白激酶 1」）</td></tr><tr><td style="text-align:left"><strong>短名</strong>（<code>shortNames</code>）</td><td style="text-align:left"><strong>ROCK-I</strong>、<strong>ROCK1</strong>、<strong>p160ROCK</strong></td></tr><tr><td style="text-align:left">其他别名</td><td style="text-align:left">Renal carcinoma antigen NY-REN-35；p160 ROCK-1；Rho-associated, coiled-coil-containing protein kinase 1 / I</td></tr><tr><td style="text-align:left">Entry name</td><td style="text-align:left">ROCK1_HUMAN</td></tr><tr><td style="text-align:left">EC 号</td><td style="text-align:left">2.7.11.39</td></tr><tr><td style="text-align:left">蛋白家族</td><td style="text-align:left">AGC 丝氨酸/苏氨酸蛋白激酶家族；Rho GTPase（RHOA）下游效应分子</td></tr></tbody></table>
+<blockquote>文献中常见写法：ROCK1 / ROCK-I / p160ROCK / Rho-kinase 1，均指同一蛋白。</blockquote>
+<h3>5.3 条目基本信息</h3>
+<table><thead><tr><th style="text-align:left">字段</th><th style="text-align:left">取值</th></tr></thead><tbody><tr><td style="text-align:left">Accession（主）</td><td style="text-align:left"><strong>Q13464</strong></td></tr><tr><td style="text-align:left">次要登录号</td><td style="text-align:left">B0YJ91, Q2KHM4, Q59GZ4</td></tr><tr><td style="text-align:left">条目类型</td><td style="text-align:left">UniProtKB reviewed（Swiss-Prot）</td></tr><tr><td style="text-align:left">Protein existence</td><td style="text-align:left">1: Evidence at protein level（蛋白水平有实验证据）</td></tr><tr><td style="text-align:left">Annotation score</td><td style="text-align:left">5.0 / 5（最高分）</td></tr><tr><td style="text-align:left">首次公开</td><td style="text-align:left">2004-05-24</td></tr><tr><td style="text-align:left">物种</td><td style="text-align:left"><em>Homo sapiens</em>（Human），TaxID 9606</td></tr><tr><td style="text-align:left">基因名</td><td style="text-align:left"><strong>ROCK1</strong>（HGNC:10251，NCBI GeneID <strong>6093</strong>，MIM 601702）</td></tr><tr><td style="text-align:left">亚细胞定位</td><td style="text-align:left">细胞质、细胞骨架、中心体/中心粒、高尔基体膜（外周膜蛋白）、细胞膜、片状伪足、皱褶（ruffle）、膜泡（bleb）</td></tr><tr><td style="text-align:left">结构域</td><td style="text-align:left">76–338 蛋白激酶域；479–556 REM-1（Rho 结合）；949–1015 RhoBD；1118–1317 PH 域；1228–1281 锌指</td></tr><tr><td style="text-align:left">活性调控</td><td style="text-align:left">由 RHOA-GTP 结合激活；被 <strong>Y-27632</strong> 抑制</td></tr><tr><td style="text-align:left">辅因子</td><td style="text-align:left">Mg²⁺</td></tr></tbody></table>
+<h3>5.4 序列信息与 FASTA 下载</h3>
+<pre><code class="lang-bash">curl -sS &quot;https://rest.uniprot.org/uniprotkb/Q13464.fasta&quot; -o 02_UniProt/Q13464.fasta
+curl -sS &quot;https://rest.uniprot.org/uniprotkb/Q13464.json&quot;  -o 02_UniProt/Q13464.json
+curl -sS &quot;https://rest.uniprot.org/uniprotkb/Q13464.txt&quot;   -o 02_UniProt/Q13464.txt</code></pre>
+<p>FASTA 描述行：</p>
+<pre><code>&gt;sp|Q13464|ROCK1_HUMAN Rho-associated protein kinase 1 OS=Homo sapiens OX=9606 GN=ROCK1 PE=1 SV=1</code></pre>
+<p>描述行字段含义：</p>
+<table><thead><tr><th style="text-align:left">标记</th><th style="text-align:left">含义</th><th style="text-align:left">取值</th></tr></thead><tbody><tr><td style="text-align:left"><code>sp</code></td><td style="text-align:left">数据库来源</td><td style="text-align:left"><strong>sp</strong> = Swiss-Prot（reviewed）；tr = TrEMBL</td></tr><tr><td style="text-align:left"><code>Q13464</code></td><td style="text-align:left">UniProt 登录号</td><td style="text-align:left">Q13464</td></tr><tr><td style="text-align:left"><code>ROCK1_HUMAN</code></td><td style="text-align:left">条目名（EntryName）</td><td style="text-align:left">基因名_物种</td></tr><tr><td style="text-align:left"><code>OS=</code></td><td style="text-align:left">Organism Species</td><td style="text-align:left">Homo sapiens</td></tr><tr><td style="text-align:left"><code>OX=</code></td><td style="text-align:left">Organism taxonomy ID</td><td style="text-align:left">9606</td></tr><tr><td style="text-align:left"><code>GN=</code></td><td style="text-align:left">Gene Name</td><td style="text-align:left">ROCK1</td></tr><tr><td style="text-align:left"><code>PE=</code></td><td style="text-align:left">Protein Existence 证据等级</td><td style="text-align:left">1 = 蛋白水平证据</td></tr><tr><td style="text-align:left"><code>SV=</code></td><td style="text-align:left">Sequence Version</td><td style="text-align:left">1</td></tr></tbody></table>
+<table><thead><tr><th style="text-align:left">序列属性</th><th style="text-align:left">取值</th></tr></thead><tbody><tr><td style="text-align:left">长度</td><td style="text-align:left"><strong>1354 aa</strong></td></tr><tr><td style="text-align:left">分子量</td><td style="text-align:left"><strong>158175 Da</strong>（≈158.18 kDa，理论计算值，未计翻译后修饰）</td></tr><tr><td style="text-align:left">CRC64</td><td style="text-align:left">93078CBB009A6F27</td></tr><tr><td style="text-align:left">MD5</td><td style="text-align:left">092461D2E13AD54EE72BE3459CC73D02</td></tr><tr><td style="text-align:left">首 30 aa</td><td style="text-align:left"><code>MSTGDSFETRFEKMDNLLRDPKSEVNSDCL</code></td></tr></tbody></table>
+<blockquote>实测表观分子量为 ~160 kDa，故 ROCK1 的经典别名是 <strong>p160ROCK</strong>。</blockquote>
+<h3>5.5 序列一致性交叉验证</h3>
+<table><thead><tr><th style="text-align:left">比对对象</th><th style="text-align:left">长度</th><th style="text-align:left">与 UniProt Q13464 的一致性</th></tr></thead><tbody><tr><td style="text-align:left">UniProt Q13464.fasta（canonical）</td><td style="text-align:left">1354 aa</td><td style="text-align:left">—（基准）</td></tr><tr><td style="text-align:left">GenBank NM_005406.3 CDS 904..4968 自行翻译</td><td style="text-align:left">1354 aa</td><td style="text-align:left"><strong>1354/1354 = 100%</strong></td></tr><tr><td style="text-align:left">GenBank 蛋白记录 NP_005397.1</td><td style="text-align:left">1354 aa</td><td style="text-align:left"><strong>1354/1354 = 100%</strong></td></tr></tbody></table>
+<p><strong>结论</strong>：UniProt Q13464 的 canonical 序列即由 NM_005406.3 的 CDS 编码，三者在氨基酸水平完全一致，无任何替换、缺失或插入。这也与 UniProt 的 MANE Select 映射（<code>ENST00000399799.3 / NM_005406.3 / NP_005397.1</code>）以及 RefSeq 交叉引用 <code>NP_005397.1 ↔ NM_005406.3</code> 相互印证，说明 <strong>NM_005406.3 → ROCK1 → Q13464</strong> 这条链路完全闭合。</p>
+<blockquote>细节说明：UniProt 注释 <code>Initiator methionine: 1 / Removed</code>、<code>Chain 2-1354</code>，即体内成熟蛋白为 1353 aa（起始 Met 被切除并 N-乙酰化，与 GenBank <code>misc_feature 907..909 /note="N-acetylserine"</code> 对应）。但<strong>数据库中的 canonical 序列保留起始 Met，为 1354 aa</strong>，本实验后续以 1354 aa 为准。</blockquote>
+<hr/>
+<h2>六、RCSB PDB —— 三维晶体复合物结构的检索与筛选</h2>
+<h3>6.1 检索策略</h3>
+<p>本环节的目标是「在 PDB 数据库检索该蛋白名称，在结果中找到<strong>分辨率最佳的三维晶体复合物结构</strong>」。这里有两个专业细节必须处理正确：</p>
+<ol>
+<li><strong>「晶体」= X-RAY DIFFRACTION</strong>：PDB 中同一蛋白可能同时有 X 射线晶体学、冷冻电镜（ELECTRON MICROSCOPY）、NMR 结构。只有 X-ray 结构有「分辨率（resolution）」这一质量指标，因此必须先按实验方法过滤。</li>
+<li><strong>「复合物」= 含真实结合配体</strong>：PDB 每条结构的 HETATM 记录里除了真正的配体，还混有大量水分子（HOH）和结晶添加剂（甘油 GOL、硫酸根 SO4、氯离子 CL、DTT、EDO、PEG 等）。这些是结晶buffer成分，不是「结合的配体」。</li>
+</ol>
+<h4>检索式（模拟 PDB 首页检索框输入 "ROCK1"）</h4>
+<pre><code class="lang-bash">curl -sS -X POST https://search.rcsb.org/rcsbsearch/v2/query \
+  -H &quot;Content-Type: application/json&quot; -d &#x27;{
+  &quot;query&quot;: {&quot;type&quot;:&quot;terminal&quot;,&quot;service&quot;:&quot;full_text&quot;,&quot;parameters&quot;:{&quot;value&quot;:&quot;ROCK1&quot;}},
+  &quot;return_type&quot;: &quot;entry&quot;,
+  &quot;request_options&quot;: {&quot;paginate&quot;:{&quot;start&quot;:0,&quot;rows&quot;:500},&quot;results_verbosity&quot;:&quot;compact&quot;}
+}&#x27;</code></pre>
+<p><strong>结果：<code>total_count = 36</code></strong>。但 full-text 检索是<strong>自由文本</strong>匹配，会混入标题里恰好含 ROCK 字样的其他蛋白。实测混入了 4 条非 ROCK1 条目：</p>
+<table><thead><tr><th style="text-align:left">PDB ID</th><th style="text-align:left">实际蛋白</th><th style="text-align:left">分辨率</th></tr></thead><tbody><tr><td style="text-align:left">6E99</td><td style="text-align:left">Protein Kinase A（PKA）</td><td style="text-align:left">1.88 Å</td></tr><tr><td style="text-align:left">6E9L</td><td style="text-align:left">Protein Kinase A（PKA）</td><td style="text-align:left">2.80 Å</td></tr><tr><td style="text-align:left">6ED6</td><td style="text-align:left"><strong>ROCK2</strong></td><td style="text-align:left">2.86 Å</td></tr><tr><td style="text-align:left">7JOV</td><td style="text-align:left"><strong>ROCK2</strong></td><td style="text-align:left">2.59 Å</td></tr></tbody></table>
+<blockquote>其中 <strong>6E99 的 1.88 Å 比任何真正的 ROCK1 结构都好</strong>——如果不做身份校验就会得出错误答案。这正是「跨库检索必须用权威标识符校验、不能只靠关键词」的典型案例。</blockquote>
+<p><strong>因此检索做了第二步身份校验</strong>：用 RCSB GraphQL 批量读取每个条目聚合物实体的 <code>uniprot_ids</code>，只保留含 <strong>Q13464</strong> 的条目。同时把 UniProt 的 32 条 PDB 交叉引用并入候选池（因为 full_text 漏掉了 <code>1S1C</code>——它的标题只写 "Rho-binding domain of human ROCKI"，未出现 "ROCK1" 字样）。最终候选池 <strong>37 条</strong>，经校验属于人源 ROCK1 的 <strong>33 条</strong>（全部为 X-ray）。</p>
+<h3>6.2 筛选流程</h3>
+<table><thead><tr><th style="text-align:left">步骤</th><th style="text-align:left">条件</th><th style="text-align:right">剩余条目</th></tr></thead><tbody><tr><td style="text-align:left">0</td><td style="text-align:left">full_text "ROCK1" 命中（36）∪ UniProt Q13464 的 PDB 交叉引用（32，含漏检的 1S1C）</td><td style="text-align:right">37</td></tr><tr><td style="text-align:left">1</td><td style="text-align:left">剔除不含 UniProt <strong>Q13464</strong> 的条目（PKA 2 条：6E99/6E9L；ROCK2 2 条：6ED6/7JOV）</td><td style="text-align:right"><strong>33</strong></td></tr><tr><td style="text-align:left">2</td><td style="text-align:left">实验方法 = <strong>X-RAY DIFFRACTION</strong></td><td style="text-align:right">33</td></tr><tr><td style="text-align:left">3</td><td style="text-align:left">含非聚合物实体（有 HETATM 配体）</td><td style="text-align:right"><strong>30</strong></td></tr><tr><td style="text-align:left">4</td><td style="text-align:left">剔除「只有结晶添加剂/离子/缓冲成分」的假复合物</td><td style="text-align:right"><strong>28</strong></td></tr><tr><td style="text-align:left">5</td><td style="text-align:left">按分辨率升序取最小值</td><td style="text-align:right">→ <strong>3V8S（2.286 Å）</strong></td></tr></tbody></table>
+<p>第 3、4 步被排除的结构（数值上分辨率更好、但配体无生物学意义）：</p>
+<table><thead><tr><th style="text-align:left">PDB ID</th><th style="text-align:right">分辨率</th><th style="text-align:left">HETATM</th><th style="text-align:left">排除于</th><th style="text-align:left">排除理由</th></tr></thead><tbody><tr><td style="text-align:left"><strong>8P0S</strong></td><td style="text-align:right"><strong>2.20 Å</strong></td><td style="text-align:left"><strong>DTT</strong></td><td style="text-align:left">第 4 步</td><td style="text-align:left">配体仅为二硫苏糖醇（还原剂/结晶添加剂）；且该结构只含 <strong>HR1 结构域片段</strong>（UniProt 覆盖 420–550），无激酶结构域、无抑制剂结合位点</td></tr><tr><td style="text-align:left">3O0Z</td><td style="text-align:right">2.33 Å</td><td style="text-align:left">无</td><td style="text-align:left">第 3 步</td><td style="text-align:left">完全不含 HETATM 配体，是<strong>单体</strong>结构（卷曲螺旋域）而非复合物</td></tr><tr><td style="text-align:left">4L2W</td><td style="text-align:right">2.49 Å</td><td style="text-align:left">无</td><td style="text-align:left">第 3 步</td><td style="text-align:left">无 HETATM 配体（Shroom 结合域单体）</td></tr><tr><td style="text-align:left">8ZH5</td><td style="text-align:right">3.70 Å</td><td style="text-align:left">无</td><td style="text-align:left">第 3 步</td><td style="text-align:left">无 HETATM 配体（单体）</td></tr><tr><td style="text-align:left">5F5P</td><td style="text-align:right">3.57 Å</td><td style="text-align:left">CL</td><td style="text-align:left">第 4 步</td><td style="text-align:left">仅氯离子</td></tr></tbody></table>
+<blockquote>另需说明：<strong>1S1C（2.60 Å）</strong> 与 <strong>2V55（3.71 Å）</strong> 虽含 GNP（GppNHp，GTP 类似物）／ANP、GTP 等核苷酸配体，但这些配体是结合在<strong>伴侣蛋白 RhoA / RhoE</strong> 上的，并非 ROCK1 的配体，因此同样不能算作「ROCK1 的复合物」。二者分辨率均不如 3V8S，不影响最终结论，但作为方法学说明记录在此。</blockquote>
+<h3>6.3 候选结构分辨率排序（人源 ROCK1 全部 33 个 X-ray 条目）</h3>
+<p>下表为满足身份与实验方法条件后的<strong>全部 33 条</strong>人源 ROCK1 X-ray 结构，按分辨率升序排列（"入选"列标出唯一最终选择）。完整的 37 行候选表（含被剔除的 PKA / ROCK2 条目及排除原因）见 <code>03_PDB/structure_candidates.tsv</code>。</p>
+<table><thead><tr><th style="text-align:right">排名</th><th style="text-align:left">PDB ID</th><th style="text-align:right">分辨率 (Å)</th><th style="text-align:right">R-free</th><th style="text-align:left">配体 (CCD)</th><th style="text-align:center">入选</th><th style="text-align:left">说明</th></tr></thead><tbody><tr><td style="text-align:right">1</td><td style="text-align:left">8P0S</td><td style="text-align:right">2.20</td><td style="text-align:right">0.293</td><td style="text-align:left">DTT</td><td style="text-align:center">✗</td><td style="text-align:left">仅结晶添加剂 DTT；且仅含 HR1 片段</td></tr><tr><td style="text-align:right"><strong>2</strong></td><td style="text-align:left"><strong>3V8S</strong></td><td style="text-align:right"><strong>2.29</strong></td><td style="text-align:right"><strong>0.236</strong></td><td style="text-align:left"><strong>0HD</strong></td><td style="text-align:center"><strong>✓ 入选</strong></td><td style="text-align:left"><strong>ROCK1 激酶域 + 吲唑脲类抑制剂（2.286 Å）</strong></td></tr><tr><td style="text-align:right">3</td><td style="text-align:left">3O0Z</td><td style="text-align:right">2.33</td><td style="text-align:right">0.286</td><td style="text-align:left">—</td><td style="text-align:center">✗</td><td style="text-align:left">无配体（卷曲螺旋域单体）</td></tr><tr><td style="text-align:right">4</td><td style="text-align:left">7S25</td><td style="text-align:right">2.34</td><td style="text-align:right">0.271</td><td style="text-align:left">86G, CL</td><td style="text-align:center">✗</td><td style="text-align:left">配体 G4998</td></tr><tr><td style="text-align:right">5</td><td style="text-align:left">5WNF</td><td style="text-align:right">2.45</td><td style="text-align:right">0.247</td><td style="text-align:left">B4V, GOL</td><td style="text-align:center">✗</td><td style="text-align:left">高选择性抑制剂</td></tr><tr><td style="text-align:right">6</td><td style="text-align:left">4L2W</td><td style="text-align:right">2.49</td><td style="text-align:right">0.276</td><td style="text-align:left">—</td><td style="text-align:center">✗</td><td style="text-align:left">无配体（Shroom 结合域单体）</td></tr><tr><td style="text-align:right">7</td><td style="text-align:left">1S1C</td><td style="text-align:right">2.60</td><td style="text-align:right">0.257</td><td style="text-align:left">MG, GNP</td><td style="text-align:center">✗</td><td style="text-align:left">GNP/MG 结合在伴侣蛋白 <strong>RhoA</strong> 上，非 ROCK1</td></tr><tr><td style="text-align:right">8</td><td style="text-align:left">2ETR</td><td style="text-align:right">2.60</td><td style="text-align:right">0.266</td><td style="text-align:left">Y27</td><td style="text-align:center">✗</td><td style="text-align:left">经典抑制剂 <strong>Y-27632</strong></td></tr><tr><td style="text-align:right">9</td><td style="text-align:left">5WNE</td><td style="text-align:right">2.60</td><td style="text-align:right">0.246</td><td style="text-align:left">B4J, GOL</td><td style="text-align:center">✗</td><td style="text-align:left">高选择性抑制剂</td></tr><tr><td style="text-align:right">10</td><td style="text-align:left">7S26</td><td style="text-align:right">2.74</td><td style="text-align:right">0.269</td><td style="text-align:left">EPE, 86K</td><td style="text-align:center">✗</td><td style="text-align:left">配体 G5018</td></tr><tr><td style="text-align:right">11</td><td style="text-align:left">3TV7</td><td style="text-align:right">2.75</td><td style="text-align:right">0.253</td><td style="text-align:left">07Q, EDO</td><td style="text-align:center">✗</td><td style="text-align:left">RKI1342 复合物</td></tr><tr><td style="text-align:right">12</td><td style="text-align:left">4W7P</td><td style="text-align:right">2.80</td><td style="text-align:right">0.246</td><td style="text-align:left">3J7</td><td style="text-align:center">✗</td><td style="text-align:left">YB-15-QD37 复合物</td></tr><tr><td style="text-align:right">13</td><td style="text-align:left">5HVU</td><td style="text-align:right">2.80</td><td style="text-align:right">0.248</td><td style="text-align:left">65R</td><td style="text-align:center">✗</td><td style="text-align:left">吡啶噻唑哌啶类抑制剂</td></tr><tr><td style="text-align:right">14</td><td style="text-align:left">5KKT</td><td style="text-align:right">2.80</td><td style="text-align:right">0.237</td><td style="text-align:left">6U2</td><td style="text-align:center">✗</td><td style="text-align:left">氮杂吲哚噻唑哌嗪类抑制剂</td></tr><tr><td style="text-align:right">15</td><td style="text-align:left">3TWJ</td><td style="text-align:right">2.90</td><td style="text-align:right">0.289</td><td style="text-align:left">EDO, 07R</td><td style="text-align:center">✗</td><td style="text-align:left">RKI1447 复合物</td></tr><tr><td style="text-align:right">16</td><td style="text-align:left">5WNG</td><td style="text-align:right">2.90</td><td style="text-align:right">0.250</td><td style="text-align:left">B4Y</td><td style="text-align:center">✗</td><td style="text-align:left">高选择性抑制剂</td></tr><tr><td style="text-align:right">17</td><td style="text-align:left">5BML</td><td style="text-align:right">2.95</td><td style="text-align:right">0.235</td><td style="text-align:left">4TW</td><td style="text-align:center">✗</td><td style="text-align:left">吡啶噻唑类抑制剂</td></tr><tr><td style="text-align:right">18</td><td style="text-align:left">2ETK</td><td style="text-align:right">2.96</td><td style="text-align:right">0.298</td><td style="text-align:left">HFS</td><td style="text-align:center">✗</td><td style="text-align:left">经典抑制剂 <strong>羟基法舒地尔</strong></td></tr><tr><td style="text-align:right">19</td><td style="text-align:left">6E9W</td><td style="text-align:right">2.96</td><td style="text-align:right">0.255</td><td style="text-align:left">J0P, SO4</td><td style="text-align:center">✗</td><td style="text-align:left">吡啶基苯甲酰胺类抑制剂</td></tr><tr><td style="text-align:right">20</td><td style="text-align:left">3NCZ</td><td style="text-align:right">3.00</td><td style="text-align:right">0.328</td><td style="text-align:left">3NC</td><td style="text-align:center">✗</td><td style="text-align:left">2H-异喹啉-1-酮类抑制剂</td></tr><tr><td style="text-align:right">21</td><td style="text-align:left">9Q8R</td><td style="text-align:right">3.05</td><td style="text-align:right">0.285</td><td style="text-align:left">A1I40</td><td style="text-align:center">✗</td><td style="text-align:left">二氢吡唑并嘧啶类抑制剂</td></tr><tr><td style="text-align:right">22</td><td style="text-align:left">5WNH</td><td style="text-align:right">3.10</td><td style="text-align:right">0.234</td><td style="text-align:left">B5G</td><td style="text-align:center">✗</td><td style="text-align:left">高选择性抑制剂</td></tr><tr><td style="text-align:right">23</td><td style="text-align:left">2ESM</td><td style="text-align:right">3.20</td><td style="text-align:right">0.269</td><td style="text-align:left">M77</td><td style="text-align:center">✗</td><td style="text-align:left">经典抑制剂 <strong>法舒地尔 Fasudil</strong></td></tr><tr><td style="text-align:right">24</td><td style="text-align:left">4YVC</td><td style="text-align:right">3.20</td><td style="text-align:right">0.221</td><td style="text-align:left">4KH</td><td style="text-align:center">✗</td><td style="text-align:left">噻唑类抑制剂</td></tr><tr><td style="text-align:right">25</td><td style="text-align:left">3D9V</td><td style="text-align:right">3.30</td><td style="text-align:right">0.280</td><td style="text-align:left">H52</td><td style="text-align:center">✗</td><td style="text-align:left">法舒地尔衍生物 <strong>H-1152P</strong></td></tr><tr><td style="text-align:right">26</td><td style="text-align:left">3NDM</td><td style="text-align:right">3.30</td><td style="text-align:right">0.310</td><td style="text-align:left">3ND</td><td style="text-align:center">✗</td><td style="text-align:left">异喹诺酮类抑制剂</td></tr><tr><td style="text-align:right">27</td><td style="text-align:left">5KKS</td><td style="text-align:right">3.30</td><td style="text-align:right">0.254</td><td style="text-align:left">6U1</td><td style="text-align:center">✗</td><td style="text-align:left">氮杂吲哚噻唑类抑制剂</td></tr><tr><td style="text-align:right">28</td><td style="text-align:left">5UZJ</td><td style="text-align:right">3.30</td><td style="text-align:right">0.241</td><td style="text-align:left">8UV</td><td style="text-align:center">✗</td><td style="text-align:left">氨基吡啶类抑制剂</td></tr><tr><td style="text-align:right">29</td><td style="text-align:left">7JOU</td><td style="text-align:right">3.32</td><td style="text-align:right">0.248</td><td style="text-align:left">VFS</td><td style="text-align:center">✗</td><td style="text-align:left">苯基吡唑酰胺类抑制剂</td></tr><tr><td style="text-align:right">30</td><td style="text-align:left">4YVE</td><td style="text-align:right">3.40</td><td style="text-align:right">0.244</td><td style="text-align:left">4KK</td><td style="text-align:center">✗</td><td style="text-align:left">甲氧苯基噻唑类抑制剂</td></tr><tr><td style="text-align:right">31</td><td style="text-align:left">5F5P</td><td style="text-align:right">3.57</td><td style="text-align:right">0.287</td><td style="text-align:left">CL</td><td style="text-align:center">✗</td><td style="text-align:left">仅氯离子</td></tr><tr><td style="text-align:right">32</td><td style="text-align:left">8ZH5</td><td style="text-align:right">3.70</td><td style="text-align:right">0.260</td><td style="text-align:left">—</td><td style="text-align:center">✗</td><td style="text-align:left">无任何 HETATM</td></tr><tr><td style="text-align:right">33</td><td style="text-align:left">2V55</td><td style="text-align:right">3.71</td><td style="text-align:right">0.269</td><td style="text-align:left">SO4, GTP, MG, ANP</td><td style="text-align:center">✗</td><td style="text-align:left">ANP/GTP 结合在伴侣蛋白 <strong>RhoE</strong> 上，非 ROCK1</td></tr></tbody></table>
+<p><strong>排序要点</strong>：</p>
+<ul>
+<li>排名第 1 的 <strong>8P0S（2.20 Å）</strong> 分辨率最好，但配体只有 DTT、且只含 HR1 片段 → 第 4 步排除（见 6.2 节）。</li>
+<li>排名第 2 的 <strong>3V8S（2.286 Å）</strong> 在「X-ray + 真实结合配体」的全部候选中分辨率最佳 → <strong>入选</strong>。</li>
+<li>排名 3、6、32 的 3O0Z / 4L2W / 8ZH5 根本不含 HETATM 配体 → 第 3 步排除（单体结构，非复合物）。</li>
+<li>排名 7 的 1S1C 与排名 33 的 2V55 虽含核苷酸配体，但配体结合在 RhoA / RhoE 上而非 ROCK1 上。</li>
+<li>排名 31 的 5F5P 只含氯离子 → 第 4 步排除。</li>
+</ul>
+<h3>6.4 最终入选结构：3V8S</h3>
+<table><thead><tr><th style="text-align:left">项目</th><th style="text-align:left">内容</th></tr></thead><tbody><tr><td style="text-align:left"><strong>PDB ID</strong></td><td style="text-align:left"><strong>3V8S</strong></td></tr><tr><td style="text-align:left">标题</td><td style="text-align:left">Human RHO-ASSOCIATED PROTEIN KINASE 1 (ROCK 1) IN COMPLEX WITH INDAZOLE DERIVATIVE (COMPOUND 18)</td></tr><tr><td style="text-align:left">实验方法</td><td style="text-align:left">X-RAY DIFFRACTION</td></tr><tr><td style="text-align:left"><strong>分辨率</strong></td><td style="text-align:left"><strong>2.286 Å</strong></td></tr><tr><td style="text-align:left">R-work / R-free</td><td style="text-align:left"><strong>0.1866 / 0.2361</strong></td></tr><tr><td style="text-align:left">空间群</td><td style="text-align:left">C 2 2 21（No. 20）</td></tr><tr><td style="text-align:left">晶胞参数</td><td style="text-align:left">a=151.72 Å, b=152.11 Å, c=186.14 Å；α=β=γ=90°（正交晶系）</td></tr><tr><td style="text-align:left">观测衍射点</td><td style="text-align:left">94051（其中 R-free 集 1938 个，占 2.06%）</td></tr><tr><td style="text-align:left">沉积 / 释放日期</td><td style="text-align:left">2011-12-23 / 2012-02-08</td></tr><tr><td style="text-align:left">聚合物实体</td><td style="text-align:left">Rho-associated protein kinase 1（链 A, B, C, D），UniProt Q13464，<em>Homo sapiens</em></td></tr><tr><td style="text-align:left">表达系统</td><td style="text-align:left"><em>Spodoptera frugiperda</em>（Sf9 昆虫细胞，杆状病毒 Baculovirus 载体 pFB-DUAL-PBL）</td></tr><tr><td style="text-align:left">突变</td><td style="text-align:left">无（0 个点突变）</td></tr><tr><td style="text-align:left">观测到的残基</td><td style="text-align:left">链 A: 8–402；链 B: 6–402；链 C: 8–402；链 D: 6–402（即 <strong>N 端延伸 + 完整激酶催化结构域</strong>）</td></tr><tr><td style="text-align:left">结构关键词</td><td style="text-align:left"><code>TRANSFERASE/TRANSFERASE INHIBITOR</code></td></tr><tr><td style="text-align:left">文献</td><td style="text-align:left">Martin M.P., Zhu J.-Y., Schonbrunn E., <em>Fragment-based and structure-guided discovery and optimization of rho kinase inhibitors</em>, <strong>J. Med. Chem.</strong> 2012，PMID <strong>22272748</strong></td></tr><tr><td style="text-align:left">文件</td><td style="text-align:left"><code>03_PDB/3V8S.pdb</code>（1.19 MB）、<code>03_PDB/3V8S.cif</code>（1.43 MB）</td></tr></tbody></table>
+<p><strong>为什么这个结果是最合理的答案</strong>：</p>
+<ol>
+<li>在「X-ray + 真实结合配体」的全部候选中，<strong>3V8S 的 2.286 Å 最小</strong>，优于次优的 7S25（2.34 Å）和 5WNF（2.45 Å）。</li>
+<li>它不是「为了分辨率好看而挑的边角片段」：3V8S 的蛋白构建体为 <strong>UniProt 残基 6–415</strong>（即 ROCK1 N 端 + 完整激酶催化域，覆盖 UniProt 激酶域 76–338 与 ATP 口袋周边），晶体结构中实际可见残基为 6–402；这是 ROCK1 抑制剂设计的核心靶区。</li>
+<li>R-free = 0.236 与 R-work = 0.187 的差距合理（&lt; 0.05），说明模型没有被过拟合，数据质量可信。</li>
+<li>它来自经典的<strong>片段筛选（fragment-based）→ 结构导向优化</strong>药物发现工作，配体具有明确的药理学意义，能顺畅衔接到 PubChem 环节。</li>
+</ol>
+<h3>6.5 下载的结构文件与其格式说明</h3>
+<pre><code class="lang-bash"># PDB 格式（经典固定列宽平面文件，便于人读与简单脚本解析）
+curl -sS &quot;https://files.rcsb.org/download/3V8S.pdb&quot; -o 03_PDB/3V8S.pdb
+# mmCIF 格式（PDB 官方推荐的现代格式，无列宽限制，信息更完整）
+curl -sS &quot;https://files.rcsb.org/download/3V8S.cif&quot; -o 03_PDB/3V8S.cif
+# 配体化学组分字典（CCD）
+curl -sS &quot;https://data.rcsb.org/rest/v1/core/chemcomp/0HD&quot; -o 03_PDB/ligand_ccd.json</code></pre>
+<p><strong>PDB 文件主要记录类型</strong>：</p>
+<table><thead><tr><th style="text-align:left">记录</th><th style="text-align:left">含义</th><th style="text-align:left">本文件中的体现</th></tr></thead><tbody><tr><td style="text-align:left"><code>HEADER</code></td><td style="text-align:left">分类、沉积日期、ID</td><td style="text-align:left"><code>TRANSFERASE/TRANSFERASE INHIBITOR  23-DEC-11   3V8S</code></td></tr><tr><td style="text-align:left"><code>TITLE</code></td><td style="text-align:left">结构标题</td><td style="text-align:left">ROCK1 与吲唑衍生物复合物</td></tr><tr><td style="text-align:left"><code>COMPND</code></td><td style="text-align:left">分子组成（链 ↔ 实体 ↔ UniProt）</td><td style="text-align:left"><code>MOLECULE: RHO-ASSOCIATED PROTEIN KINASE 1</code></td></tr><tr><td style="text-align:left"><code>SOURCE</code></td><td style="text-align:left">来源物种与表达系统</td><td style="text-align:left"><code>ORGANISM_SCIENTIFIC: HOMO SAPIENS; GENE: ROCK1; EXPRESSION_SYSTEM: SPODOPTERA FRUGIPERDA</code></td></tr><tr><td style="text-align:left"><code>REMARK 2</code></td><td style="text-align:left">分辨率</td><td style="text-align:left"><code>RESOLUTION.  2.29 ANGSTROMS.</code></td></tr><tr><td style="text-align:left"><code>REMARK 3</code></td><td style="text-align:left">精修统计（R 因子、键长键角偏差、B 因子等）</td><td style="text-align:left"><code>R VALUE (WORKING SET) : 0.187</code>；<code>FREE R VALUE : 0.236</code>；<code>FREE R VALUE TEST SET SIZE (%) : 2.060</code></td></tr><tr><td style="text-align:left"><code>SEQRES</code></td><td style="text-align:left">序列（每条链的完整一级序列）</td><td style="text-align:left"></td></tr><tr><td style="text-align:left"><code>HET</code> / <code>HETNAM</code> / <code>FORMUL</code></td><td style="text-align:left">非聚合物组分的代码、全名、分子式</td><td style="text-align:left"><code>HET 0HD A 501 21</code>（每条链 21 个原子）；<code>HETNAM 0HD 1-(1H-INDAZOL-5-YL)-3-(2-PHENYLETHYL)UREA</code>；<code>FORMUL 5 0HD 4(C16 H16 N4 O)</code></td></tr><tr><td style="text-align:left"><code>HELIX</code> / <code>SHEET</code></td><td style="text-align:left">二级结构</td><td style="text-align:left"></td></tr><tr><td style="text-align:left"><code>LINK</code> / <code>SSBOND</code></td><td style="text-align:left">共价连接、二硫键</td><td style="text-align:left"></td></tr><tr><td style="text-align:left"><code>ATOM</code></td><td style="text-align:left">蛋白原子的坐标（含元素、B 因子、占据率）</td><td style="text-align:left"><strong>12878 条</strong></td></tr><tr><td style="text-align:left"><code>HETATM</code></td><td style="text-align:left">配体、水、离子的坐标</td><td style="text-align:left"><strong>956 条</strong> = 0HD 84（4 链 × 21）+ HOH 872；全文件合计 13834 个原子</td></tr><tr><td style="text-align:left"><code>CONECT</code></td><td style="text-align:left">共价键连接表</td><td style="text-align:left"></td></tr><tr><td style="text-align:left"><code>MASTER</code></td><td style="text-align:left">文件记录数统计与结尾</td><td style="text-align:left"></td></tr></tbody></table>
+<hr/>
+<h3>6.6 3V8S 中结合的配体信息</h3>
+<p>PDB 中非聚合物组分（配体）用 <strong>CCD（Chemical Component Dictionary）三字母代码</strong>标识。解析 <code>3V8S.pdb</code> 的 HETATM 记录得到：</p>
+<table><thead><tr><th style="text-align:left">HETATM 组分</th><th style="text-align:right">原子数</th><th style="text-align:left">性质</th></tr></thead><tbody><tr><td style="text-align:left"><code>HOH</code></td><td style="text-align:right">872</td><td style="text-align:left">水分子（溶剂，非配体）</td></tr><tr><td style="text-align:left"><strong><code>0HD</code></strong></td><td style="text-align:right"><strong>84</strong></td><td style="text-align:left"><strong>目标配体，4 条链 A/B/C/D 各 1 个拷贝（resseq 501），每个拷贝 21 个原子</strong></td></tr></tbody></table>
+<p><strong>配体 <code>0HD</code> 的化学信息</strong>（来源：RCSB 化学组分字典 + 与 PubChem 交叉验证）：</p>
+<table><thead><tr><th style="text-align:left">项目</th><th style="text-align:left">内容</th></tr></thead><tbody><tr><td style="text-align:left">CCD 代码</td><td style="text-align:left"><strong>0HD</strong></td></tr><tr><td style="text-align:left">化学名称</td><td style="text-align:left"><strong>1-(1H-indazol-5-yl)-3-(2-phenylethyl)urea</strong></td></tr><tr><td style="text-align:left">中文名</td><td style="text-align:left">1-(1H-吲唑-5-基)-3-(2-苯乙基)脲</td></tr><tr><td style="text-align:left">分子式</td><td style="text-align:left"><strong>C16 H16 N4 O</strong></td></tr><tr><td style="text-align:left">分子量</td><td style="text-align:left"><strong>280.324</strong>（CCD 计算值）</td></tr><tr><td style="text-align:left">SMILES (Canonical)</td><td style="text-align:left"><code>O=C(NCCc1ccccc1)Nc2ccc3[nH]ncc3c2</code></td></tr><tr><td style="text-align:left">InChIKey</td><td style="text-align:left"><strong>XEZOXLSEWZHMQY-UHFFFAOYSA-N</strong></td></tr><tr><td style="text-align:left">在结构中的位置</td><td style="text-align:left">结合于 ROCK1 <strong>ATP 结合口袋</strong>，与铰链区（hinge）形成氢键</td></tr></tbody></table>
+<p><strong>配体–蛋白相互作用分析</strong>（自行编写几何计算脚本，读取 <code>.pdb</code> 的 ATOM/HETATM 笛卡尔坐标，对配体每个重原子与蛋白每个原子计算欧氏距离 d=√(Δx²+Δy²+Δz²)≤4.0 Å，残基级去重后取最小距离；等价于 PyMOL <code>within 4.0</code> 的定义）：</p>
+<ul>
+<li>4 Å 内接触残基共 <strong>65 个</strong>（4 条链合并统计）。</li>
+<li>以链 A 为例，最近接触为：</li>
+</ul>
+<table><thead><tr><th style="text-align:left">残基</th><th style="text-align:right">最小距离 (Å)</th><th style="text-align:left">配体原子</th><th style="text-align:left">蛋白原子</th><th style="text-align:left">相互作用解读</th></tr></thead><tbody><tr><td style="text-align:left"><strong>Met156</strong></td><td style="text-align:right"><strong>2.76</strong></td><td style="text-align:left">N18</td><td style="text-align:left">N（主链酰胺 N）</td><td style="text-align:left"><strong>铰链区氢键</strong>：主链 NH 作为氢键供体，配体吲唑的吡啶型 N 作为受体</td></tr><tr><td style="text-align:left"><strong>Glu154</strong></td><td style="text-align:right"><strong>2.80</strong></td><td style="text-align:left">N17</td><td style="text-align:left">O（主链羰基 O）</td><td style="text-align:left"><strong>铰链区氢键</strong>：配体 NH 作为供体，主链 C=O 作为受体</td></tr><tr><td style="text-align:left"><strong>Asp216</strong></td><td style="text-align:right"><strong>2.82</strong></td><td style="text-align:left">N03</td><td style="text-align:left">OD1（侧链羧基 O）</td><td style="text-align:left">配体与 <strong>DFG 基序</strong>的天冬氨酸侧链形成氢键；该残基同时参与 Lys213 的离子对网络</td></tr><tr><td style="text-align:left">Gly85</td><td style="text-align:right">3.06</td><td style="text-align:left">C11</td><td style="text-align:left">N（主链 N）</td><td style="text-align:left">疏水/范德华接触，位于 <strong>P-loop（Gly-rich loop）</strong></td></tr><tr><td style="text-align:left">Lys105</td><td style="text-align:right">3.21</td><td style="text-align:left">C09</td><td style="text-align:left">CD</td><td style="text-align:left">与 <strong>β3 区的 ATP 结合 Lys</strong> 疏水接触</td></tr><tr><td style="text-align:left">Ala103</td><td style="text-align:right">3.31</td><td style="text-align:left">N17</td><td style="text-align:left">CB</td><td style="text-align:left">疏水接触</td></tr><tr><td style="text-align:left">Leu205</td><td style="text-align:right">3.34</td><td style="text-align:left">C15</td><td style="text-align:left">CD1</td><td style="text-align:left">疏水接触（疏水口袋）</td></tr><tr><td style="text-align:left">Val90</td><td style="text-align:right">3.36</td><td style="text-align:left">O01</td><td style="text-align:left">CG2</td><td style="text-align:left">疏水接触（P-loop 附近）</td></tr></tbody></table>
+<p><strong>上述残基归属的结构学证据</strong>（从 <code>3V8S.pdb</code> 的 <code>HELIX</code>/<code>SHEET</code>/<code>ATOM</code> 记录直接判定，非主观臆断）：</p>
+<table><thead><tr><th style="text-align:left">结构元件</th><th style="text-align:left">判定依据</th><th style="text-align:left">结论</th></tr></thead><tbody><tr><td style="text-align:left"><strong>铰链区（hinge）</strong></td><td style="text-align:left"><code>SHEET</code> 记录显示 β 折叠股为 148–153 与 159–160，中间 <strong>154–158 无任何二级结构</strong>，是一段连接两个 β 股的环</td><td style="text-align:left">Glu154–Tyr155–<strong>Met156</strong>–Pro157–Gly158 正处于该环上 → 是激酶<strong>铰链区</strong></td></tr><tr><td style="text-align:left"><strong>DFG 基序</strong></td><td style="text-align:left"><code>ATOM</code> 记录序列 216–218 = <strong>Asp216-Phe217-Gly218</strong></td><td style="text-align:left">经典的 <strong>D-F-G</strong> 三联体，Asp216 为 DFG 天冬氨酸</td></tr><tr><td style="text-align:left"><strong>P-loop / Gly-rich loop</strong></td><td style="text-align:left">序列 83–90 = <strong>Gly83-Arg84-Gly85-Ala86-Phe87-Gly88-Glu89-Val90</strong>，含 GxGxxG 特征</td><td style="text-align:left">甘氨酸富集环（ATP 磷酸结合环）</td></tr><tr><td style="text-align:left"><strong>β3 区 ATP 结合 Lys</strong></td><td style="text-align:left">序列 102–107 = Tyr102-Ala103-Met104-<strong>Lys105</strong>-Leu106-Leu107</td><td style="text-align:left">Lys105 为 ATP α/β-磷酸结合赖氨酸</td></tr></tbody></table>
+<blockquote>结论：配体 <code>0HD</code> 同时与<strong>铰链区（Met156/Glu154 双氢键）</strong>、<strong>DFG 基序（Asp216）</strong>和<strong>P-loop/β3 区</strong>发生作用——完全符合 <strong>ATP 竞争性蛋白激酶抑制剂</strong>的经典结合模式。这从结构层面证明了 3V8S 是一个<strong>真正有生物学意义的蛋白–配体复合物</strong>，进一步佐证了 6.2 节筛选中排除 <code>8P0S</code>（仅含 DTT 添加剂）的正确性。</blockquote>
+<hr/>
+<h2>七、PubChem —— 配体化合物信息与小分子结构文件</h2>
+<h3>7.1 从 PDB 配体映射到 PubChem 化合物</h3>
+<p>PDB 的三字母 CCD 代码（<code>0HD</code>）不是通用化合物标识，需要映射到 PubChem 的生物活性分子库。本实验用<strong>三条相互独立</strong>的路径做映射，互为验证：</p>
+<pre><code class="lang-bash"># (a) 按化学名映射
+curl -sS &quot;https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/name/\
+1-(1H-indazol-5-yl)-3-(2-phenylethyl)urea/cids/JSON&quot;
+
+# (b) 按 InChIKey 映射（最严格的结构身份哈希）
+curl -sS &quot;https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/inchikey/\
+XEZOXLSEWZHMQY-UHFFFAOYSA-N/cids/JSON&quot;
+
+# (c) 按 SMILES 做结构检索
+curl -sS &quot;https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/smiles/\
+O%3DC(NCCc1ccccc1)Nc2ccc3%5BnH%5Dncc3c2/cids/JSON&quot;</code></pre>
+<table><thead><tr><th style="text-align:left">映射路径</th><th style="text-align:left">输入</th><th style="text-align:left">返回 CID</th><th style="text-align:left">结果</th></tr></thead><tbody><tr><td style="text-align:left">(a) 名称</td><td style="text-align:left"><code>1-(1H-indazol-5-yl)-3-(2-phenylethyl)urea</code></td><td style="text-align:left"><strong>56596554</strong></td><td style="text-align:left">✅</td></tr><tr><td style="text-align:left">(b) InChIKey</td><td style="text-align:left"><code>XEZOXLSEWZHMQY-UHFFFAOYSA-N</code></td><td style="text-align:left"><strong>56596554</strong></td><td style="text-align:left">✅</td></tr><tr><td style="text-align:left">(c) SMILES 结构</td><td style="text-align:left"><code>O=C(NCCc1ccccc1)Nc2ccc3[nH]ncc3c2</code></td><td style="text-align:left"><strong>56596554</strong></td><td style="text-align:left">✅</td></tr></tbody></table>
+<p><strong>三路结果完全一致 → PubChem CID = 56596554</strong>。</p>
+<p><strong>额外的双向印证</strong>：PubChem 的 <code>xrefs/RegistryID</code> 与同义词列表中直接含有字符串 <strong><code>0HD</code></strong>（PDB 配体代码）与 <strong><code>3v8s</code></strong>（小写 PDB ID），说明 PubChem 自身就把该 CID 与 3V8S/0HD 建立了交叉引用。</p>
+<p><strong>同义词（12 条，部分）</strong>：</p>
+<table><thead><tr><th style="text-align:left">同义词</th><th style="text-align:left">说明</th></tr></thead><tbody><tr><td style="text-align:left"><code>0HD</code></td><td style="text-align:left"><strong>PDB 配体 CCD 代码</strong></td></tr><tr><td style="text-align:left"><code>3v8s</code></td><td style="text-align:left"><strong>PDB 结构 ID</strong></td></tr><tr><td style="text-align:left"><code>CHEMBL2023154</code></td><td style="text-align:left">ChEMBL 化合物 ID</td></tr><tr><td style="text-align:left"><code>BDBM50382686</code></td><td style="text-align:left">BindingDB 单体 ID</td></tr><tr><td style="text-align:left"><code>1357473-70-1</code></td><td style="text-align:left">CAS 登记号</td></tr><tr><td style="text-align:left"><code>PMID28048944-Compound-19</code></td><td style="text-align:left">文献编号别名</td></tr></tbody></table>
+<h3>7.2 化合物性质（PubChem 实测返回）</h3>
+<blockquote><strong>字段名提示</strong>：PubChem 现行 PUG REST 已重命名字段——旧 <code>CanonicalSMILES</code> → 现 <code>ConnectivitySMILES</code>；旧 <code>IsomericSMILES</code> → 现 <code>SMILES</code>。本实验按实际返回键名记录，不做假设。</blockquote>
+<table><thead><tr><th style="text-align:left">项目</th><th style="text-align:left">数值</th></tr></thead><tbody><tr><td style="text-align:left"><strong>CID</strong></td><td style="text-align:left"><strong>56596554</strong></td></tr><tr><td style="text-align:left"><strong>IUPAC 名</strong></td><td style="text-align:left"><strong>1-(1H-indazol-5-yl)-3-(2-phenylethyl)urea</strong></td></tr><tr><td style="text-align:left">PubChem 标题</td><td style="text-align:left">1-(1h-Indazol-5-Yl)-3-(2-Phenylethyl)urea</td></tr><tr><td style="text-align:left"><strong>分子式 MolecularFormula</strong></td><td style="text-align:left"><strong>C16H16N4O</strong></td></tr><tr><td style="text-align:left"><strong>分子量 MolecularWeight</strong></td><td style="text-align:left"><strong>280.32</strong> g/mol</td></tr><tr><td style="text-align:left"><strong>精确质量 ExactMass</strong></td><td style="text-align:left"><strong>280.13241115</strong> Da</td></tr><tr><td style="text-align:left">单同位素质量 MonoisotopicMass</td><td style="text-align:left">280.13241115 Da</td></tr><tr><td style="text-align:left"><strong>SMILES（Isomeric）</strong></td><td style="text-align:left"><strong><code>C1=CC=C(C=C1)CCNC(=O)NC2=CC3=C(C=C2)NN=C3</code></strong></td></tr><tr><td style="text-align:left"><strong>SMILES（Connectivity / Canonical）</strong></td><td style="text-align:left"><strong><code>C1=CC=C(C=C1)CCNC(=O)NC2=CC3=C(C=C2)NN=C3</code></strong></td></tr><tr><td style="text-align:left">InChI</td><td style="text-align:left"><code>InChI=1S/C16H16N4O/c21-16(17-9-8-12-4-2-1-3-5-12)19-14-6-7-15-13(10-14)11-18-20-15/h1-7,10-11H,8-9H2,(H,18,20)(H2,17,19,21)</code></td></tr><tr><td style="text-align:left"><strong>InChIKey</strong></td><td style="text-align:left"><strong>XEZOXLSEWZHMQY-UHFFFAOYSA-N</strong></td></tr><tr><td style="text-align:left">XLogP3-AA（脂溶性）</td><td style="text-align:left">2.5</td></tr><tr><td style="text-align:left">TPSA（极性表面积）</td><td style="text-align:left">69.8 Å²</td></tr><tr><td style="text-align:left">氢键供体数</td><td style="text-align:left">3（脲的两个 NH + 吲唑 NH）</td></tr><tr><td style="text-align:left">氢键受体数</td><td style="text-align:left">2（脲羰基 O + 吲唑 N）</td></tr><tr><td style="text-align:left">可旋转键数</td><td style="text-align:left">4</td></tr><tr><td style="text-align:left">重原子数</td><td style="text-align:left"><strong>21</strong></td></tr><tr><td style="text-align:left">复杂度 Complexity</td><td style="text-align:left">343</td></tr><tr><td style="text-align:left">净电荷</td><td style="text-align:left">0（中性，非盐）</td></tr><tr><td style="text-align:left">组分个数</td><td style="text-align:left">1（单一共价组分）</td></tr></tbody></table>
+<p><strong>关于两种 SMILES 写法为何不同（重要概念）</strong>：</p>
+<table><thead><tr><th style="text-align:left">来源</th><th style="text-align:left">SMILES</th><th style="text-align:left">风格</th></tr></thead><tbody><tr><td style="text-align:left">PDB CCD</td><td style="text-align:left"><code>O=C(NCCc1ccccc1)Nc2ccc3[nH]ncc3c2</code></td><td style="text-align:left"><strong>芳香小写 + [nH] 显式氢</strong>（Daylight 芳香式）</td></tr><tr><td style="text-align:left">PubChem</td><td style="text-align:left"><code>C1=CC=C(C=C1)CCNC(=O)NC2=CC3=C(C=C2)NN=C3</code></td><td style="text-align:left"><strong>Kekulé 大写 + 交替双键</strong></td></tr></tbody></table>
+<p>二者是同一种分子的不同<strong>规范化书写</strong>，不是不同化合物；用 CCD 的 SMILES 做结构检索能命中同一 CID 即可证明。这也是本实验刻意做「名称 + InChIKey + SMILES」三重映射的原因——单靠字符串比较 SMILES 会误判。</p>
+<h3>7.3 PDB 配体与 PubChem 化合物的对应依据</h3>
+<table><thead><tr><th style="text-align:left">证据</th><th style="text-align:left">PDB CCD <code>0HD</code></th><th style="text-align:left">PubChem CID 56596554</th><th style="text-align:left">判定</th></tr></thead><tbody><tr><td style="text-align:left">化学名称</td><td style="text-align:left">1-(1H-indazol-5-yl)-3-(2-phenylethyl)urea</td><td style="text-align:left">1-(1H-indazol-5-yl)-3-(2-phenylethyl)urea</td><td style="text-align:left">逐字相同 ✅</td></tr><tr><td style="text-align:left"><strong>InChIKey</strong>（决定性）</td><td style="text-align:left">XEZOXLSEWZHMQY-UHFFFAOYSA-N</td><td style="text-align:left">XEZOXLSEWZHMQY-UHFFFAOYSA-N</td><td style="text-align:left">逐字符相同 ✅</td></tr><tr><td style="text-align:left">分子式</td><td style="text-align:left">C16 H16 N4 O</td><td style="text-align:left">C16H16N4O</td><td style="text-align:left">相同 ✅</td></tr><tr><td style="text-align:left">重原子数</td><td style="text-align:left">84 / 4 个拷贝 = <strong>21</strong></td><td style="text-align:left">HeavyAtomCount = <strong>21</strong></td><td style="text-align:left">相同 ✅</td></tr><tr><td style="text-align:left">交叉引用</td><td style="text-align:left">—</td><td style="text-align:left">RegistryID、同义词含 <code>0HD</code>、<code>3v8s</code></td><td style="text-align:left">直接链接 ✅</td></tr></tbody></table>
+<p><strong>结论：PubChem CID 56596554 ≡ PDB 3V8S 配体 0HD</strong>，五方证据一致。</p>
+<h3>7.4 SDF 结构文件下载与内容核对</h3>
+<pre><code class="lang-bash">CID=56596554
+# 2D SDF
+curl -sS &quot;https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/cid/$CID/SDF?record_type=2d&quot; \
+     -o 04_PubChem/CID_${CID}_2D.sdf
+# 3D SDF（真实三维构象）
+curl -sS &quot;https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/cid/$CID/record/SDF/?\
+record_type=3d&amp;response_type=display&quot; -o 04_PubChem/CID_${CID}_3D.sdf
+# 2D 结构图 PNG
+curl -sS &quot;https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/cid/$CID/PNG?\
+record_type=2d&amp;image_size=300x300&quot; -o 04_PubChem/CID_${CID}.png</code></pre>
+<table><thead><tr><th style="text-align:left">文件</th><th style="text-align:right">大小</th><th style="text-align:left">说明</th></tr></thead><tbody><tr><td style="text-align:left"><code>CID_56596554_2D.sdf</code></td><td style="text-align:right">5,464 B</td><td style="text-align:left">2D 结构，V2000 molblock</td></tr><tr><td style="text-align:left"><code>CID_56596554_3D.sdf</code></td><td style="text-align:right">7,119 B</td><td style="text-align:left">3D 构象（含真实三维坐标）</td></tr><tr><td style="text-align:left"><code>CID_56596554.png</code></td><td style="text-align:right">2,226 B</td><td style="text-align:left">2D 结构图 300×300 PNG</td></tr></tbody></table>
+<p><strong>SDF（V2000 molblock）解析核对</strong>——按固定列宽逐行读取，不做化学感知推断：</p>
+<pre><code>计数行（第 4 行）： 37 39  0  0  0  0  0  0  0999 V2000
+                    ↓  ↓
+                 原子 37  键 39
+
+元素统计（原子行 31–34 列）: {C:16, N:4, O:1, H:16}
+                            → 重原子 = 16+4+1 = 21  ✔ 与 HeavyAtomCount=21 一致
+                            → 37 = 21 重原子 + 16 显式氢
+                            → 分子式重建 = C16H16N4O  ✔ 与 PubChem / CCD 一致
+电荷：全部原子电荷列为 0，且无 &quot;M  CHG&quot; 行 → 净电荷 0 ✔</code></pre>
+<p>SDF 内嵌的 <code>PUBCHEM_*</code> 属性块与 REST 性质接口<strong>交叉核对全部一致</strong>（CID、分子式、分子量、精确质量、InChIKey、InChI、SMILES、TPSA、XLogP、HBD/HBA、可旋转键、复杂度、重原子数、电荷）。</p>
+<p>3D 记录额外字段证明其为<strong>真实三维构象</strong>而非平面投影：<code>PUBCHEM_COORDINATE_TYPE = "2 5 10"</code>、<code>PUBCHEM_CONFORMER_ID = 035F984A00000001</code>、<code>PUBCHEM_MMFF94_ENERGY = 45.0014</code>、<code>PUBCHEM_CONFORMER_RMSD = 0.8</code>、<code>PUBCHEM_SHAPE_VOLUME = 222.2</code>。</p>
+<h3>7.5 该化合物的药理活性数据（PubChem 收录的实测值）</h3>
+<p>PubChem 生物测定库中收录了该 CID 的 ROCK 激酶抑制活性数据，三个独立数据来源（ChEMBL、BindingDB/专利、PDBbind）互相自洽：</p>
+<table><thead><tr><th style="text-align:left">AID</th><th style="text-align:left">来源</th><th style="text-align:left">测定体系</th><th style="text-align:left">靶点</th><th style="text-align:left">本 CID 结果</th></tr></thead><tbody><tr><td style="text-align:left"><strong>660233</strong></td><td style="text-align:left">ChEMBL</td><td style="text-align:left">昆虫细胞（Sf9）表达的人 ROCK1，FRET 酶偶联法</td><td style="text-align:left"><strong>ROCK1 (Q13464)</strong></td><td style="text-align:left"><strong>Active，IC50 = 0.65 µM（650 nM）</strong></td></tr><tr><td style="text-align:left">660234</td><td style="text-align:left">ChEMBL</td><td style="text-align:left">FRET 酶偶联法</td><td style="text-align:left">ROCK2 (O75116)</td><td style="text-align:left">Active，IC50 = 0.67 µM（670 nM）</td></tr><tr><td style="text-align:left">660236</td><td style="text-align:left">ChEMBL</td><td style="text-align:left">人 MDA-MB-231 细胞，Western blot，1–10 µM</td><td style="text-align:left">ROCK 底物 MLC2 磷酸化</td><td style="text-align:left">定性 "Active"（无数值）</td></tr><tr><td style="text-align:left">1803205</td><td style="text-align:left">BindingDB / 美国专利 US9409868B2</td><td style="text-align:left">FRET 酶偶联法</td><td style="text-align:left">ROCK1 / ROCK2</td><td style="text-align:left">ROCK1 IC50 = 650 nM；ROCK2 IC50 = 670 nM</td></tr><tr><td style="text-align:left"><strong>977608</strong></td><td style="text-align:left">PDBbind 衍生数据集</td><td style="text-align:left">实验结合亲和力（源自 PDB）</td><td style="text-align:left"><strong>标记为 <code>3V8S_A</code></strong></td><td style="text-align:left"><strong>IC50 = 0.65 µM</strong></td></tr></tbody></table>
+<blockquote><strong>注意 AID 977608 的靶点标记直接写的是 <code>3V8S_A</code></strong>——即 PubChem 把这条活性数据与 <strong>PDB 结构 3V8S 的 A 链</strong>直接绑定。这使得 <code>NM_005406.3 → ROCK1 → Q13464 → 3V8S → 0HD → CID 56596554 → IC50 0.65 µM</code> 成为一条<strong>首尾闭合、每一环都有数据库原生交叉引用支撑</strong>的证据链。</blockquote>
+<p>因此该配体并非随机片段，而是对 ROCK1 具有<strong>纳摩尔级活性</strong>的 I 型（ATP 竞争性）抑制剂，与 6.6 节的铰链区双氢键结构证据完全吻合。</p>
+<hr/>
+<h2>八、结果小结</h2>
+<h3>8.1 全链条结果速览</h3>
+<table><thead><tr><th style="text-align:left">环节</th><th style="text-align:left">数据库</th><th style="text-align:left">检索/操作</th><th style="text-align:left">关键结果</th></tr></thead><tbody><tr><td style="text-align:left">① 核酸序列</td><td style="text-align:left"><strong>NCBI GenBank</strong></td><td style="text-align:left"><code>efetch db=nuccore id=NM_005406.3</code></td><td style="text-align:left">NM_005406.3，<strong>9446 bp</strong>，mRNA，linear，PRI，RefSeq REVIEWED，MANE Select</td></tr><tr><td style="text-align:left">② 基因鉴定</td><td style="text-align:left">GenBank FEATURES</td><td style="text-align:left">解析 <code>gene</code> / <code>CDS</code> 特征</td><td style="text-align:left"><strong>基因 = ROCK1</strong>（Rho associated coiled-coil containing protein kinase 1），18q11.1，GeneID 6093</td></tr><tr><td style="text-align:left">③ 编码区</td><td style="text-align:left">GenBank FEATURES</td><td style="text-align:left">解析 <code>CDS 904..4968</code></td><td style="text-align:left"><strong>4065 nt = 1354 aa × 3 + 3（终止 TAA）</strong>；蛋白 <strong>NP_005397.1</strong>；EC 2.7.11.39</td></tr><tr><td style="text-align:left">④ 蛋白条目</td><td style="text-align:left"><strong>UniProt</strong></td><td style="text-align:left"><code>gene:ROCK1 AND organism_id:9606 AND reviewed:true</code></td><td style="text-align:left"><strong>Q13464 / ROCK1_HUMAN</strong>；命中 1 条</td></tr><tr><td style="text-align:left">⑤ 蛋白名称</td><td style="text-align:left">UniProt</td><td style="text-align:left"><code>recommendedFullName</code></td><td style="text-align:left"><strong>Rho-associated protein kinase 1</strong>（Rho 相关蛋白激酶 1）；短名 <strong>ROCK-I / ROCK1 / p160ROCK</strong></td></tr><tr><td style="text-align:left">⑥ 蛋白序列</td><td style="text-align:left">UniProt</td><td style="text-align:left"><code>Q13464.fasta</code></td><td style="text-align:left"><strong>1354 aa</strong>，<strong>158175 Da</strong>，与 GenBank CDS 翻译 <strong>100% 一致</strong></td></tr><tr><td style="text-align:left">⑦ 结构检索</td><td style="text-align:left"><strong>RCSB PDB</strong></td><td style="text-align:left">full_text "ROCK1"（36 条）∪ UniProt xrefs（32 条）→ 校验 Q13464</td><td style="text-align:left">候选池 <strong>37</strong> → 人源 ROCK1 <strong>33</strong> 条（全部 X-ray）</td></tr><tr><td style="text-align:left">⑧ 结构筛选</td><td style="text-align:left">PDB</td><td style="text-align:left">含真实配体 + 分辨率最小</td><td style="text-align:left"><strong>3V8S</strong>，<strong>2.286 Å</strong>，R-work 0.187 / R-free 0.236</td></tr><tr><td style="text-align:left">⑨ 配体识别</td><td style="text-align:left">PDB CCD</td><td style="text-align:left">解析 HETATM + 化学组分字典</td><td style="text-align:left"><strong>0HD</strong> = <strong>1-(1H-indazol-5-yl)-3-(2-phenylethyl)urea</strong>，C16H16N4O，280.324</td></tr><tr><td style="text-align:left">⑩ 化合物查询</td><td style="text-align:left"><strong>PubChem</strong></td><td style="text-align:left">名称 / InChIKey / SMILES 三重映射</td><td style="text-align:left"><strong>CID 56596554</strong>，三者一致</td></tr><tr><td style="text-align:left">⑪ 化合物性质</td><td style="text-align:left">PubChem</td><td style="text-align:left"><code>property/.../JSON</code></td><td style="text-align:left"><strong>MW 280.32</strong>，<strong>C16H16N4O</strong>，ExactMass 280.13241，<strong>SMILES</strong> <code>C1=CC=C(C=C1)CCNC(=O)NC2=CC3=C(C=C2)NN=C3</code></td></tr><tr><td style="text-align:left">⑫ 结构文件</td><td style="text-align:left">PubChem</td><td style="text-align:left"><code>SDF?record_type=2d/3d</code></td><td style="text-align:left">2D/3D SDF，<strong>37 原子 / 39 键 / 21 重原子</strong>，核对通过</td></tr></tbody></table>
+<h3>8.2 实体标识符链（本实验的核心产出）</h3>
+<pre><code>NM_005406.3                       ← GenBank 核酸登录号（+版本号）
+   │  FEATURES /gene=&quot;ROCK1&quot;  /db_xref=&quot;GeneID:6093&quot;
+   ▼
+ROCK1  (GeneID 6093, HGNC:10251, 18q11.1)   ← 基因
+   │  UniProt gene:ROCK1 + organism_id:9606 + reviewed
+   ▼
+Q13464 (ROCK1_HUMAN)              ← 蛋白（1354 aa, 158175 Da）
+   │  UniProt PDB xref + RCSB polymer entity uniprot_ids = Q13464
+   ▼
+3V8S  (2.286 Å, X-ray, R-free 0.236)        ← 三维晶体复合物结构
+   │  HETATM 0HD  /  HETNAM / FORMUL
+   ▼
+0HD  (C16 H16 N4 O, 280.324)                ← PDB 配体
+   │  name ≡ InChIKey XEZOXLSEWZHMQY-UHFFFAOYSA-N ≡ 分子式
+   ▼
+CID 56596554  (MW 280.32, C16H16N4O)        ← PubChem 化合物
+   │  AID 977608 靶点标记 = 3V8S_A
+   ▼
+IC50 = 0.65 µM  (ROCK1)                     ← 活性闭环</code></pre>
+<p>每一环都由<strong>数据库原生字段</strong>支撑（<code>/db_xref</code>、<code>uniprot_ids</code>、<code>HETNAM</code>、<code>InChIKey</code>、<code>RegistryID</code>），而非人工推断，这正是生物医学大数据整合的规范做法。</p>
+<h3>8.3 关键统计一览</h3>
+<table><thead><tr><th style="text-align:left">指标</th><th style="text-align:left">数值</th></tr></thead><tbody><tr><td style="text-align:left">mRNA 长度</td><td style="text-align:left">9,446 bp</td></tr><tr><td style="text-align:left">外显子数</td><td style="text-align:left">33</td></tr><tr><td style="text-align:left">CDS 长度</td><td style="text-align:left">4,065 nt（904–4968）</td></tr><tr><td style="text-align:left">蛋白长度</td><td style="text-align:left">1,354 aa</td></tr><tr><td style="text-align:left">蛋白理论分子量</td><td style="text-align:left">158,175 Da（≈158.2 kDa）</td></tr><tr><td style="text-align:left">人源 ROCK1 的 X-ray 结构数</td><td style="text-align:left">33</td></tr><tr><td style="text-align:left">入选结构分辨率</td><td style="text-align:left">2.286 Å</td></tr><tr><td style="text-align:left">入选结构 R-free</td><td style="text-align:left">0.2361</td></tr><tr><td style="text-align:left">配体重原子数</td><td style="text-align:left">21</td></tr><tr><td style="text-align:left">配体分子量</td><td style="text-align:left">280.32 Da</td></tr><tr><td style="text-align:left">配体 ROCK1 IC50</td><td style="text-align:left">0.65 µM</td></tr></tbody></table>
+<hr/>
+<h2>九、提交文件清单</h2>
+<p>完整的带 SHA-256 校验值清单见 <strong><code>文件清单.md</code> / <code>文件清单.tsv</code></strong>（共 68 个文件，约 6.4 MB）。下面按「作业要求」的三层结构列出<strong>核心交付物</strong>。</p>
+<blockquote>本作业已用 <code>tea</code> CLI 推送到自建 Gitea：<strong>&lt;https://git.unself.cn/Handy_Wote/biomedical-bigdata&gt;</strong>（含 <code>.gitignore</code>、<code>README.md</code> 与 <code>scripts/download_all.sh</code> 一键重下脚本，所有原始数据均可按需重新获取）。</blockquote>
+<h3>9.1 第一层：实验报告</h3>
+<table><thead><tr><th style="text-align:left">文件</th><th style="text-align:left">说明</th></tr></thead><tbody><tr><td style="text-align:left"><code>实验报告.md</code></td><td style="text-align:left">本报告 Markdown 源文件</td></tr><tr><td style="text-align:left"><code>实验报告.html</code></td><td style="text-align:left">排版后的 HTML（自包含 CSS，可打印）</td></tr><tr><td style="text-align:left"><code>实验报告.pdf</code></td><td style="text-align:left">最终 PDF（A4，35 页）；缺少 LaTeX/pandoc，故用 headless Chrome 从 HTML 打印</td></tr></tbody></table>
+<h3>9.2 第二层：从各数据库下载的原始数据文件（作业要求的「下载的相应文件」）</h3>
+<h4>① NCBI GenBank（<code>01_NCBI_GenBank/</code>，240 KB）</h4>
+<table><thead><tr><th style="text-align:left">文件</th><th style="text-align:left">内容</th><th style="text-align:right">大小</th></tr></thead><tbody><tr><td style="text-align:left"><strong><code>NM_005406.3.fasta</code></strong></td><td style="text-align:left"><strong>核酸序列 FASTA（作业要求 ①）</strong></td><td style="text-align:right">9.7 KB</td></tr><tr><td style="text-align:left"><strong><code>NM_005406.3.gb</code></strong></td><td style="text-align:left"><strong>GenBank 完整平面文件（作业要求 ②）</strong></td><td style="text-align:right">34 KB</td></tr><tr><td style="text-align:left"><code>NM_005406.3.gbff</code></td><td style="text-align:left">同上，GenBank 常用扩展名副本（经 <code>diff</code> 验证内容相同）</td><td style="text-align:right">34 KB</td></tr><tr><td style="text-align:left"><code>protein.fasta</code></td><td style="text-align:left">NP_005397.1 蛋白 FASTA（交叉验证用）</td><td style="text-align:right">1.4 KB</td></tr><tr><td style="text-align:left"><code>parse_genbank.py</code></td><td style="text-align:left">只用标准库的 GenBank 解析脚本（可复现）</td><td style="text-align:right">40 KB</td></tr><tr><td style="text-align:left"><code>parsed.json</code></td><td style="text-align:left">解析结果的机器可读版</td><td style="text-align:right">69 KB</td></tr><tr><td style="text-align:left"><code>summary.txt</code></td><td style="text-align:left">字段逐项中文解读 + 校验结论</td><td style="text-align:right">28 KB</td></tr></tbody></table>
+<h4>② UniProt（<code>02_UniProt/</code>，404 KB）</h4>
+<table><thead><tr><th style="text-align:left">文件</th><th style="text-align:left">内容</th><th style="text-align:right">大小</th></tr></thead><tbody><tr><td style="text-align:left"><strong><code>Q13464.fasta</code></strong></td><td style="text-align:left"><strong>蛋白序列 FASTA（作业要求 ③）</strong></td><td style="text-align:right">1.5 KB</td></tr><tr><td style="text-align:left"><code>Q13464.json</code></td><td style="text-align:left">UniProt 条目完整 JSON（原始响应）</td><td style="text-align:right">105 KB</td></tr><tr><td style="text-align:left"><code>Q13464.txt</code></td><td style="text-align:left">UniProt 人类可读完整条目</td><td style="text-align:right">51 KB</td></tr><tr><td style="text-align:left"><code>Q13464.xml</code></td><td style="text-align:left">UniProt XML 格式</td><td style="text-align:right">114 KB</td></tr><tr><td style="text-align:left"><code>search_result.json</code></td><td style="text-align:left">检索式 <code>gene:ROCK1 + organism_id:9606 + reviewed:true</code> 的原始返回</td><td style="text-align:right">105 KB</td></tr><tr><td style="text-align:left"><code>pdb_xrefs.txt</code></td><td style="text-align:left">32 条 PDB 交叉引用（含分辨率与链区段）</td><td style="text-align:right">1.4 KB</td></tr><tr><td style="text-align:left"><code>protein_name.txt</code></td><td style="text-align:left">蛋白全名 / 短名 / 中文译名</td><td style="text-align:right">1.2 KB</td></tr><tr><td style="text-align:left"><code>summary.txt</code></td><td style="text-align:left">蛋白注释摘要 + 与 GenBank 的序列一致性核验</td><td style="text-align:right">15 KB</td></tr></tbody></table>
+<h4>③ RCSB PDB（<code>03_PDB/</code>，2.7 MB）</h4>
+<table><thead><tr><th style="text-align:left">文件</th><th style="text-align:left">内容</th><th style="text-align:right">大小</th></tr></thead><tbody><tr><td style="text-align:left"><strong><code>3V8S.pdb</code></strong></td><td style="text-align:left"><strong>入选复合物 PDB 格式坐标文件（作业要求 ④）</strong></td><td style="text-align:right">1.19 MB</td></tr><tr><td style="text-align:left"><strong><code>3V8S.cif</code></strong></td><td style="text-align:left"><strong>同结构 mmCIF 格式</strong></td><td style="text-align:right">1.43 MB</td></tr><tr><td style="text-align:left"><code>ligand_ccd.json</code></td><td style="text-align:left">配体 0HD 的化学组分字典（含 SMILES/InChI/InChIKey）</td><td style="text-align:right">4.4 KB</td></tr><tr><td style="text-align:left"><code>ligand_info.txt</code></td><td style="text-align:left">配体名称/分子式/SMILES + 4 Å 接触残基表</td><td style="text-align:right">5.7 KB</td></tr><tr><td style="text-align:left"><code>structure_candidates.tsv</code></td><td style="text-align:left"><strong>37 个候选结构的完整筛选表</strong>（按分辨率升序，标明排除原因）</td><td style="text-align:right">4.9 KB</td></tr><tr><td style="text-align:left"><code>entry_metadata.json</code></td><td style="text-align:left">入选结构 + 前 10 名候选的完整元数据</td><td style="text-align:right">31 KB</td></tr><tr><td style="text-align:left"><code>search_rock1_fulltext.json</code></td><td style="text-align:left">full_text 检索原始返回</td><td style="text-align:right">415 B</td></tr><tr><td style="text-align:left"><code>pdb_query.py</code></td><td style="text-align:left">检索/筛选/下载/几何计算脚本（可复现）</td><td style="text-align:right">37 KB</td></tr><tr><td style="text-align:left"><code>summary.txt</code></td><td style="text-align:left">检索式、筛选流程、分辨率对比、方法学说明</td><td style="text-align:right">9.8 KB</td></tr></tbody></table>
+<h4>④ PubChem（<code>04_PubChem/</code>，596 KB）</h4>
+<table><thead><tr><th style="text-align:left">文件</th><th style="text-align:left">内容</th><th style="text-align:right">大小</th></tr></thead><tbody><tr><td style="text-align:left"><strong><code>CID_56596554_2D.sdf</code></strong></td><td style="text-align:left"><strong>化合物 2D SDF 结构文件（作业要求 ⑤）</strong></td><td style="text-align:right">5.5 KB</td></tr><tr><td style="text-align:left"><strong><code>CID_56596554_3D.sdf</code></strong></td><td style="text-align:left"><strong>化合物 3D 构象 SDF</strong></td><td style="text-align:right">7.1 KB</td></tr><tr><td style="text-align:left"><code>CID_56596554.png</code></td><td style="text-align:left">2D 结构图 300×300</td><td style="text-align:right">2.2 KB</td></tr><tr><td style="text-align:left"><code>compound_properties.json</code></td><td style="text-align:left">性质接口原始返回（分子量/分子式/SMILES/InChIKey…）</td><td style="text-align:right">871 B</td></tr><tr><td style="text-align:left"><code>mapping.json</code> + <code>map_by_*.json</code></td><td style="text-align:left">名称 / InChIKey / SMILES 三条映射路径的原始返回</td><td style="text-align:right">1.2 KB</td></tr><tr><td style="text-align:left"><code>synonyms.json</code></td><td style="text-align:left">12 条同义词（含 <code>0HD</code>、<code>3v8s</code>、CAS 号）</td><td style="text-align:right">496 B</td></tr><tr><td style="text-align:left"><code>xrefs_registryid.json</code></td><td style="text-align:left">交叉引用（含 PDB 配体代码 <code>0HD</code>）</td><td style="text-align:right">—</td></tr><tr><td style="text-align:left"><code>sdf_validation.json</code></td><td style="text-align:left">SDF 解析核对结果（原子/键/元素/分子式/电荷）</td><td style="text-align:right">554 B</td></tr><tr><td style="text-align:left"><code>properties.tsv</code></td><td style="text-align:left">关键字段两列制汇总</td><td style="text-align:right">—</td></tr><tr><td style="text-align:left"><code>activity_<em>.json</code> / <code>assay_AID_</em>.{json,csv}</code></td><td style="text-align:left">5 个生物测定（AID）的活性数据原始记录</td><td style="text-align:right">~450 KB</td></tr><tr><td style="text-align:left"><code>pubchem_fetch.py</code> / <code>fetch_log.txt</code></td><td style="text-align:left">抓取脚本与执行日志（可复现）</td><td style="text-align:right">—</td></tr><tr><td style="text-align:left"><code>summary.txt</code></td><td style="text-align:left">中文汇总（映射验证、性质、SDF 核对、活性数据）</td><td style="text-align:right">—</td></tr></tbody></table>
+<h3>9.3 第三层：工具与索引</h3>
+<table><thead><tr><th style="text-align:left">文件</th><th style="text-align:left">说明</th></tr></thead><tbody><tr><td style="text-align:left"><code>tools/md2pdf.py</code></td><td style="text-align:left">Markdown → HTML → PDF 的排版脚本（标准库 + headless Chrome）</td></tr><tr><td style="text-align:left"><code>tools/make_manifest.py</code></td><td style="text-align:left">生成带 SHA-256 的文件清单</td></tr><tr><td style="text-align:left"><code>tools/verify_report.py</code></td><td style="text-align:left"><strong>报告数值与原始数据的自动交叉核对脚本（124 项检查）</strong></td></tr><tr><td style="text-align:left"><code>scripts/download_all.sh</code></td><td style="text-align:left"><strong>一键从四个数据库重下全部原始数据</strong>（20 个请求，支持 <code>--check</code> 干跑）</td></tr><tr><td style="text-align:left"><code>文件清单.md</code> / <code>文件清单.tsv</code></td><td style="text-align:left">68 个文件（合计约 6.4 MB）的完整清单（大小、行数、SHA-256）</td></tr><tr><td style="text-align:left"><code>README.md</code> / <code>.gitignore</code></td><td style="text-align:left">仓库说明（结论速览 + 目录导览 + 复现步骤）与忽略规则</td></tr></tbody></table>
+<hr/>
+<h2>十、问题、讨论与心得</h2>
+<h3>10.1 遇到的问题与解决</h3>
+<p><strong>(1) 「分辨率最佳」不等于「最适合作为答案」——关键词检索的陷阱</strong></p>
+<p>按题目字面要求「在首页结果中找到分辨率最佳的三维晶体复合物结构」，若只做「有 HETATM 就算复合物」的朴素判断，会得到 <strong>8P0S（2.20 Å）</strong>。但 8P0S 有两个致命问题：</p>
+<ul>
+<li>它唯一的 HETATM 是 <strong>DTT（二硫苏糖醇）</strong>——实验室最常用的还原剂/结晶添加剂，不是为研究蛋白–配体相互作用而设计的分子；</li>
+<li>它的蛋白覆盖范围只有 <strong>420–550</strong>（HR1 结构域的一个片段），既非激酶催化域，也没有任何抑制剂结合位点。</li>
+</ul>
+<p>而 <strong>3V8S（2.286 Å）</strong> 覆盖残基 6–402（完整激酶域），且配体与铰链区（Met156/Glu154）形成双氢键、与 DFG 的 Asp216 作用——是真正的 ATP 竞争性抑制剂复合物。</p>
+<p><strong>解决</strong>：在报告中同时给出「朴素规则会选谁」和「按严格规则实际选谁」，并<strong>明确写出排除理由</strong>。这比直接给一个数字更符合科研规范：结论必须可被审阅者复现与质疑。</p>
+<p><strong>(2) 纯关键词检索会漏检，也会误检</strong></p>
+<ul>
+<li><strong>误检</strong>：full_text 检索 "ROCK1" 命中 36 条，其中 <strong>6E99 的分辨率是 1.88 Å</strong>，比任何真实 ROCK1 结构都好——但它其实是 <strong>PKA（蛋白激酶 A）</strong>！另有 6E9L（PKA）、6ED6 和 7JOV（ROCK2）。若不做身份校验，会得出完全错误的答案。</li>
+<li><strong>漏检</strong>：<strong>1S1C</strong>（RhoA:ROCK-I Rho 结合域复合物，2.60 Å）在 UniProt 的 PDB 交叉引用中存在，但 full_text "ROCK1" 检索不到——它的标题只写 "Rho-binding domain of human ROCKI"。</li>
+</ul>
+<p><strong>解决</strong>：改用 RCSB 的结构化字段做精确检索：</p>
+<pre><code class="lang-json">{&quot;attribute&quot;: &quot;rcsb_polymer_entity_container_identifiers.reference_sequence_identifiers.database_accession&quot;,
+ &quot;operator&quot;: &quot;exact_match&quot;, &quot;value&quot;: &quot;Q13464&quot;}</code></pre>
+<p>配合 <code>database_name = "UniProt"</code> 约束，一次就精确返回 <strong>33 条</strong>（恰好是 full_text 的 36 条去掉 4 条非 ROCK1、加上漏掉的 1S1C）。同时把 UniProt 交叉引用列表并入候选池做交叉校验。</p>
+<blockquote>关键教训：<strong>关键词用于「发现」，权威标识符（Accession / UniProt AC / InChIKey）用于「确认」</strong>。跨库检索必须以标识符收口。</blockquote>
+<p><strong>(3) 三字母 CCD 代码不是通用化合物标识</strong></p>
+<p><code>0HD</code> 只在 PDB 生态内有效，直接用 <code>0HD</code> 去 PubChem 检索会失败。必须先把 PDB 化学名 / SMILES / InChIKey 取出来做映射。本实验用了<strong>名称 + InChIKey + SMILES 三重映射</strong>，三路都指向 CID 56596554。</p>
+<p><strong>(4) 同一分子的 SMILES 字符串可能不同</strong></p>
+<p>PDB CCD 给的是芳香式 <code>O=C(NCCc1ccccc1)Nc2ccc3[nH]ncc3c2</code>，PubChem 给的是 Kekulé 式 <code>C1=CC=C(C=C1)CCNC(=O)NC2=CC3=C(C=C2)NN=C3</code>。<strong>字符串不等 ≠ 化合物不同</strong>。这解释了为什么不能靠 SMILES 字符串比较来判定化合物同一性——必须用 <strong>InChIKey</strong>（14+10+1+1+1 字符的分层结构哈希）做规范化身份标识。</p>
+<p><strong>(5) 早期版本的 SMILES 字段名已变更</strong></p>
+<p>PubChem PUG REST 已把 <code>CanonicalSMILES</code> → <code>ConnectivitySMILES</code>、<code>IsomericSMILES</code> → <code>SMILES</code>。若按旧文档写请求，返回的键名会被静默替换，导致解析代码取不到值。<strong>解决</strong>：先请求、看实际返回键名，再写解析逻辑；不要对字段名做假设。</p>
+<p><strong>(6) RCSB GraphQL 字段名易错</strong></p>
+<p><code>Refine</code> 类型中 R 因子字段的准确名称是 <code>ls_R_factor_R_work</code> / <code>ls_R_factor_R_free</code>（不是 <code>r_work</code>/<code>r_free</code>），<code>ls_dsigma</code> 字段并不存在。靠报错信息逐个纠正，最终所有 R 因子均直接取自结构元数据，未做任何估计。</p>
+<p><strong>(7) <code>results_verbosity = compact</code> 时 <code>result_set</code> 是字符串数组</strong></p>
+<p>RCSB Search API 在 compact 模式下 <code>result_set</code> 直接是 <code>["6E9W", "4L2W", ...]</code>，而不是 <code>[{"identifier": ...}]</code>。写代码时对返回值类型做了断言，避免解析错误。</p>
+<p><strong>(8) 环境限制：无 pandoc / LaTeX</strong></p>
+<p>系统没有 pandoc、xelatex、libreoffice。<strong>解决</strong>：自己写一个 Markdown→HTML 转换器（标题/段落/列表/表格/代码块/引用/分隔线）加自定义 CSS 控制 A4 分页与中文字体，再用本机 <code>google-chrome --headless --print-to-pdf</code> 输出 PDF。已用 <code>pdftotext</code>/<code>pdftoppm</code> 逐页验证中文渲染与表格排版正确（35 页）。</p>
+<h3>10.2 讨论：为什么这条证据链是可靠的</h3>
+<p>本实验最有价值的地方不是「找到了几个答案」，而是<strong>每一环都用数据库原生的交叉引用字段闭合</strong>，没有一环靠人工推断：</p>
+<table><thead><tr><th style="text-align:left">环节</th><th style="text-align:left">支撑字段</th><th style="text-align:left">可被独立复核</th></tr></thead><tbody><tr><td style="text-align:left">NM_005406.3 → ROCK1</td><td style="text-align:left">GenBank <code>gene /gene="ROCK1"</code>、<code>CDS /gene=</code>、<code>/db_xref="GeneID:6093"</code></td><td style="text-align:left">✅ 任何人都能在 GenBank 页面上看到</td></tr><tr><td style="text-align:left">ROCK1 → Q13464</td><td style="text-align:left">GenBank <code>CDS /db_xref=</code> 与 UniProt <code>DR RefSeq; NP_005397.1; NM_005406.3</code> 双向</td><td style="text-align:left">✅ 双向交叉引用</td></tr><tr><td style="text-align:left">Q13464 序列正确</td><td style="text-align:left">UniProt sequence 与 GenBank CDS 自翻译 <strong>1354/1354 = 100%</strong></td><td style="text-align:left">✅ 可重算</td></tr><tr><td style="text-align:left">Q13464 → 3V8S</td><td style="text-align:left">UniProt <code>DR PDB</code> + RCSB <code>uniprot_ids = ["Q13464"]</code></td><td style="text-align:left">✅ 双向</td></tr><tr><td style="text-align:left">3V8S → 0HD</td><td style="text-align:left"><code>.pdb</code> 中 <code>HET 0HD</code> / <code>HETNAM</code> / <code>FORMUL</code></td><td style="text-align:left">✅ 结构文件自带</td></tr><tr><td style="text-align:left">0HD → CID 56596554</td><td style="text-align:left">InChIKey 逐字符一致 + PubChem <code>RegistryID</code> 含 <code>0HD</code>、<code>3v8s</code></td><td style="text-align:left">✅ 三方（名称/InChIKey/分子式）</td></tr><tr><td style="text-align:left">CID → 活性</td><td style="text-align:left">PubChem AID 977608 靶点标记 = <strong><code>3V8S_A</code></strong></td><td style="text-align:left">✅ 数据库原生绑定</td></tr></tbody></table>
+<p>反过来说，<strong>任何一环若只用「关键词相似」来连接，链条就会断</strong>：例如用 <code>ROCK</code> 检索 PDB 会把 ROCK2 混进来；用「分子量 280 附近」检索 PubChem 会命中成百上千个同分异构体。</p>
+<h3>10.3 心得</h3>
+<ol>
+<li><strong>数据库不是搜索引擎，是结构化知识库。</strong> 一开始我用 <code>full_text="ROCK1"</code> 图省事，结果既漏了 1S1C、又混进了 PKA 与 ROCK2，还差点被 6E99 的 1.88 Å 骗过去。改用 <code>reference_sequence_identifiers.database_accession = "Q13464"</code> 这样的<strong>精确字段</strong>后，结果一次到位。这让我真正理解了「为什么生物数据库要设计 Accession、TaxID、UniProt AC 这些看起来冗余的标识符」——它们的作用就是让机器能<strong>确定性地</strong>跨库对齐实体。</li>
+</ol>
+<ol>
+<li><strong>「数据完整性」不等于「数据可信」。</strong> 8P0S 的 2.20 Å 是真实数据，1S1C 的 2.60 Å 也是真实数据，但对「找一个有生物学意义的蛋白–配体复合物」这个<strong>科学问题</strong>而言，它们不是好答案。选数据时必须先明确<strong>筛选标准</strong>，并把标准写出来接受检验，而不是先看结果再编理由。我在报告里专门保留了「朴素规则会选 8P0S」这一节，就是为了让读者能自己判断我的排除是否合理。</li>
+</ol>
+<ol>
+<li><strong>字段名和格式会变，验证意识不能变。</strong> PubChem 改了 SMILES 字段名；RCSB 的 GraphQL 字段叫 <code>ls_R_factor_R_free</code> 而不是直觉上的 <code>r_free</code>；compact 模式的返回类型也会变。凡是「文档说应该是 X」的地方，都要先看一眼「实际返回是不是 X」。本实验所有解析脚本都带 <code>assert</code> 与原始响应落盘，出问题能立刻定位。</li>
+</ol>
+<ol>
+<li><strong>交叉验证是廉价的保险。</strong> 用 CDS 坐标自己翻译一遍跟 <code>/translation=</code> 比、把 UniProt FASTA 跟 NP_005397.1 比、把 SDF 里的原子数跟 CCD 的 21 个重原子比——这些检查每个只要几行代码，却能拦住绝大多数「复制粘贴错位」「版本不一致」「文件截断」类错误。三次独立比对都通过之后，才敢在报告里写「100% 一致」。</li>
+</ol>
+<ol>
+<li><strong>一个生物学问题的答案是「一条链」，不是一个数。</strong> 我最初以为作业就是「找到四个值填进表格」，但做完才发现真正的工作量在于<strong>把四个独立数据库的四个不同实体用标识符缝起来</strong>，并让每一处缝合都可复核。<code>NM_005406.3 → ROCK1 → Q13464 → 3V8S → 0HD → CID 56596554 → IC50 0.65 µM</code> 这条链上，任意一环断掉，后面的结论就都不可信。这大概就是「生物医学大数据」这门课想训练的核心能力。</li>
+</ol>
+<hr/>
+<h2>附录 A　复现步骤（一键式）</h2>
+<pre><code class="lang-bash">cd 生物医学大数据
+
+# ① GenBank：下载 + 解析 + 自校验
+curl -sS &quot;https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=nuccore&amp;id=NM_005406.3&amp;rettype=fasta&amp;retmode=text&quot; -o 01_NCBI_GenBank/NM_005406.3.fasta
+curl -sS &quot;https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=nuccore&amp;id=NM_005406.3&amp;rettype=gbwithparts&amp;retmode=text&quot; -o 01_NCBI_GenBank/NM_005406.3.gb
+python3 01_NCBI_GenBank/parse_genbank.py
+
+# ② UniProt：检索 + 下载
+curl -sS &quot;https://rest.uniprot.org/uniprotkb/search?query=gene:ROCK1+AND+organism_id:9606+AND+reviewed:true&amp;format=json&amp;size=5&quot; -o 02_UniProt/search_result.json
+curl -sS &quot;https://rest.uniprot.org/uniprotkb/Q13464.fasta&quot; -o 02_UniProt/Q13464.fasta
+curl -sS &quot;https://rest.uniprot.org/uniprotkb/Q13464.json&quot;  -o 02_UniProt/Q13464.json
+
+# ③ PDB：检索 + 筛选 + 下载 + 配体接触分析
+python3 03_PDB/pdb_query.py
+
+# ④ PubChem：三重映射 + 性质 + SDF + 活性数据
+python3 04_PubChem/pubchem_fetch.py
+
+# ⑤ 报告与清单
+python3 tools/md2pdf.py 实验报告.md
+python3 tools/make_manifest.py</code></pre>
+<h2>附录 B　引用与数据来源</h2>
+<table><thead><tr><th style="text-align:left">数据库/资源</th><th style="text-align:left">版本/访问日期</th><th style="text-align:left">说明</th></tr></thead><tbody><tr><td style="text-align:left">NCBI GenBank (RefSeq)</td><td style="text-align:left">NM_005406.3，LOCUS 更新日期 08-FEB-2026</td><td style="text-align:left">记录取自 E-utilities <code>efetch</code></td></tr><tr><td style="text-align:left">UniProtKB/Swiss-Prot</td><td style="text-align:left">Q13464，entry version 239，annotation 更新 2026-09-02</td><td style="text-align:left">REST API</td></tr><tr><td style="text-align:left">RCSB PDB</td><td style="text-align:left">3V8S，2012-02-08 释放；共 33 条人源 ROCK1 X-ray 条目</td><td style="text-align:left">Search API v2 + Data API</td></tr><tr><td style="text-align:left">PubChem</td><td style="text-align:left">CID 56596554</td><td style="text-align:left">PUG REST</td></tr><tr><td style="text-align:left">3V8S 原始文献</td><td style="text-align:left">Martin M.P., Zhu J.-Y., Schonbrunn E. <em>Fragment-based and structure-guided discovery and optimization of rho kinase inhibitors.</em> <strong>J. Med. Chem.</strong> 2012; PMID <strong>22272748</strong></td><td style="text-align:left">结构论文</td></tr><tr><td style="text-align:left">ROCK1 经典文献</td><td style="text-align:left">Fujisawa K. <em>et al.</em> J Biol Chem 1996;271(38):23022-8（PMID 8798490）；Ishizaki T. <em>et al.</em> EMBO J 1996;15(8):1885-93（PMID 8617235）</td><td style="text-align:left">见 GenBank REFERENCE 6/7</td></tr></tbody></table>
+<hr/>
+<p><em>报告完</em></p>
+</body></html>

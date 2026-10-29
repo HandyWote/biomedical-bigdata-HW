@@ -1,0 +1,251 @@
+==============================================================================
+UniProt 数据集摘要 —— UniProtKB Entry Q13464 (ROCK1_HUMAN)
+==============================================================================
+
+【数据来源 / 检索方式】
+  检索检索式: gene:ROCK1 AND organism_id:9606 AND reviewed:true
+  UniProt REST: https://rest.uniprot.org/uniprotkb/search?query=gene:ROCK1+AND+organism_id:9606+AND+reviewed:true&format=json&size=5
+  检索结果数: 1 条（仅 Q13464 一个已审阅/reviewed 条目）
+  => canonical 条目确认为 Q13464，与预期一致（ROCK1_HUMAN）。
+
+------------------------------------------------------------------------------
+1. 基本身份信息
+------------------------------------------------------------------------------
+  Accession (primary)      : Q13464
+  Secondary accessions     : B0YJ91, Q2KHM4, Q59GZ4
+  entryName (uniProtkbId)  : ROCK1_HUMAN
+  Entry type               : UniProtKB reviewed (Swiss-Prot)
+  Protein existence        : 1: Evidence at protein level
+  Annotation score         : 5.0 / 5
+  Entry version / seq ver  : 239 / 1
+  First public date        : 2004-05-24
+  Last sequence update     : 1996-11-01
+  Last annotation update   : 2026-09-02
+
+------------------------------------------------------------------------------
+2. 蛋白名称
+------------------------------------------------------------------------------
+  recommendedFullName      : Rho-associated protein kinase 1
+  EC number(s)             : 2.7.11.39
+  alternativeNames:
+    - Renal carcinoma antigen NY-REN-35
+    - Rho-associated, coiled-coil-containing protein kinase 1
+    - Rho-associated, coiled-coil-containing protein kinase I  [Short=ROCK-I]
+    - p160 ROCK-1  [Short=p160ROCK]
+
+------------------------------------------------------------------------------
+3. 物种
+------------------------------------------------------------------------------
+  Organism (scientific)    : Homo sapiens
+  Common name              : Human
+  NCBI Taxonomy ID         : 9606
+  Lineage                  : Eukaryota; Metazoa; Chordata; Craniata; Vertebrata; Euteleostomi; Mammalia; Eutheria; Euarchontoglires; Primates; Haplorrhini; Catarrhini; Hominidae; Homo
+
+------------------------------------------------------------------------------
+4. 基因名
+------------------------------------------------------------------------------
+  Primary gene name        : ROCK1
+  Synonyms                 : （无）
+  ORF names                : （无）
+  HGNC                     : HGNC:10251
+  NCBI GeneID              : 6093
+  MIM (OMIM, gene)         : 601702
+
+------------------------------------------------------------------------------
+5. 序列信息 (canonical sequence)
+------------------------------------------------------------------------------
+  Sequence length          : 1354 aa
+  Molecular weight         : 158175 Da  (≈ 158.18 kDa，UniProt 计算值，含全部残基、未计翻译后修饰)
+  CRC64                    : 93078CBB009A6F27
+  MD5                      : 092461D2E13AD54EE72BE3459CC73D02
+  序列首 30 aa             : MSTGDSFETRFEKMDNLLRDPKSEVNSDCL
+  序列末 30 aa             : VRASPRTLSTRSTANQSFRKVVKNTSGKTS
+  注: 1354 aa 为前体全长序列（自起始 Met 起算，与 CDS 翻译产物逐残基一致）。
+      条目注释 "Initiator methionine: 1 / Removed"（ECO:0000269, Ref.4; PubMed:22814378），
+      且 Chain 注释为 2-1354，故体内成熟蛋白为 1353 aa（起始 Met 被切除）。
+      本条无 Signal peptide / Transit peptide / Propeptide 注释。
+
+------------------------------------------------------------------------------
+6. 亚细胞定位 (SUBCELLULAR LOCATION)
+------------------------------------------------------------------------------
+  定位条目:
+    - Cytoplasm
+    - Cytoplasm, cytoskeleton, microtubule organizing center, centrosome, centriole
+    - Golgi apparatus membrane  [Peripheral membrane protein]
+    - Cell projection, bleb
+    - Cytoplasm, cytoskeleton
+    - Cell membrane
+    - Cell projection, lamellipodium
+    - Cell projection, ruffle
+  补充说明 (note):
+    A small proportion is associated with Golgi membranes (PubMed:12773565). Associated with the mother
+    centriole and an intercentriolar linker (By similarity). Colocalizes with ITGB1BP1 and ITGB1 at the
+    cell membrane predominantly in lamellipodia and membrane ruffles, but also in retraction fibers (By
+    similarity). Localizes at the cell membrane in an ITGB1BP1-dependent manner (By similarity)
+
+------------------------------------------------------------------------------
+7. 功能注释 (FUNCTION)
+------------------------------------------------------------------------------
+  Protein kinase which is a key regulator of the actin cytoskeleton and cell polarity
+  (PubMed:10436159, PubMed:10652353, PubMed:11018042, PubMed:11283607, PubMed:17158456,
+  PubMed:18573880, PubMed:19131646, PubMed:8617235, PubMed:9722579). Involved in regulation of smooth
+  muscle contraction, actin cytoskeleton organization, stress fiber and focal adhesion formation,
+  neurite retraction, cell adhesion and motility via phosphorylation of DAPK3, GFAP, LIMK1, LIMK2,
+  MYL9/MLC2, TPPP, PFN1 and PPP1R12A (PubMed:10436159, PubMed:10652353, PubMed:11018042,
+  PubMed:11283607, PubMed:17158456, PubMed:18573880, PubMed:19131646, PubMed:23093407,
+  PubMed:23355470, PubMed:8617235, PubMed:9722579). Phosphorylates FHOD1 and acts synergistically with
+  it to promote SRC-dependent non-apoptotic plasma membrane blebbing (PubMed:18694941). Phosphorylates
+  JIP3 and regulates the recruitment of JNK to JIP3 upon UVB-induced stress (PubMed:19036714). Acts as
+  a suppressor of inflammatory cell migration by regulating PTEN phosphorylation and stability (By
+  similarity). Acts as a negative regulator of VEGF-induced angiogenic endothelial cell activation
+  (PubMed:19181962). Required for centrosome positioning and centrosome-dependent exit from mitosis
+  (By similarity). Plays a role in terminal erythroid differentiation (PubMed:21072057). Inhibits
+  podocyte motility via regulation of actin cytoskeletal dynamics and phosphorylation of CFL1 (By
+  similarity). Promotes keratinocyte terminal differentiation (PubMed:19997641). Involved in
+  osteoblast compaction through the fibronectin fibrillogenesis cell-mediated matrix assembly process,
+  essential for osteoblast mineralization (By similarity). May regulate closure of the eyelids and
+  ventral body wall by inducing the assembly of actomyosin bundles (By similarity)
+
+------------------------------------------------------------------------------
+8. 催化活性 (CATALYTIC ACTIVITY) 与 EC 号
+------------------------------------------------------------------------------
+  反应 1: L-seryl-[protein] + ATP = O-phospho-L-seryl-[protein] + ADP + H(+)
+           EC = 2.7.11.39
+           Rhea: RHEA:17989
+  反应 2: L-threonyl-[protein] + ATP = O-phospho-L-threonyl-[protein] + ADP + H(+)
+           EC = 2.7.11.39
+           Rhea: RHEA:46608
+  生理反应 Rhea ID: RHEA:17990, RHEA:46609
+  EC 号 (entry 级)         : 2.7.11.39
+  辅因子 (COFACTOR)        : Mg(2+) [CHEBI:18420]
+  活性调节 (ACTIVITY REGULATION) : Activated by RHOA binding. Inhibited by Y-27632
+
+------------------------------------------------------------------------------
+9. 交叉引用 (交叉引用重点汇总)
+------------------------------------------------------------------------------
+  KEGG                     : hsa:6093
+  Ensembl (transcript)     : ENST00000399799.3 (Protein=ENSP00000382697.1, Gene=ENSG00000067900.9)
+  RefSeq (protein)         : NP_005397.1  (NucleotideSequenceId = NM_005406.3)
+  CCDS                     : CCDS11870.2
+  MANE Select              : ENST00000399799.3 (Protein=ENSP00000382697.1, RefSeq mRNA=NM_005406.3, RefSeq protein=NP_005397.1)
+  EMBL (nucleotide)        : U43195 (ProteinId=AAB02814.1, mRNA); EF445027 (ProteinId=ACA06069.1, Genomic_DNA); BC113114 (ProteinId=AAI13115.1, mRNA); AB208965 (ProteinId=BAD92202.1, mRNA)
+  UCSC                     : uc002kte.4
+  AlphaFoldDB              : Q13464
+  STRING                   : 9606.ENSP00000382697
+  BioGRID                  : 112020
+  ChEMBL                   : CHEMBL3231
+  BindingDB                : Q13464
+  DrugBank (配体/药物)     : DB07876((S)-2-METHYL-1-[(4-METHYL-5-ISOQUINOLINE)SULFONYL]-HOMOPIPERAZINE), DB16703(Belumosudil), DB03777(Bisindolylmaleimide I), DB12429(CI-1040), DB08162(Fasudil), DB17030(GSK-269962A), DB04707(Hydroxyfasudil), DB13931(Netarsudil), DB13165(Ripasudil), DB04462(Tetrabromo-2-Benzotriazole), DB08756(Y-27632)
+  Proteomes                : UP000005640 (Chromosome 18)
+  Pfam                     : PF25346(PH_MRCK), PF00069(Pkinase), PF08912(Rho_Binding)
+
+------------------------------------------------------------------------------
+10. PDB 交叉引用 (对后续 PDB 环节关键)
+------------------------------------------------------------------------------
+  PDB 交叉引用总数         : 32  (PDBsum 同数量: 32)
+  数据库内全部条目均标注 Method = X-ray。按分辨率排序（数值越小越好）:
+    8P0S	2.20 A
+    3V8S	2.29 A
+    3O0Z	2.33 A
+    7S25	2.34 A
+    5WNF	2.45 A
+    4L2W	2.49 A
+    1S1C	2.60 A
+    2ETR	2.60 A
+    5WNE	2.60 A
+    7S26	2.74 A
+    3TV7	2.75 A
+    4W7P	2.80 A
+    5HVU	2.80 A
+    5KKT	2.80 A
+    3TWJ	2.90 A
+    5WNG	2.90 A
+    5BML	2.95 A
+    2ETK	2.96 A
+    6E9W	2.96 A
+    3NCZ	3.00 A
+    5WNH	3.10 A
+    2ESM	3.20 A
+    4YVC	3.20 A
+    3D9V	3.30 A
+    3NDM	3.30 A
+    5KKS	3.30 A
+    5UZJ	3.30 A
+    7JOU	3.32 A
+    4YVE	3.40 A
+    5F5P	3.57 A
+    2V55	3.70 A
+    8ZH5	3.70 A
+  完整 ID 列表与分区段/chains 信息见 02_UniProt/pdb_xrefs.txt
+
+------------------------------------------------------------------------------
+11. 其他注释摘要（可选参考）
+------------------------------------------------------------------------------
+  SUBUNIT: Homodimer. Interacts with RHOB, RHOC, MYLC2B and PTEN. Interacts with ITGB1BP1 (via N-terminus and
+  SUBUNIT: PTB domain) (By similarity). Interacts with RHOA (activated by GTP), CHORDC1, DAPK3, GEM, JIP3,
+  SUBUNIT: RHOE, PPP1R12A, PFN1, LIMK1, LIMK2 and TSG101. Interacts with FHOD1 in a Src-dependent manner.
+  SUBUNIT: Interacts with SHROOM3 (PubMed:22493320). Interacts with FOXM1 isoform 5 (FOXM1D); the interaction
+  SUBUNIT: promotes ROCK1 activation (PubMed:27399334)
+  TISSUE SPECIFICITY: Detected in blood platelets
+  结构域 (Domain/Region/Zinc finger，位置均为 1-based，相对 1354 aa 前体):
+    Chain                 2-1354   Rho-associated protein kinase 1（成熟链）
+    Domain                76-338   Protein kinase（激酶催化域，Pfam Pkinase）
+    Domain               341-409   AGC-kinase C-terminal
+    Domain               479-556   REM-1（Rho-binding 域，Pfam Rho_Binding）
+    Domain               949-1015   RhoBD（Rho-binding domain）
+    Domain              1118-1317   PH（PH 域，Pfam PH_MRCK）
+    Zinc finger         1228-1281   Phorbol-ester/DAG-type（富半胱氨酸锌指）
+    Region               368-727   Interaction with FHOD1
+    Region               707-946   SHROOM3 binding
+    Region               998-1010   RHOA binding
+    Region              1115-1354   Auto-inhibitory（自抑制区）
+    Region              1320-1354   Disordered
+    Coiled coil          422-692
+    Coiled coil         1011-1102
+    Compositional bias  1330-1354   Polar residues
+    Active site            198      Proton acceptor（催化 Asp）
+    Binding site         82-90 / 105   ATP 结合位点
+  Keywords (23): 3D-structure; Acetylation; Apoptosis; ATP-binding; Cell membrane; Cell projection; Coiled coil; Cytoplasm; Cytoskeleton; Direct protein sequencing; Golgi apparatus; Kinase; Magnesium; Membrane; Metal-binding; Nucleotide-binding; Phosphoprotein; Proteomics identification; Reference proteome; Serine/threonine-protein kinase; Transferase; Zinc; Zinc-finger
+  生物学通路 (Reactome): R-HSA-111465, R-HSA-3928662, R-HSA-3928663, R-HSA-416482, R-HSA-416572, R-HSA-4420097, R-HSA-5627117, R-HSA-6798695, R-HSA-8980692, R-HSA-9013026, R-HSA-9013106, R-HSA-9013407, R-HSA-9013422, R-HSA-9679191, R-HSA-9696264
+  GO 条目数: 74
+
+------------------------------------------------------------------------------
+12. 交叉核对: UniProt 序列 vs GenBank CDS 翻译产物
+------------------------------------------------------------------------------
+  比对对象:
+    (a) UniProt Q13464.fasta (canonical, 1354 aa)
+    (b) GenBank NM_005406.3 (VERSION NM_005406.3) 的 CDS 904..4968 独立翻译
+    (c) 01_NCBI_GenBank/protein.fasta 中 NCBI 提供的 NP_005397.1 蛋白序列
+
+  比对结果:
+    (a) 长度 = 1354 aa; (b) CDS 长度 = 4065 nt (= 1354*3 + 3 终止密码子), 翻译得 1354 aa + 终止; (c) 长度 = 1354 aa
+    (a)==(b): 完全一致 (identity = 1354/1354, 100%)
+    (a)==(c): 完全一致 (identity = 1354/1354, 100%)
+    终止密码子: CDS 末端为终止密码子, 不作为残基计入。
+
+  结论: UniProt Q13464 序列与 NM_005406.3 的 CDS 翻译产物（NP_005397.1）**完全一致**，
+        无任何氨基酸替换、缺失或插入。这也与 UniProt 的 MANE Select 映射
+        (ENST00000399799.3 / NM_005406.3 / NP_005397.1) 及 RefSeq 交叉引用 (NP_005397.1)
+        相互印证：UniProt 的 canonical 序列即由 NM_005406.3 编码。
+
+  备注（不影响上述结论）:
+    - UniProt 氨基酸序列中不含起始 Met 的加工信息，也未注释信号肽或前导序列，
+      故 1354 aa 即对应 CDS 翻译的完整产物，无需扣除任何残基。
+    - GenBank 蛋白记录 (NP_005397.1) 尾部不带 '*' 终止符；比对时已统一去除终止符。
+    - 分子量 158175 Da 为 UniProt 对 1354 aa 的理论计算值（未计 PTM）；
+      实验报道的 p160ROCK 表观 ~160 kDa 与之相符。
+
+------------------------------------------------------------------------------
+13. 生成信息与本地文件清单
+------------------------------------------------------------------------------
+  所有字段均直接取自 https://rest.uniprot.org/uniprotkb/Q13464.json 的实际返回，未做人工推断填充。
+  本地文件:
+    search_result.json  - 检索结果 JSON (1 条: Q13464)
+    Q13464.json         - 完整条目 JSON (Swiss-Prot 机器可读)
+    Q13464.fasta        - canonical 蛋白序列 FASTA
+    Q13464.txt          - 完整条目纯文本 (人类可读)
+    Q13464.xml          - 完整条目 XML
+    pdb_xrefs.txt       - PDB 交叉引用 ID 列表 + 分辨率/区段
+    summary.txt         - 本文件
+    protein_name.txt    - 蛋白英文全名/短名/中文译名
+==============================================================================

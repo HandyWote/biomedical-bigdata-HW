@@ -1,0 +1,116 @@
+{
+  "PC_AssaySubmit": {
+    "assay": {
+      "descr": {
+        "aid": {
+          "id": 660236,
+          "version": 4
+        },
+        "aid_source": {
+          "db": {
+            "name": "ChEMBL",
+            "source_id": {
+              "str": "CHEMBL2025933"
+            }
+          }
+        },
+        "name": "Inhibition of ROCK-mediated Mlc2 phosphorylation in human MDA-MB-231 cells at 1 to 10 uM after 1 hr by Western blot analysis",
+        "description": [
+          "Title: Fragment-based and structure-guided discovery and optimization of Rho kinase inhibitors.",
+          "",
+          "Abstract: Using high concentration biochemical assays and fragment-based screening assisted by structure-guided design, we discovered a novel class of Rho-kinase inhibitors. Compound 18 was equipotent for ROCK1 (IC(50) = 650 nM) and ROCK2 (IC(50) = 670 nM), whereas compound 24 was more selective for ROCK2 (IC(50) = 100 nM) over ROCK1 (IC(50) = 1690 nM). The crystal structure of the compound 18-ROCK1 complex revealed that 18 is a type 1 inhibitor that binds the hinge region in the ATP binding site. Compounds 18 and 24 inhibited potently the phosphorylation of the ROCK substrate MLC2 in intact human breast cancer cells."
+        ],
+        "comment": [
+          "Journal: J Med Chem",
+          "Year: 2012",
+          "Volume: 55",
+          "Issue: 5",
+          "First Page: 2474",
+          "Last Page: 2478",
+          "DOI: 10.1021/jm201289r"
+        ],
+        "xref": [
+          {
+            "xref": {
+              "taxonomy": 9606
+            },
+            "comment": "Homo sapiens"
+          },
+          {
+            "xref": {
+              "pmid": 22272748
+            },
+            "type": 1
+          },
+          {
+            "xref": {
+              "dburl": "https://www.ebi.ac.uk/chembl/"
+            }
+          },
+          {
+            "xref": {
+              "asurl": "https://www.ebi.ac.uk/chembl/assay_report_card/CHEMBL2025933"
+            }
+          }
+        ],
+        "results": [
+          {
+            "tid": 1,
+            "name": "Standard Type",
+            "description": [
+              "Standardized activity type (e.g. IC50 rather than Ic-50/Ic50/ic50/ic-50)"
+            ],
+            "type": 4
+          },
+          {
+            "tid": 2,
+            "name": "Standard Text Value",
+            "description": [
+              "Standardized version of non-numeric measurement"
+            ],
+            "type": 4
+          },
+          {
+            "tid": 3,
+            "name": "Standard Units",
+            "description": [
+              "Selected units for 'Standard Type': e.g. concentrations are in nM"
+            ],
+            "type": 4
+          }
+        ],
+        "revision": 1,
+        "project_category": 7,
+        "assay_group": [
+          "PMID: 22272748"
+        ]
+      }
+    },
+    "data": [
+      {
+        "sid": 160699665,
+        "outcome": 4,
+        "data": [
+          {
+            "tid": 1,
+            "value": {
+              "sval": "Inhibition"
+            }
+          },
+          {
+            "tid": 2,
+            "value": {
+              "sval": "Active"
+            }
+          },
+          {
+            "tid": 3,
+            "value": {
+              "sval": "%"
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

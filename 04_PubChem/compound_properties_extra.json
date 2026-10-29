@@ -1,0 +1,14 @@
+{
+  "note": "对未在合并查询中返回的旧字段名做单独查询",
+  "cid": 56596554,
+  "results": {
+    "IsomericSMILES": {
+      "CID": 56596554,
+      "SMILES": "C1=CC=C(C=C1)CCNC(=O)NC2=CC3=C(C=C2)NN=C3"
+    },
+    "CanonicalSMILES": {
+      "CID": 56596554,
+      "ConnectivitySMILES": "C1=CC=C(C=C1)CCNC(=O)NC2=CC3=C(C=C2)NN=C3"
+    }
+  }
+}

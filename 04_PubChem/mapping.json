@@ -1,0 +1,29 @@
+{
+  "name": {
+    "query": "1-(1H-indazol-5-yl)-3-(2-phenylethyl)urea",
+    "url": "https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/name/1-%281H-indazol-5-yl%29-3-%282-phenylethyl%29urea/cids/JSON",
+    "http": 200,
+    "cids": [
+      56596554
+    ],
+    "raw": "{\n  \"IdentifierList\": {\n    \"CID\": [\n      56596554\n    ]\n  }\n}\n"
+  },
+  "inchikey": {
+    "query": "XEZOXLSEWZHMQY-UHFFFAOYSA-N",
+    "url": "https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/inchikey/XEZOXLSEWZHMQY-UHFFFAOYSA-N/cids/JSON",
+    "http": 200,
+    "cids": [
+      56596554
+    ],
+    "raw": "{\n  \"IdentifierList\": {\n    \"CID\": [\n      56596554\n    ]\n  }\n}\n"
+  },
+  "smiles": {
+    "query": "O=C(NCCc1ccccc1)Nc2ccc3[nH]ncc3c2",
+    "url": "https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/smiles/O%3DC%28NCCc1ccccc1%29Nc2ccc3%5BnH%5Dncc3c2/cids/JSON",
+    "http": 200,
+    "cids": [
+      56596554
+    ],
+    "raw": "{\n  \"IdentifierList\": {\n    \"CID\": [\n      56596554\n    ]\n  }\n}\n"
+  }
+}

@@ -1,0 +1,51 @@
+{
+  "AssaySummaries": {
+    "AssaySummary": [
+      {
+        "AID": 1803205,
+        "SourceName": "BindingDB",
+        "SourceID": "BindingDB_8282_1",
+        "Name": "FRET-Based Enzyme-Coupled Assay from US Patent US9409868B2: \"Inhibitors of rho associated protein kinases (ROCK) and methods of use\"",
+        "Description": [
+          "A robust FRET-based, enzyme-coupled assay format, Z-Lyte&reg; Kinase Assay Ser/Thr 13 Peptide Kit (Invitrogen, cat. PV3793), was employed in this study to monitor inhibition of ROCK1 (Invitrogen, cat. PV3691) and ROCK2 (Invitrogen, cat. PV3759) enzyme activities. Compounds were tested on three separate days with 8 point dilutions done in duplicate to determine the average IC50 values. The assay conditions were optimized to 15 &mu;l of kinase reaction volume with 5 ng of enzyme in 50 mM HEPES (pH 7.5), 10 mM MgCl2, 1 mM EGTA, and 0.01% Brij-35. The reaction was incubated 1 hr. at room temperature in the presence of 1.5 &mu;M of substrate with 12.5 &mu;M of ATP (ROCK1 assay) or 2 &mu;M of substrate with 50 &mu;M of ATP (ROCK2 assay) in the presence of various concentrations of the compounds. The reaction was then stopped and the ratio of phosphorylated to unphosphorylated peptide substrate was determined by selective cleavage of only the unphosphorylated peptide as described by the manufacturer (Invitrogen, cat. PV3793). This was followed by excitation of coumarin at 400 nm resulting in emission at 445 nm and energy transfer to fluorescein and final emission at 520 nm. The substrate contains both coumarin and fluorescein and only uncleaved phosphorylated substrate will undergo FRET."
+        ],
+        "Comment": [
+          "Compounds with any of Ki, IC50, Kd, or EC50 activity value <= 10uM are labeled as \"Active\".",
+          "If multiple measurements are available for a given compound, it is labeled as \"Active\" if any of the measurements meet the criterion. Activity values are checked in the order of Ki, IC50, Kd, and EC50. The first entry that meets the above activity threshold is used to determine \"Standard Type\", \"Standard Relation\", and \"PubChem Standard Value\". Otherwise, the first non-empty entry will be used to set those values."
+        ],
+        "NumberOfTIDs": 8,
+        "HasScore": false,
+        "Method": "confirmatory",
+        "Target": [
+          {
+            "Accession": "O75116",
+            "Name": "Rho-associated protein kinase 2"
+          },
+          {
+            "Accession": "Q13464",
+            "Name": "Rho-associated protein kinase 1"
+          }
+        ],
+        "Version": 3,
+        "Revision": 2,
+        "LastDataChange": {
+          "Year": 2026,
+          "Month": 10,
+          "Day": 22
+        },
+        "SIDCountAll": 22,
+        "SIDCountActive": 13,
+        "SIDCountInactive": 12,
+        "SIDCountInconclusive": 0,
+        "SIDCountUnspecified": 0,
+        "SIDCountProbe": 0,
+        "CIDCountAll": 22,
+        "CIDCountActive": 13,
+        "CIDCountInactive": 12,
+        "CIDCountInconclusive": 0,
+        "CIDCountUnspecified": 0,
+        "CIDCountProbe": 0
+      }
+    ]
+  }
+}

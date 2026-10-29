@@ -1,0 +1,39 @@
+# PDB cross-references for UniProt Q13464 (ROCK1_HUMAN)
+# source: https://rest.uniprot.org/uniprotkb/Q13464.json (uniProtKBCrossReferences, database=PDB)
+# total_count: 32
+# columns: PDB_ID	METHOD	RESOLUTION	CHAINS(region)
+1S1C	X-ray	2.60 A	X/Y=947-1015
+2ESM	X-ray	3.20 A	A/B=6-415
+2ETK	X-ray	2.96 A	A/B=6-415
+2ETR	X-ray	2.60 A	A/B=6-415
+2V55	X-ray	3.70 A	A/C=1-406
+3D9V	X-ray	3.30 A	A/B=6-415
+3NCZ	X-ray	3.00 A	A/B/C/D=6-415
+3NDM	X-ray	3.30 A	A/B/C/D=6-415
+3O0Z	X-ray	2.33 A	A/B/C/D=535-700
+3TV7	X-ray	2.75 A	A/B/C/D=6-415
+3TWJ	X-ray	2.90 A	A/B/C/D=6-415
+3V8S	X-ray	2.29 A	A/B/C/D=6-415
+4L2W	X-ray	2.49 A	A/B/C/D=834-914
+4W7P	X-ray	2.80 A	A/B/C/D=2-410
+4YVC	X-ray	3.20 A	A/B=6-415
+4YVE	X-ray	3.40 A	A/B=6-415
+5BML	X-ray	2.95 A	A/B=6-415
+5F5P	X-ray	3.57 A	C/D/E/F=834-913
+5HVU	X-ray	2.80 A	A/B=6-415
+5KKS	X-ray	3.30 A	A/B=6-415
+5KKT	X-ray	2.80 A	A/B=6-415
+5UZJ	X-ray	3.30 A	A/B=6-415
+5WNE	X-ray	2.60 A	A/B/C/D=6-415
+5WNF	X-ray	2.45 A	A/B/C/D=6-415
+5WNG	X-ray	2.90 A	A/B/C/D=6-415
+5WNH	X-ray	3.10 A	A/B/C/D=6-415
+6E9W	X-ray	2.96 A	A/B=6-415
+7JOU	X-ray	3.32 A	A=6-415
+7S25	X-ray	2.34 A	A/B/C/D=7-402
+7S26	X-ray	2.74 A	A/B/C/D=6-402
+8P0S	X-ray	2.20 A	A/B=420-550
+8ZH5	X-ray	3.70 A	A=6-415
+
+# ID list only (comma separated):
+1S1C, 2ESM, 2ETK, 2ETR, 2V55, 3D9V, 3NCZ, 3NDM, 3O0Z, 3TV7, 3TWJ, 3V8S, 4L2W, 4W7P, 4YVC, 4YVE, 5BML, 5F5P, 5HVU, 5KKS, 5KKT, 5UZJ, 5WNE, 5WNF, 5WNG, 5WNH, 6E9W, 7JOU, 7S25, 7S26, 8P0S, 8ZH5

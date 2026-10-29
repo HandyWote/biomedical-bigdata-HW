@@ -1,0 +1,319 @@
+==============================================================================
+PubChem 环节总结：把 PDB 3V8S 的配体 0HD 映射到 PubChem 化合物
+==============================================================================
+生成方式：全部由 PubChem PUG REST 实时调用获得（脚本 04_PubChem/pubchem_fetch.py，
+          带 HTTP 重试；原始 JSON 原样落盘，见本目录各 *.json）。
+          本文件中所有数值均为 API 返回值，未做任何估算或编造。
+抓取时间基准：见各原始 JSON 文件；日志见 fetch_log.txt。
+
+------------------------------------------------------------------------------
+【1. 映射结果：CID = 56596554】
+------------------------------------------------------------------------------
+输入（来自 T3 · RCSB CCD）：
+    PDB ID            : 3V8S
+    配体 CCD 代码      : 0HD
+    PDB 化学名         : 1-(1H-indazol-5-yl)-3-(2-phenylethyl)urea
+    CCD 分子式         : C16 H16 N4 O   (分子量 280.324)
+    CCD InChIKey      : XEZOXLSEWZHMQY-UHFFFAOYSA-N
+    CCD Canonical SMILES: O=C(NCCc1ccccc1)Nc2ccc3[nH]ncc3c2
+
+三重映射验证（三条独立路径必须得到同一 CID）：
+
+  (a) 按名称映射
+      GET .../rest/pug/compound/name/1-(1H-indazol-5-yl)-3-(2-phenylethyl)urea/cids/JSON
+      -> HTTP 200，CID = [56596554]
+      （注意：名称含括号与逗号，已做 URL 百分号编码，PubChem 正常解析）
+      原始返回：map_by_name.json
+
+  (b) 按 InChIKey 映射（最严格的结构身份标识）
+      GET .../rest/pug/compound/inchikey/XEZOXLSEWZHMQY-UHFFFAOYSA-N/cids/JSON
+      -> HTTP 200，CID = [56596554]
+      原始返回：map_by_inchikey.json
+
+  (c) 按 SMILES 结构检索
+      GET .../rest/pug/compound/smiles/O%3DC(NCCc1ccccc1)Nc2ccc3%5BnH%5Dncc3c2/cids/JSON
+      -> HTTP 200，CID = [56596554]
+      原始返回：map_by_smiles.json
+
+  三路 CID 集合 = {56596554}，完全一致，无冲突，故无需做不一致性分析。
+  ★ 补充证据（PubChem 侧自带的反向链接）：
+      GET .../compound/cid/56596554/xrefs/RegistryID/JSON 返回 15 个 RegistryID，
+      其中直接包含字符串 "0HD"（PDB 配体代码）与 "3v8s"（小写 PDB ID），
+      说明 PubChem 自身就把本 CID 与 3V8S/0HD 建立了交叉引用。
+      该列表同时含 "CHEMBL2023154"、"BDBM50382686"、
+      "XEZOXLSEWZHMQY-UHFFFAOYSA-N"（即 InChIKey 也被当作 RegistryID 收录）。
+      原始返回：xrefs_registryid.json
+  ★ 同义词列表中也出现 "0HD" 与 "3v8s"（见第 3 节），构成第二条侧证。
+
+------------------------------------------------------------------------------
+【2. 名称与标识】
+------------------------------------------------------------------------------
+CID                 : 56596554
+IUPAC 名 (PubChem)  : 1-(1H-indazol-5-yl)-3-(2-phenylethyl)urea
+                      （与 PDB CCD 化学名逐字相同；SDF 中
+                        PUBCHEM_IUPAC_TRADITIONAL_NAME = 1-(1H-indazol-5-yl)-3-phenethyl-urea）
+PubChem 标题(Title) : 1-(1h-Indazol-5-Yl)-3-(2-Phenylethyl)urea
+CAS 号              : 1357473-70-1（来自同义词列表，PubChem 未单列 CAS 字段）
+
+同义词（synonyms/JSON 全部 12 条，逐条列出）：
+    1) CHEMBL2023154                （ChEMBL 化合物 ID）
+    2) 1-(1h-Indazol-5-Yl)-3-(2-Phenylethyl)urea
+    3) 0HD                          （= PDB 配体代码）
+    4) 3v8s                         （= PDB 结构 ID）
+    5) SCHEMBL15146106
+    6) SCHEMBL31061022
+    7) PMID28048944-Compound-19
+    8) BDBM50382686                 （BindingDB 单体 ID）
+    9) EBC-424048
+   10) 3-(1H-indazol-5-yl)-1-(2-phenylethyl)urea   （互变异构方向写反的等价名）
+   11) Q27451094
+   12) 1357473-70-1                 （CAS 登记号）
+原始返回：synonyms.json
+
+描述（description/JSON）：
+    PubChem 对本 CID 只返回 Title 字段（= 1-(1h-Indazol-5-Yl)-3-(2-Phenylethyl)urea），
+    没有正式的文字 Description 条目（通常由 ChEMBL/PDB 摘要贡献），
+    故“描述正文”记为 N/A，不作臆测。原始返回：description.json
+
+------------------------------------------------------------------------------
+【3. 分子描述符（compound_properties.json 原样落盘）】
+------------------------------------------------------------------------------
+字段名说明（重要）：PubChem 现行 PUG REST 已把旧的
+    CanonicalSMILES  ->  ConnectivitySMILES
+    IsomericSMILES   ->  SMILES
+字段重命名。若仍请求旧名，返回键名会被替换为新名（本次已实测确认：
+请求 CanonicalSMILES 实际返回 "ConnectivitySMILES"，请求 IsomericSMILES 实际返回
+"SMILES"），因此本报告按“实际返回键名”记录，不对字段名做假设。
+
+  分子式 MolecularFormula     : C16H16N4O
+  分子量 MolecularWeight      : 280.32            （无量纲，即 g/mol；CCD 为 280.324，仅取舍位数不同）
+  精确质量 ExactMass          : 280.13241115      （Da）
+  单同位素质量 MonoisotopicMass: 280.13241115     （与 ExactMass 相同，本分子无同位素标记）
+  SMILES（PubChem 键名 SMILES；
+          等价旧称 IsomericSMILES）:
+      C1=CC=C(C=C1)CCNC(=O)NC2=CC3=C(C=C2)NN=C3
+  ConnectivitySMILES（等价旧称 CanonicalSMILES）:
+      C1=CC=C(C=C1)CCNC(=O)NC2=CC3=C(C=C2)NN=C3
+      >>> 两者字符串完全相同。原因：本分子无手性中心、无立体化学双键
+          （SDF 中 PUBCHEM_ATOM_DEF_STEREO_COUNT = 0，
+            PUBCHEM_ATOM_UDEF_STEREO_COUNT = 0，
+            PUBCHEM_BOND_DEF/UDEF_STEREO_COUNT 均为 0），
+          故“异构 SMILES”与“连接性 SMILES”必然一致。
+  InChI :
+      InChI=1S/C16H16N4O/c21-16(17-9-8-12-4-2-1-3-5-12)19-14-6-7-15-13(10-14)11-18-20-15/h1-7,10-11H,8-9H2,(H,18,20)(H2,17,19,21)
+  InChIKey                    : XEZOXLSEWZHMQY-UHFFFAOYSA-N
+      （与 CCD 完全一致，逐字符比对通过）
+
+  脂溶性 XLogP (XLogP3-AA)    : 2.5
+  极性表面积 TPSA             : 69.8   Å²
+  氢键供体数 HBondDonorCount  : 3      （脲的两个 NH + 吲唑的 NH）
+  氢键受体数 HBondAcceptorCount: 2     （脲羰基 O + 吲唑 N；CACTVS 判据）
+  可旋转键数 RotatableBondCount: 4
+      补充：3D 记录中 PUBCHEM_EFFECTIVE_ROTOR_COUNT = 6（含端基判据不同的“有效转子数”，
+            两种计数口径不同，均如实记录，不取平均、不改写）
+  重原子数 HeavyAtomCount     : 21     （C16 + N4 + O1 = 21，与 PDB 配体非氢原子数一致）
+  复杂度 Complexity           : 343    （CACTVS 定义）
+  净电荷 Charge               : 0      （中性分子；SDF 中无 M  CHG 行，PUBCHEM_TOTAL_CHARGE = 0）
+  组分个数 PUBCHEM_COMPONENT_COUNT: 1  （单一共价组分，非盐、非水合物）
+  互变异构体数 PUBCHEM_CACTVS_TAUTO_COUNT: 2D 记录为 -1（未计算/未知），
+                                          3D 记录为 6（存在 6 个候选互变异构体）
+
+------------------------------------------------------------------------------
+【4. 结构文件与 SDF 内容核对】
+------------------------------------------------------------------------------
+已下载文件（04_PubChem/）：
+    CID_56596554_2D.sdf   5,464 B   record_type=2d，HTTP 200
+    CID_56596554_3D.sdf   7,119 B   record_type=3d&response_type=display，HTTP 200
+    CID_56596554.png      2,226 B   image_size=300x300，HTTP 200
+                                   file(1) 校验：PNG image data, 300 x 300, 8-bit colormap
+
+V2000 molblock 解析核对（脚本 parse_v2000，逐行按固定列宽读取 counts 行与原子块，
+不做任何化学感知推断；结果写入 sdf_validation.json）：
+
+  计数行（第 4 行）→ " 37 39  0  0  0  0  0  0  0999 V2000"
+    2D SDF : 原子 37，键 39
+    3D SDF : 原子 37，键 39
+
+  原子元素统计（读取每个原子行的 31–34 列元素符号）：
+    2D = {C:16, N:4, O:1, H:16}   重原子合计 = 21
+    3D = {C:16, N:4, O:1, H:16}   重原子合计 = 21
+
+  → 重原子数核对：21 ✔ 与 PubChem HeavyAtomCount = 21 一致，也与 PDB 0HD 的 84/4 个
+    副本 = 每拷贝 21 个非氢原子一致。
+  → 37 个原子 = 21 个重原子 + 16 个显式氢（PubChem 的 SDF 默认输出显式 H）。
+    分子式（Hill 顺序由元素统计重建）= C16H16N4O ✔
+    与 PubChem MolecularFormula = C16H16N4O ✔，与 CCD 分子式 C16 H16 N4 O ✔
+    三方一致。
+  → 电荷：原子电荷列全为 0，且全文无 "M  CHG" 记录，净电荷 0 ✔
+
+  SDF 自带 PubChem 属性块与 REST 性质接口交叉核对（2D 记录）：
+    PUBCHEM_COMPOUND_CID        = 56596554            == CID ✔
+    PUBCHEM_MOLECULAR_FORMULA   = C16H16N4O           == MolecularFormula ✔
+    PUBCHEM_MOLECULAR_WEIGHT    = 280.32              == MolecularWeight ✔
+    PUBCHEM_EXACT_MASS          = 280.13241115        == ExactMass ✔
+    PUBCHEM_MONOISOTOPIC_WEIGHT = 280.13241115        == MonoisotopicMass ✔
+    PUBCHEM_IUPAC_INCHIKEY      = XEZOXLSEWZHMQY-UHFFFAOYSA-N == InChIKey ✔
+    PUBCHEM_IUPAC_INCHI         = 与 REST 返回的 InChI 逐字符相同 ✔
+    PUBCHEM_SMILES              = C1=CC=C(C=C1)CCNC(=O)NC2=CC3=C(C=C2)NN=C3 == SMILES ✔
+    PUBCHEM_CONNECTIVITY_SMILES = 同上                                    == ConnectivitySMILES ✔
+    PUBCHEM_CACTVS_TPSA         = 69.8    == TPSA ✔
+    PUBCHEM_XLOGP3_AA           = 2.5     == XLogP ✔
+    PUBCHEM_CACTVS_HBOND_DONOR  = 3       == HBondDonorCount ✔
+    PUBCHEM_CACTVS_HBOND_ACCEPTOR = 2     == HBondAcceptorCount ✔
+    PUBCHEM_CACTVS_ROTATABLE_BOND = 4     == RotatableBondCount ✔
+    PUBCHEM_CACTVS_COMPLEXITY   = 343     == Complexity ✔
+    PUBCHEM_HEAVY_ATOM_COUNT    = 21      == HeavyAtomCount ✔
+    PUBCHEM_TOTAL_CHARGE        = 0       == Charge ✔
+
+  3D 记录额外字段（说明其为真实三维构象，而非平面投影）：
+    PUBCHEM_COORDINATE_TYPE = "2 5 10"（2/3 维标志、坐标维度、版本），
+    PUBCHEM_CONFORMER_ID = 035F984A00000001，
+    PUBCHEM_MMFF94_ENERGY = 45.0014，PUBCHEM_CONFORMER_RMSD = 0.8，
+    PUBCHEM_EFFECTIVE_ROTOR_COUNT = 6，PUBCHEM_SHAPE_VOLUME = 222.2
+    → 3D 构象可用，无需说明“3D 不可用”。
+
+  结论：两个 SDF 均可被解析，原子数/键数/元素统计/分子式/电荷/关键描述符
+        与 REST 性质接口及 PDB CCD 全部吻合，可作为后续分子对接/相似性计算的输入。
+
+------------------------------------------------------------------------------
+【5. 与 PDB 配体 0HD 的对应关系依据】
+------------------------------------------------------------------------------
+证据 1 · 名称一致
+    PDB CCD 化学名 = 1-(1H-indazol-5-yl)-3-(2-phenylethyl)urea
+    PubChem IUPACName = 1-(1H-indazol-5-yl)-3-(2-phenylethyl)urea      → 逐字相同
+    并且以该名称直接做 name 映射即命中 CID 56596554。
+
+证据 2 · InChIKey 一致（决定性证据，结构身份的唯一哈希）
+    CCD      : XEZOXLSEWZHMQY-UHFFFAOYSA-N
+    PubChem  : XEZOXLSEWZHMQY-UHFFFAOYSA-N
+    → 27 字符（14+10+1+1+1）完全一致；InChI 主层字符串亦逐字符一致。
+
+证据 3 · 分子式一致
+    CCD      : C16 H16 N4 O（分子量 280.324）
+    PubChem  : C16H16N4O（分子量 280.32，精确质量 280.13241115）
+    → 元素组成相同；重原子数 21 = PDB 文件中 0HD 的单拷贝非氢原子数。
+
+证据 4 · 结构检索一致
+    用 CCD 的 Canonical SMILES 做结构（smiles）检索，同样命中 56596554。
+    注意两种 SMILES 写法不同（CCD 用芳香小写 + [nH] 形式：
+    O=C(NCCc1ccccc1)Nc2ccc3[nH]ncc3c2；PubChem 用 Kekulé 大写形式：
+    C1=CC=C(C=C1)CCNC(=O)NC2=CC3=C(C=C2)NN=C3），这只是同一分子的不同规范化/互变
+    写法，结构检索命中同一 CID 即证明二者为同一化合物，不构成矛盾。
+
+证据 5 · 数据库交叉引用一致
+    PubChem RegistryID 列表直接包含 "0HD" 与 "3v8s"；同义词列表同样包含 "0HD"、
+    "3v8s"；另含 CHEMBL2023154、BDBM50382686（与 AID 660233/1803205 对应）。
+
+综合：名称 / InChIKey / 分子式三方（实为五方）一致，可确证
+      PubChem CID 56596554 ≡ PDB 3V8S 配体 0HD。
+
+------------------------------------------------------------------------------
+【6. 药理学背景（ROCK1 抑制剂）与 PubChem 收录的活性数据】
+------------------------------------------------------------------------------
+6.1 定性背景
+    · 该化合物属于“吲唑-脲”骨架的 Rho 相关蛋白激酶（ROCK）抑制剂。
+    · 来源为该类抑制剂的**基于片段的筛选（FBS）+ 结构导向优化**工作：
+      先用高浓度生化 assay 做片段筛选，再借助晶体结构迭代优化，
+      得到活性达到纳摩尔级的化合物；3V8S 即该系列代表性化合物与 ROCK1 的复合物结构。
+      （依据：PubChem AID 660233/660234/660236 的 assay 描述与其引用的文献摘要，
+       见 assay_AID_660233_summary.json / assay_AID_660233_data.json，
+       文献 J Med Chem 2012, 55(5), 2474，PMID 22272748。）
+    · 结合模式为 **I 型（type 1）ATP 竞争性抑制剂**：占据 ATP 口袋，
+      与铰链区（hinge）形成氢键（上述文献摘要原话：“18 is a type 1 inhibitor that
+      binds the hinge region in the ATP binding site”）。
+      与本项目 T3 的距离接触分析互相印证：03_PDB/ligand_info.txt 显示配体的
+      脲 N17 与 GLU154 主链 O 距离 2.80 Å、N18 与 MET156 主链 N 距离 2.76 Å
+      （均为典型铰链区氢键），另有 ASP216、GLY85、LYS105、ALA103、LEU205、
+      TYR155、PHE368 等疏水/极性接触，符合 ATP 位点 I 型抑制剂的占位特征。
+    · 细胞层面：可抑制完整细胞中 ROCK 底物 MLC2（肌球蛋白轻链 2）的磷酸化
+      （PubChem AID 660236：人 MDA-MB-231 细胞，1–10 µM，Western blot）。
+
+6.2 PubChem 收录的实测活性数据（全部为 API 原始返回，未做任何推断或编造）
+    ┌ AID 660233（来源 ChEMBL，assay 源 ID CHEMBL2025930；Confirmatory）
+    │ 名称：Inhibition of human His-puritin-tagged ROCK1 expressed in Sf9 cells
+    │       after 1 hr by FRET-based enzyme-coupled assay
+    │ 靶点：Q13464 Rho-associated protein kinase 1 (ROCK1)
+    │ 本 CID 记录：SID 160699665，Activity Outcome = Active，
+    │              Standard Type = IC50，Standard Relation "=" ，
+    │              Standard Value = 0.65 µM（原始单位 650 nM）
+    │ 文献：PMID 22272748
+    ├ AID 660234（来源 ChEMBL；Confirmatory）
+    │ 名称：Inhibition of ROCK2 after 1 hr by FRET-based enzyme-coupled assay
+    │ 靶点：O75116 Rho-associated protein kinase 2 (ROCK2)
+    │ 本 CID 记录：SID 160699665，Active，IC50 = 0.67 µM（670 nM）
+    ├ AID 660236（来源 ChEMBL；Other）
+    │ 名称：Inhibition of ROCK-mediated Mlc2 phosphorylation in human
+    │       MDA-MB-231 cells at 1 to 10 uM after 1 hr by Western blot analysis
+    │ 本 CID 记录：SID 160699665，Outcome = Unspecified，
+    │              Standard Type = "Inhibition"，Standard Text Value = "Active"，单位 %
+    │              （该 assay 只给出定性“有抑制”，无数值 IC50，故不填数值）
+    ├ AID 1803205（来源 BindingDB，源 ID BindingDB_8282_1；Confirmatory）
+    │ 名称：FRET-Based Enzyme-Coupled Assay from US Patent US9409868B2:
+    │       "Inhibitors of rho associated protein kinases (ROCK) and methods of use"
+    │ 本 CID 记录：SID 160861769，Active；
+    │              ROCK1 (Q13464) IC50 = 650 nM；ROCK2 (O75116) IC50 = 670 nM
+    └ AID 977608（来源 Shanghai Institute of Organic Chemistry，PDBbind 衍生数据集）
+      名称：Experimentally measured binding affinity data (IC50) for
+            protein-ligand complexes derived from PDB
+      本 CID 记录：SID 170484463，Active，靶点标记 = **3V8S_A**
+                  （Human RHO-ASSOCIATED PROTEIN KINASE 1 (ROCK 1)），
+                  IC50 = 0.65 µM，关联 PMID 22272748，
+                  数据来源链接 http://www.pdbbind.org.cn/quickpdb.asp?quickpdb=3v8s
+      → 该条记录把“本 CID ↔ 3V8S ↔ ROCK1”在活性数据层面直接连起来。
+
+    一致性说明：四个来源（ChEMBL、BindingDB/专利、PDBbind）给出的 ROCK1 IC50
+    均为 650 nM（0.65 µM），ROCK2 均为 670 nM（0.67 µM），彼此自洽，
+    也与文献摘要“Compound 18 was equipotent for ROCK1 (IC50 = 650 nM) and
+    ROCK2 (IC50 = 670 nM)”一致。
+    原始文件：activity_aids.json、assay_AID_*_summary.json、
+              assay_AID_*_data.csv、activity_summary.json。
+
+6.3 与本 CID 相关的文献线索（来自同义词，未展开核对全文，仅如实转录）
+    · PMID 22272748 —— J Med Chem 2012, 55(5), 2474（片段筛选+结构导向优化，化合物 18/24）
+    · 同义词 "PMID28048944-Compound-19" 提示另一篇文献（PMID 28048944）中该化合物
+      被编为 Compound 19；此条仅为 PubChem 同义词的字面信息，本报告未据此推断任何数值。
+
+------------------------------------------------------------------------------
+【7. 文件清单（04_PubChem/）】
+------------------------------------------------------------------------------
+  pubchem_fetch.py                 抓取+校验脚本（仅标准库，含 HTTP 重试）
+  fetch_log.txt                    本次执行的完整控制台日志
+  map_by_name.json                 映射(a) 原始返回
+  map_by_inchikey.json             映射(b) 原始返回
+  map_by_smiles.json               映射(c) 原始返回
+  mapping.json                     三条映射路径汇总
+  compound_properties.json         性质接口原始返回（原样落盘）
+  compound_properties_extra.json   旧字段名（CanonicalSMILES/IsomericSMILES）单独查询结果
+  synonyms.json                    同义词原始返回（12 条）
+  description.json                 描述原始返回（仅 Title）
+  xrefs_registryid.json            交叉引用原始返回（含 0HD / 3v8s）
+  CID_56596554_2D.sdf              2D 结构（37 原子 / 39 键 / 21 重原子）
+  CID_56596554_3D.sdf              3D 构象（37 原子 / 39 键 / 21 重原子）
+  CID_56596554.png                 2D 结构图 300×300 PNG
+  sdf_validation.json              SDF 解析核对结果（机器可读）
+  activity_aids.json               该 CID 关联的 AID 列表
+  assay_AID_660233_summary.json    ROCK1 assay 摘要（ChEMBL）
+  assay_AID_660233_data.csv        ROCK1 IC50 = 650 nM 的原始数据行
+  assay_AID_660234_summary.json    ROCK2 assay 摘要（ChEMBL）
+  assay_AID_660234_data.csv        ROCK2 IC50 = 670 nM 的原始数据行
+  assay_AID_660236_summary.json    MLC2 磷酸化细胞 assay 摘要
+  assay_AID_660236_data.csv        该条数据行
+  assay_AID_1803205_summary.json   BindingDB/专利 assay 摘要
+  assay_AID_1803205_data.csv       ROCK1/ROCK2 IC50 原始数据行
+  assay_AID_977608_summary.json    PDBbind 衍生数据集 assay 摘要
+  assay_AID_977608_data.csv        3V8S_A IC50 = 0.65 µM 的原始数据行
+  assay_AID_{AID}_data.json        各 AID 针对本 SID 的 assay 记录全文（含摘要/文献/方法细节）
+  activity_summary.json            活性数据汇总（机器可读）
+  properties.tsv                   关键字段两列制（field<TAB>value）
+  summary.txt                      本文件
+
+------------------------------------------------------------------------------
+【8. 未获取到 / 记为 N/A 的项】
+------------------------------------------------------------------------------
+  · description 正文：PubChem 对本 CID 仅返回 Title，无 Description 文本 → N/A（已在第 2 节说明）。
+  · CAS 号：PubChem property 接口不提供独立 CAS 字段；同义词中出现 "1357473-70-1"，
+    可视为 CAS 登记号（来源=同义词，非 CAS 服务官方字段）。
+  · 互变异构体数在 2D 记录中为 -1（未计算），3D 记录为 6 → 两个值均如实记录，未合并。
+  · 其余字段（分子量、精确质量、SMILES、InChI、InChIKey、XLogP、TPSA、HBD/HBA、
+    可旋转键、重原子数、复杂度、电荷）全部成功获取，无 N/A。
+==============================================================================

@@ -1,0 +1,100 @@
+==============================================================================
+入选结构 3V8S 的配体信息（来源: RCSB PDB 化学组分字典 + 实际 .pdb 文件统计）
+==============================================================================
+
+【1. 结构中的全部 HETATM 组分及原子数】
+    HOH    872 atoms :   <- 结晶添加剂/离子/缓冲(已排除)
+    0HD     84 atoms :   <- 显著配体
+
+------------------------------------------------------------------------------
+【2. 代表配体: 0HD】
+------------------------------------------------------------------------------
+  三字母代码 (PDB ligand ID) : 0HD
+  PDB 化学名称               : 1-(1H-indazol-5-yl)-3-(2-phenylethyl)urea
+  分子式 (formula)           : C16 H16 N4 O
+  分子量 (formula_weight)    : 280.324
+  组分类型 (type)            : non-polymer
+  SMILES (Canonical)         : O=C(NCCc1ccccc1)Nc2ccc3[nH]ncc3c2
+  SMILES (OpenEye/CACTVS)    : O=C(NCCc1ccccc1)Nc2cc3c(cc2)nnc3
+  InChI                      : InChI=1S/C16H16N4O/c21-16(17-9-8-12-4-2-1-3-5-12)19-14-6-7-15-13(10-14)11-18-20-15/h1-7,10-11H,8-9H2,(H,18,20)(H2,17,19,21)
+  InChIKey                   : XEZOXLSEWZHMQY-UHFFFAOYSA-N
+
+【3. 在 .pdb 文件中的实际出现情况（解析 HETATM 记录）】
+  该配体 HETATM 原子数       : 84 (其中非氢原子 84)
+  副本数 (chain+resseq 去重) : 4
+  所在链                     : A,B,C,D
+
+【4. 配体周围 4 Å 内的接触残基】
+  计算方法: 直接读取 3V8S.pdb 的 ATOM/HETATM 笛卡尔坐标(Å)，
+            对配体每个重原子与蛋白每个原子做欧氏距离计算，
+            d = sqrt(dx^2+dy^2+dz^2) <= 4.0 Å 记为接触；
+            残基级去重后保留该残基与配体的最小距离，按距离升序排列。
+            未使用任何第三方软件(等价于 PyMOL 'within 4.0' 的定义)。
+  接触残基数                 : 65
+  链      残基号      残基     最小距离Å    配体原子       蛋白原子      
+  A      156      MET    2.76     N18        N         
+  A      154      GLU    2.80     N17        O         
+  C      216      ASP    2.82     N03        OD1       
+  B      156      MET    2.83     N18        N         
+  C      156      MET    2.84     N18        N         
+  D      156      MET    2.84     N18        N         
+  C      154      GLU    2.89     N17        O         
+  A      216      ASP    2.89     N03        OD1       
+  B      154      GLU    2.96     N17        O         
+  D      154      GLU    2.99     N17        O         
+  B      85       GLY    3.06     C11        N         
+  B      216      ASP    3.07     N12        OD1       
+  C      85       GLY    3.14     C11        N         
+  D      216      ASP    3.14     N12        OD1       
+  A      85       GLY    3.18     C11        N         
+  D      85       GLY    3.19     C11        N         
+  D      105      LYS    3.21     C09        CD        
+  B      105      LYS    3.25     C09        CD        
+  D      103      ALA    3.31     N17        CB        
+  C      103      ALA    3.33     N17        CB        
+  B      205      LEU    3.34     C15        CD1       
+  A      90       VAL    3.36     O01        CG2       
+  C      90       VAL    3.37     C02        CG2       
+  B      103      ALA    3.37     N17        CB        
+  A      103      ALA    3.38     N17        CB        
+  D      205      LEU    3.42     C15        CD1       
+  A      155      TYR    3.45     N18        CD1       
+  A      205      LEU    3.45     C15        CD1       
+  B      84       ARG    3.50     C11        C         
+  B      155      TYR    3.51     N18        CD1       
+  C      205      LEU    3.53     C15        CD1       
+  C      155      TYR    3.54     N18        CA        
+  D      90       VAL    3.54     C02        CG2       
+  B      88       GLY    3.55     C10        O         
+  A      88       GLY    3.55     C10        C         
+  D      84       ARG    3.55     C05        O         
+  D      155      TYR    3.57     N18        CD1       
+  C      88       GLY    3.60     C10        C         
+  A      89       GLU    3.61     C10        N         
+  D      88       GLY    3.63     C10        O         
+  B      153      MET    3.64     C21        CE        
+  B      90       VAL    3.64     C02        CG2       
+  C      153      MET    3.65     C20        CE        
+  C      89       GLU    3.67     C10        N         
+  D      153      MET    3.69     C20        CE        
+  C      84       ARG    3.70     C11        C         
+  A      84       ARG    3.75     C11        C         
+  A      82       ILE    3.75     C19        CD1       
+  A      105      LYS    3.77     C09        CE        
+  A      153      MET    3.79     C20        CE        
+  A      215      ALA    3.80     C21        CB        
+  C      82       ILE    3.80     C19        CD1       
+  B      89       GLU    3.80     C10        CA        
+  C      105      LYS    3.80     C09        CE        
+  D      368      PHE    3.81     C19        CZ        
+  C      215      ALA    3.82     C21        CB        
+  B      368      PHE    3.82     C19        CZ        
+  D      82       ILE    3.82     C19        CD1       
+  B      82       ILE    3.83     C19        CD1       
+  A      107      LEU    3.86     C09        CD2       
+  C      107      LEU    3.86     C09        CD2       
+  D      83       GLY    3.93     C04        CA        
+  D      89       GLU    3.96     C10        CA        
+  C      368      PHE    3.96     C19        CZ        
+  B      83       GLY    3.96     C04        CA        
+

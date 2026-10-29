@@ -1,0 +1,62 @@
+{
+  "AssaySummaries": {
+    "AssaySummary": [
+      {
+        "AID": 660233,
+        "SourceName": "ChEMBL",
+        "SourceID": "CHEMBL2025930",
+        "Name": "Inhibition of human His-puritin-tagged ROCK1 expressed in Sf9 cells after 1 hr by FRET-based enzyme-coupled assay",
+        "Description": [
+          "Title: Fragment-based and structure-guided discovery and optimization of Rho kinase inhibitors.",
+          "",
+          "Abstract: Using high concentration biochemical assays and fragment-based screening assisted by structure-guided design, we discovered a novel class of Rho-kinase inhibitors. Compound 18 was equipotent for ROCK1 (IC(50) = 650 nM) and ROCK2 (IC(50) = 670 nM), whereas compound 24 was more selective for ROCK2 (IC(50) = 100 nM) over ROCK1 (IC(50) = 1690 nM). The crystal structure of the compound 18-ROCK1 complex revealed that 18 is a type 1 inhibitor that binds the hinge region in the ATP binding site. Compounds 18 and 24 inhibited potently the phosphorylation of the ROCK substrate MLC2 in intact human breast cancer cells."
+        ],
+        "Comment": [
+          "Compounds with activity <= 10uM or explicitly reported as active by ChEMBL are flagged as active in this PubChem assay presentation.",
+          "",
+          "Journal: J Med Chem",
+          "Year: 2012",
+          "Volume: 55",
+          "Issue: 5",
+          "First Page: 2474",
+          "Last Page: 2478",
+          "DOI: 10.1021/jm201289r",
+          "",
+          "Target ChEMBL ID: CHEMBL3231",
+          "ChEMBL Target Name: Rho-associated protein kinase 1",
+          "ChEMBL Target Type: SINGLE PROTEIN - Target is a single protein chain",
+          "Relationship Type: D - Direct protein target assigned",
+          "Confidence: Direct single protein target assigned"
+        ],
+        "NumberOfTIDs": 6,
+        "HasScore": false,
+        "Method": "confirmatory",
+        "Target": [
+          {
+            "Accession": "Q13464",
+            "Name": "Rho-associated protein kinase 1"
+          }
+        ],
+        "Version": 8,
+        "Revision": 1,
+        "LastDataChange": {
+          "Year": 2022,
+          "Month": 8,
+          "Day": 30
+        },
+        "SIDCountAll": 24,
+        "SIDCountActive": 11,
+        "SIDCountInactive": 0,
+        "SIDCountInconclusive": 1,
+        "SIDCountUnspecified": 12,
+        "SIDCountProbe": 0,
+        "CIDCountAll": 24,
+        "CIDCountActive": 11,
+        "CIDCountInactive": 0,
+        "CIDCountInconclusive": 1,
+        "CIDCountUnspecified": 12,
+        "CIDCountProbe": 0
+      }
+    ]
+  }
+}

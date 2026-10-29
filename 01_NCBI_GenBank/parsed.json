@@ -1,0 +1,1976 @@
+{
+  "source_file": "NM_005406.3.gb",
+  "locus": {
+    "raw": "NM_005406               9446 bp    mRNA    linear   PRI 08-FEB-2026",
+    "locus_name": "NM_005406",
+    "sequence_length_bp": 9446,
+    "length_unit": "bp",
+    "molecule_type": "mRNA",
+    "topology": "linear",
+    "genbank_division": "PRI",
+    "update_date": "08-FEB-2026",
+    "all_fields": [
+      "NM_005406",
+      "9446",
+      "bp",
+      "mRNA",
+      "linear",
+      "PRI",
+      "08-FEB-2026"
+    ]
+  },
+  "definition": "Homo sapiens Rho associated coiled-coil containing protein kinase 1 (ROCK1), mRNA.",
+  "accession": [
+    "NM_005406",
+    "XM_001713904",
+    "XM_001722015",
+    "XM_001723570"
+  ],
+  "version": "NM_005406.3",
+  "keywords": [
+    "RefSeq",
+    "MANE Select"
+  ],
+  "source": "Homo sapiens (human)",
+  "organism_line": "Homo sapiens",
+  "organism_full": "",
+  "taxonomy": [
+    "Eukaryota; Metazoa; Chordata; Craniata; Vertebrata; Euteleostomi;",
+    "Mammalia; Eutheria; Euarchontoglires; Primates; Haplorrhini;",
+    "Catarrhini; Hominidae; Homo."
+  ],
+  "references": [
+    {
+      "raw_number": "1",
+      "authors": "Hu,F., Zhao,L., Wang,J., Li,X., Xue,Z., Ma,Y., Zheng,M., Chen,C., Tong,M., Guo,X., Li,H., Jin,H., Xie,Q., Zhang,X., Huang,C. and Huang,H.",
+      "title": "TRIM40 interacts with ROCK1 directly and inhibits colorectal cancer cell proliferation through the c-Myc/p21 axis",
+      "journal": "Biochim Biophys Acta Mol Cell Res 1871 (8), 119855 (2024)",
+      "pubmed": "39357549",
+      "remark": "GeneRIF: TRIM40 interacts with ROCK1 directly and inhibits colorectal cancer cell proliferation through the c-Myc/p21 axis.",
+      "bases": "1 to 9446"
+    },
+    {
+      "raw_number": "2",
+      "authors": "Ren,C., Xi,L., Li,H., Pan,Z., Li,Y., Wang,G., Dai,J., He,D., Fan,S. and Wang,Q.",
+      "title": "Inhibition of the FOXO1-ROCK1 axis mitigates cardiomyocyte injury under chronic hypoxia in Tetralogy of Fallot by maintaining mitochondrial quality control",
+      "journal": "Life Sci 357, 123084 (2024)",
+      "pubmed": "39374570",
+      "remark": "GeneRIF: Inhibition of the FOXO1-ROCK1 axis mitigates cardiomyocyte injury under chronic hypoxia in Tetralogy of Fallot by maintaining mitochondrial quality control.",
+      "bases": "1 to 9446"
+    },
+    {
+      "raw_number": "3",
+      "authors": "Li,H., Han,X., Song,L., Li,X., Zhang,L., Jin,Z., Zhang,Y., Wang,T., Huang,Z., Jia,Z. and Yang,J.",
+      "title": "LINC00645 inhibits renal cell carcinoma progression by interacting with HNRNPA2B1 to regulate the ROCK1 mRNA stability",
+      "journal": "Gene 905, 148232 (2024)",
+      "pubmed": "38309317",
+      "remark": "GeneRIF: LINC00645 inhibits renal cell carcinoma progression by interacting with HNRNPA2B1 to regulate the ROCK1 mRNA stability.",
+      "bases": "1 to 9446"
+    },
+    {
+      "raw_number": "4",
+      "authors": "Zhang,Y., Li,N. and Kobayashi,S.",
+      "title": "Paxillin participates in the sphingosylphosphorylcholine-induced abnormal contraction of vascular smooth muscle by regulating Rho-kinase activation",
+      "journal": "Cell Commun Signal 22 (1), 58 (2024)",
+      "pubmed": "38254202",
+      "remark": "GeneRIF: Paxillin participates in the sphingosylphosphorylcholine-induced abnormal contraction of vascular smooth muscle by regulating Rho-kinase activation.",
+      "bases": "1 to 9446"
+    },
+    {
+      "raw_number": "5",
+      "authors": "Maas-Bauer,K., Stell,A.V., Yan,K.L., de Vega,E., Vinnakota,J.M., Unger,S., Nunez,N., Norona,J., Talvard-Balland,N., Kossmann,S., Schwan,C., Miething,C., Martens,U.S., Shoumariyeh,K., Nestor,R.P., Duquesne,S., Hanke,K., Rackiewicz,M., Hu,Z., El Khawanky,N., Taromi,S., Andrlova,H., Faraidun,H., Walter,S., Pfeifer,D., Follo,M., Waldschmidt,J., Melchinger,W., Rassner,M., Wehr,C., Schmitt-Graeff,A., Halbach,S., Liao,J., Hacker,G., Brummer,T., Dengjel,J., Andrieux,G., Grosse,R., Tugues,S., Blazar,B.R., Becher,B., Boerries,M. and Zeiser,R.",
+      "title": "ROCK1/2 signaling contributes to corticosteroid-refractory acute graft-versus-host disease",
+      "journal": "Nat Commun 15 (1), 446 (2024)",
+      "pubmed": "38199985",
+      "remark": "GeneRIF: ROCK1/2 signaling contributes to corticosteroid-refractory acute graft-versus-host disease.",
+      "bases": "1 to 9446"
+    },
+    {
+      "raw_number": "6",
+      "authors": "Fujisawa,K., Fujita,A., Ishizaki,T., Saito,Y. and Narumiya,S.",
+      "title": "Identification of the Rho-binding domain of p160ROCK, a Rho-associated coiled-coil containing protein kinase",
+      "journal": "J Biol Chem 271 (38), 23022-23028 (1996)",
+      "pubmed": "8798490",
+      "remark": "",
+      "bases": "1 to 9446"
+    },
+    {
+      "raw_number": "7",
+      "authors": "Ishizaki,T., Maekawa,M., Fujisawa,K., Okawa,K., Iwamatsu,A., Fujita,A., Watanabe,N., Saito,Y., Kakizuka,A., Morii,N. and Narumiya,S.",
+      "title": "The small GTP-binding protein Rho binds to and activates a 160 kDa Ser/Thr protein kinase homologous to myotonic dystrophy kinase",
+      "journal": "EMBO J 15 (8), 1885-1893 (1996)",
+      "pubmed": "8617235",
+      "remark": "",
+      "bases": "1 to 9446"
+    },
+    {
+      "raw_number": "8",
+      "authors": "Tsujimura,K., Tanaka,J., Ando,S., Matsuoka,Y., Kusubata,M., Sugiura,H., Yamauchi,T. and Inagaki,M.",
+      "title": "Identification of phosphorylation sites on glial fibrillary acidic protein for cdc2 kinase and Ca(2+)-calmodulin-dependent protein kinase II",
+      "journal": "J Biochem 116 (2), 426-434 (1994)",
+      "pubmed": "7822264",
+      "remark": "",
+      "bases": "1 to 9446"
+    },
+    {
+      "raw_number": "9",
+      "authors": "Tokui,T., Yamauchi,T., Yano,T., Nishi,Y., Kusagawa,M., Yatani,R. and Inagaki,M.",
+      "title": "Ca2(+)-calmodulin-dependent protein kinase II phosphorylates various types of non-epithelial intermediate filament proteins",
+      "journal": "Biochem Biophys Res Commun 169 (3), 896-904 (1990)",
+      "pubmed": "2114109",
+      "remark": "",
+      "bases": "1 to 9446"
+    },
+    {
+      "raw_number": "10",
+      "authors": "Inagaki,M., Gonda,Y., Nishizawa,K., Kitamura,S., Sato,C., Ando,S., Tanabe,K., Kikuchi,K., Tsuiki,S. and Nishi,Y.",
+      "title": "Phosphorylation sites linked to glial filament disassembly in vitro locate in a non-alpha-helical head domain",
+      "journal": "J Biol Chem 265 (8), 4722-4729 (1990)",
+      "pubmed": "2155236",
+      "remark": "",
+      "bases": "1 to 9446"
+    }
+  ],
+  "comment_raw": "REVIEWED REFSEQ: This record has been curated by NCBI staff. The\nreference sequence was derived from AK057038.1, U43195.1,\nAU121527.1 and AC036178.11.\nThis sequence is a reference standard in the RefSeqGene project.\n\nOn Nov 22, 2018 this sequence version replaced NM_005406.2.\n\nSummary: This gene encodes a protein serine/threonine kinase that\nis activated when bound to the GTP-bound form of Rho. The small\nGTPase Rho regulates formation of focal adhesions and stress fibers\nof fibroblasts, as well as adhesion and aggregation of platelets\nand lymphocytes by shuttling between the inactive GDP-bound form\nand the active GTP-bound form. Rho is also essential in cytokinesis\nand plays a role in transcriptional activation by serum response\nfactor. This protein, a downstream effector of Rho, phosphorylates\nand activates LIM kinase, which in turn, phosphorylates cofilin,\ninhibiting its actin-depolymerizing activity. A pseudogene, related\nto this gene, is also located on chromosome 18. [provided by\nRefSeq, Aug 2015].\n\nPublication Note:  This RefSeq record includes a subset of the\npublications that are available for this gene. Please see the Gene\nrecord to access additional publications.\n\n##Evidence-Data-START##\nTranscript exon combination :: SRR14372080.3813839.1,\n                               SRR14038197.418539.1 [ECO:0000332]\nRNAseq introns              :: mixed sample support SAMEA1965299,\n                               SAMEA1966682 [ECO:0006172]\n##Evidence-Data-END##\n\n##RefSeq-Attributes-START##\nMANE Ensembl match     :: ENST00000399799.3/ ENSP00000382697.1\nRefSeq Select criteria :: based on single protein-coding transcript\n##RefSeq-Attributes-END##\nCOMPLETENESS: full length.",
+  "comment_lines": [
+    "REVIEWED REFSEQ: This record has been curated by NCBI staff. The",
+    "reference sequence was derived from AK057038.1, U43195.1,",
+    "AU121527.1 and AC036178.11.",
+    "This sequence is a reference standard in the RefSeqGene project.",
+    "",
+    "On Nov 22, 2018 this sequence version replaced NM_005406.2.",
+    "",
+    "Summary: This gene encodes a protein serine/threonine kinase that",
+    "is activated when bound to the GTP-bound form of Rho. The small",
+    "GTPase Rho regulates formation of focal adhesions and stress fibers",
+    "of fibroblasts, as well as adhesion and aggregation of platelets",
+    "and lymphocytes by shuttling between the inactive GDP-bound form",
+    "and the active GTP-bound form. Rho is also essential in cytokinesis",
+    "and plays a role in transcriptional activation by serum response",
+    "factor. This protein, a downstream effector of Rho, phosphorylates",
+    "and activates LIM kinase, which in turn, phosphorylates cofilin,",
+    "inhibiting its actin-depolymerizing activity. A pseudogene, related",
+    "to this gene, is also located on chromosome 18. [provided by",
+    "RefSeq, Aug 2015].",
+    "",
+    "Publication Note:  This RefSeq record includes a subset of the",
+    "publications that are available for this gene. Please see the Gene",
+    "record to access additional publications.",
+    "",
+    "##Evidence-Data-START##",
+    "Transcript exon combination :: SRR14372080.3813839.1,",
+    "                               SRR14038197.418539.1 [ECO:0000332]",
+    "RNAseq introns              :: mixed sample support SAMEA1965299,",
+    "                               SAMEA1966682 [ECO:0006172]",
+    "##Evidence-Data-END##",
+    "",
+    "##RefSeq-Attributes-START##",
+    "MANE Ensembl match     :: ENST00000399799.3/ ENSP00000382697.1",
+    "RefSeq Select criteria :: based on single protein-coding transcript",
+    "##RefSeq-Attributes-END##",
+    "COMPLETENESS: full length."
+  ],
+  "refseq_statements": {
+    "refseq_category": "REVIEWED REFSEQ",
+    "curated_by": "NCBI staff",
+    "derived_from": "AK057038.1, U43195.1, AU121527.1 and AC036178.11",
+    "refseqgene": true,
+    "replaced": "Nov 22, 2018",
+    "replacement_date": "Nov 22, 2018",
+    "replaced_version": "NM_005406.2",
+    "completeness": "full length",
+    "mane_ensembl_match": "ENST00000399799.3/ ENSP00000382697.1",
+    "refseq_select_criteria": "based on single protein-coding transcript",
+    "evidence_exon_combination": "SRR14372080.3813839.1, SRR14038197.418539.1",
+    "evidence_rnaseq_introns": "mixed sample support SAMEA1965299, SAMEA1966682",
+    "summary": "This gene encodes a protein serine/threonine kinase that is activated when bound to the GTP-bound form of Rho. The small GTPase Rho regulates formation of focal adhesions and stress fibers of fibroblasts, as well as adhesion and aggregation of platelets and lymphocytes by shuttling between the inactive GDP-bound form and the active GTP-bound form. Rho is also essential in cytokinesis and plays a role in transcriptional activation by serum response factor. This protein, a downstream effector of Rho, phosphorylates and activates LIM kinase, which in turn, phosphorylates cofilin, inhibiting its actin-depolymerizing activity. A pseudogene, related to this gene, is also located on chromosome 18. [provided by RefSeq, Aug 2015]."
+  },
+  "primary": [
+    "REFSEQ_SPAN         PRIMARY_IDENTIFIER PRIMARY_SPAN        COMP",
+    "1-903               AK057038.1         40-942",
+    "904-4964            U43195.1           1-4061",
+    "4965-5406           AU121527.1         206-647",
+    "5407-6612           AC036178.11        18803-20008         c",
+    "6613-9446           AC036178.11        15969-18802         c"
+  ],
+  "features": [
+    {
+      "key": "source",
+      "location_raw": "1..9446",
+      "location": {
+        "raw": "1..9446",
+        "strand": "+",
+        "segments": [
+          {
+            "start": 1,
+            "end": 9446,
+            "strand": "+"
+          }
+        ],
+        "segment_count": 1,
+        "total_length": 9446,
+        "start": 1,
+        "end": 9446
+      },
+      "gene": "",
+      "gene_synonym": "",
+      "note": "",
+      "db_xref": [
+        "taxon:9606"
+      ],
+      "qualifiers": {
+        "organism": "Homo sapiens",
+        "mol_type": "mRNA",
+        "db_xref": "taxon:9606",
+        "chromosome": "18",
+        "map": "18q11.1"
+      },
+      "organism": "Homo sapiens",
+      "mol_type": "mRNA",
+      "chromosome": "18",
+      "map": "18q11.1"
+    },
+    {
+      "key": "gene",
+      "location_raw": "1..9446",
+      "location": {
+        "raw": "1..9446",
+        "strand": "+",
+        "segments": [
+          {
+            "start": 1,
+            "end": 9446,
+            "strand": "+"
+          }
+        ],
+        "segment_count": 1,
+        "total_length": 9446,
+        "start": 1,
+        "end": 9446
+      },
+      "gene": "ROCK1",
+      "gene_synonym": "P160ROCK; ROCK-I",
+      "note": "Rho associated coiled-coil containing protein kinase 1",
+      "db_xref": [
+        "GeneID:6093",
+        "HGNC:HGNC:10251",
+        "MIM:601702"
+      ],
+      "qualifiers": {
+        "gene": "ROCK1",
+        "gene_synonym": "P160ROCK; ROCK-I",
+        "note": "Rho associated coiled-coil containing protein kinase 1",
+        "db_xref": "MIM:601702"
+      }
+    },
+    {
+      "key": "exon",
+      "location_raw": "1..996",
+      "location": {
+        "raw": "1..996",
+        "strand": "+",
+        "segments": [
+          {
+            "start": 1,
+            "end": 996,
+            "strand": "+"
+          }
+        ],
+        "segment_count": 1,
+        "total_length": 996,
+        "start": 1,
+        "end": 996
+      },
+      "gene": "ROCK1",
+      "gene_synonym": "P160ROCK; ROCK-I",
+      "note": "",
+      "db_xref": [],
+      "qualifiers": {
+        "gene": "ROCK1",
+        "gene_synonym": "P160ROCK; ROCK-I",
+        "inference": "alignment:Splign:2.1.0"
+      }
+    },
+    {
+      "key": "misc_feature",
+      "location_raw": "847..849",
+      "location": {
+        "raw": "847..849",
+        "strand": "+",
+        "segments": [
+          {
+            "start": 847,
+            "end": 849,
+            "strand": "+"
+          }
+        ],
+        "segment_count": 1,
+        "total_length": 3,
+        "start": 847,
+        "end": 849
+      },
+      "gene": "ROCK1",
+      "gene_synonym": "P160ROCK; ROCK-I",
+      "note": "upstream in-frame stop codon",
+      "db_xref": [],
+      "qualifiers": {
+        "gene": "ROCK1",
+        "gene_synonym": "P160ROCK; ROCK-I",
+        "note": "upstream in-frame stop codon"
+      }
+    },
+    {
+      "key": "CDS",
+      "location_raw": "904..4968",
+      "location": {
+        "raw": "904..4968",
+        "strand": "+",
+        "segments": [
+          {
+            "start": 904,
+            "end": 4968,
+            "strand": "+"
+          }
+        ],
+        "segment_count": 1,
+        "total_length": 4065,
+        "start": 904,
+        "end": 4968
+      },
+      "gene": "ROCK1",
+      "gene_synonym": "P160ROCK; ROCK-I",
+      "note": "renal carcinoma antigen NY-REN-35; p160 ROCK-1",
+      "db_xref": [
+        "CCDS:CCDS11870.2",
+        "GeneID:6093",
+        "HGNC:HGNC:10251",
+        "MIM:601702"
+      ],
+      "qualifiers": {
+        "gene": "ROCK1",
+        "gene_synonym": "P160ROCK; ROCK-I",
+        "EC_number": "2.7.11.39",
+        "note": "renal carcinoma antigen NY-REN-35; p160 ROCK-1",
+        "codon_start": "1",
+        "product": "rho-associated protein kinase 1",
+        "protein_id": "NP_005397.1",
+        "db_xref": "MIM:601702",
+        "translation": "MSTGDSFETRFEKMDNLLRDPKSEVNSDCLLDGLDALVYDLDFPALRKNKNIDNFLSRYKDTINKIRDLRMKAEDYEVVKVIGRGAFGEVQLVRHKSTRKVYAMKLLSKFEMIKRSDSAFFWEERDIMAFANSPWVVQLFYAFQDDRYLYMVMEYMPGGDLVNLMSNYDVPEKWARFYTAEVVLALDAIHSMGFIHRDVKPDNMLLDKSGHLKLADFGTCMKMNKEGMVRCDTAVGTPDYISPEVLKSQGGDGYYGRECDWWSVGVFLYEMLVGDTPFYADSLVGTYSKIMNHKNSLTFPDDNDISKEAKNLICAFLTDREVRLGRNGVEEIKRHLFFKNDQWAWETLRDTVAPVVPDLSSDIDTSNFDDLEEDKGEEETFPIPKAFVGNQLPFVGFTYYSNRRYLSSANPNDNRTSSNADKSLQESLQKTIYKLEEQLHNEMQLKDEMEQKCRTSNIKLDKIMKELDEEGNQRRNLESTVSQIEKEKMLLQHRINEYQRKAEQENEKRRNVENEVSTLKDQLEDLKKVSQNSQLANEKLSQLQKQLEEANDLLRTESDTAVRLRKSHTEMSKSISQLESLNRELQERNRILENSKSQTDKDYYQLQAILEAERRDRGHDSEMIGDLQARITSLQEEVKHLKHNLEKVEGERKEAQDMLNHSEKEKNNLEIDLNYKLKSLQQRLEQEVNEHKVTKARLTDKHQSIEEAKSVAMCEMEKKLKEEREAREKAENRVVQIEKQCSMLDVDLKQSQQKLEHLTGNKERMEDEVKNLTLQLEQESNKRLLLQNELKTQAFEADNLKGLEKQMKQEINTLLEAKRLLEFELAQLTKQYRGNEGQMRELQDQLEAEQYFSTLYKTQVKELKEEIEEKNRENLKKIQELQNEKETLATQLDLAETKAESEQLARGLLEEQYFELTQESKKAASRNRQEITDKDHTVSRLEEANSMLTKDIEILRRENEELTEKMKKAEEEYKLEKEEEISNLKAAFEKNINTERTLKTQAVNKLAEIMNRKDFKIDRKKANTQDLRKKEKENRKLQLELNQEREKFNQMVVKHQKELNDMQAQLVEECAHRNELQMQLASKESDIEQLRAKLLDLSDSTSVASFPSADETDGNLPESRIEGWLSVPNRGNIKRYGWKKQYVVVSSKKILFYNDEQDKEQSNPSMVLDIDKLFHVRPVTQGDVYRAETEEIPKIFQILYANEGECRKDVEMEPVQQAEKTNFQNHKGHEFIPTLYHFPANCDACAKPLWHVFKPPPALECRRCHVKCHRDHLDKKEDLICPCKVSYDVTSARDMLLLACSQDEQKKWVTHLVKKIPKNPPSGFVRASPRTLSTRSTANQSFRKVVKNTSGKTS"
+      },
+      "codon_start": "1",
+      "product": "rho-associated protein kinase 1",
+      "protein_id": "NP_005397.1",
+      "ec_number": "2.7.11.39",
+      "coded_protein": "",
+      "translation": "MSTGDSFETRFEKMDNLLRDPKSEVNSDCLLDGLDALVYDLDFPALRKNKNIDNFLSRYKDTINKIRDLRMKAEDYEVVKVIGRGAFGEVQLVRHKSTRKVYAMKLLSKFEMIKRSDSAFFWEERDIMAFANSPWVVQLFYAFQDDRYLYMVMEYMPGGDLVNLMSNYDVPEKWARFYTAEVVLALDAIHSMGFIHRDVKPDNMLLDKSGHLKLADFGTCMKMNKEGMVRCDTAVGTPDYISPEVLKSQGGDGYYGRECDWWSVGVFLYEMLVGDTPFYADSLVGTYSKIMNHKNSLTFPDDNDISKEAKNLICAFLTDREVRLGRNGVEEIKRHLFFKNDQWAWETLRDTVAPVVPDLSSDIDTSNFDDLEEDKGEEETFPIPKAFVGNQLPFVGFTYYSNRRYLSSANPNDNRTSSNADKSLQESLQKTIYKLEEQLHNEMQLKDEMEQKCRTSNIKLDKIMKELDEEGNQRRNLESTVSQIEKEKMLLQHRINEYQRKAEQENEKRRNVENEVSTLKDQLEDLKKVSQNSQLANEKLSQLQKQLEEANDLLRTESDTAVRLRKSHTEMSKSISQLESLNRELQERNRILENSKSQTDKDYYQLQAILEAERRDRGHDSEMIGDLQARITSLQEEVKHLKHNLEKVEGERKEAQDMLNHSEKEKNNLEIDLNYKLKSLQQRLEQEVNEHKVTKARLTDKHQSIEEAKSVAMCEMEKKLKEEREAREKAENRVVQIEKQCSMLDVDLKQSQQKLEHLTGNKERMEDEVKNLTLQLEQESNKRLLLQNELKTQAFEADNLKGLEKQMKQEINTLLEAKRLLEFELAQLTKQYRGNEGQMRELQDQLEAEQYFSTLYKTQVKELKEEIEEKNRENLKKIQELQNEKETLATQLDLAETKAESEQLARGLLEEQYFELTQESKKAASRNRQEITDKDHTVSRLEEANSMLTKDIEILRRENEELTEKMKKAEEEYKLEKEEEISNLKAAFEKNINTERTLKTQAVNKLAEIMNRKDFKIDRKKANTQDLRKKEKENRKLQLELNQEREKFNQMVVKHQKELNDMQAQLVEECAHRNELQMQLASKESDIEQLRAKLLDLSDSTSVASFPSADETDGNLPESRIEGWLSVPNRGNIKRYGWKKQYVVVSSKKILFYNDEQDKEQSNPSMVLDIDKLFHVRPVTQGDVYRAETEEIPKIFQILYANEGECRKDVEMEPVQQAEKTNFQNHKGHEFIPTLYHFPANCDACAKPLWHVFKPPPALECRRCHVKCHRDHLDKKEDLICPCKVSYDVTSARDMLLLACSQDEQKKWVTHLVKKIPKNPPSGFVRASPRTLSTRSTANQSFRKVVKNTSGKTS",
+      "translation_length": 1354,
+      "nucleotide_length": 4065
+    },
+    {
+      "key": "misc_feature",
+      "location_raw": "907..909",
+      "location": {
+        "raw": "907..909",
+        "strand": "+",
+        "segments": [
+          {
+            "start": 907,
+            "end": 909,
+            "strand": "+"
+          }
+        ],
+        "segment_count": 1,
+        "total_length": 3,
+        "start": 907,
+        "end": 909
+      },
+      "gene": "ROCK1",
+      "gene_synonym": "P160ROCK; ROCK-I",
+      "note": "N-acetylserine. /evidence=ECO:0000269|Ref.4, ECO:0007744|PubMed:22814378; propagated from UniProtKB/Swiss-Prot (Q13464.1); acetylation site",
+      "db_xref": [],
+      "qualifiers": {
+        "gene": "ROCK1",
+        "gene_synonym": "P160ROCK; ROCK-I",
+        "note": "N-acetylserine. /evidence=ECO:0000269|Ref.4, ECO:0007744|PubMed:22814378; propagated from UniProtKB/Swiss-Prot (Q13464.1); acetylation site"
+      }
+    },
+    {
+      "key": "misc_feature",
+      "location_raw": "2005..3084",
+      "location": {
+        "raw": "2005..3084",
+        "strand": "+",
+        "segments": [
+          {
+            "start": 2005,
+            "end": 3084,
+            "strand": "+"
+          }
+        ],
+        "segment_count": 1,
+        "total_length": 1080,
+        "start": 2005,
+        "end": 3084
+      },
+      "gene": "ROCK1",
+      "gene_synonym": "P160ROCK; ROCK-I",
+      "note": "propagated from UniProtKB/Swiss-Prot (Q13464.1); Region: Interaction with FHOD1.",
+      "db_xref": [],
+      "qualifiers": {
+        "gene": "ROCK1",
+        "gene_synonym": "P160ROCK; ROCK-I",
+        "note": "propagated from UniProtKB/Swiss-Prot (Q13464.1); Region: Interaction with FHOD1.",
+        "evidence": "ECO:0000269|PubMed:18694941"
+      }
+    },
+    {
+      "key": "misc_feature",
+      "location_raw": "2842..2844",
+      "location": {
+        "raw": "2842..2844",
+        "strand": "+",
+        "segments": [
+          {
+            "start": 2842,
+            "end": 2844,
+            "strand": "+"
+          }
+        ],
+        "segment_count": 1,
+        "total_length": 3,
+        "start": 2842,
+        "end": 2844
+      },
+      "gene": "ROCK1",
+      "gene_synonym": "P160ROCK; ROCK-I",
+      "note": "N6-acetyllysine.",
+      "db_xref": [],
+      "qualifiers": {
+        "gene": "ROCK1",
+        "gene_synonym": "P160ROCK; ROCK-I",
+        "note": "N6-acetyllysine.",
+        "evidence": "ECO:0007744|PubMed:19608861; propagated from UniProtKB/Swiss-Prot (Q13464.1); acetylation site"
+      }
+    },
+    {
+      "key": "misc_feature",
+      "location_raw": "3022..3741",
+      "location": {
+        "raw": "3022..3741",
+        "strand": "+",
+        "segments": [
+          {
+            "start": 3022,
+            "end": 3741,
+            "strand": "+"
+          }
+        ],
+        "segment_count": 1,
+        "total_length": 720,
+        "start": 3022,
+        "end": 3741
+      },
+      "gene": "ROCK1",
+      "gene_synonym": "P160ROCK; ROCK-I",
+      "note": "propagated from UniProtKB/Swiss-Prot (Q13464.1); Region: SHROOM3 binding.",
+      "db_xref": [],
+      "qualifiers": {
+        "gene": "ROCK1",
+        "gene_synonym": "P160ROCK; ROCK-I",
+        "note": "propagated from UniProtKB/Swiss-Prot (Q13464.1); Region: SHROOM3 binding.",
+        "evidence": "ECO:0000269|PubMed:22493320"
+      }
+    },
+    {
+      "key": "misc_feature",
+      "location_raw": "3895..3933",
+      "location": {
+        "raw": "3895..3933",
+        "strand": "+",
+        "segments": [
+          {
+            "start": 3895,
+            "end": 3933,
+            "strand": "+"
+          }
+        ],
+        "segment_count": 1,
+        "total_length": 39,
+        "start": 3895,
+        "end": 3933
+      },
+      "gene": "ROCK1",
+      "gene_synonym": "P160ROCK; ROCK-I",
+      "note": "propagated from UniProtKB/Swiss-Prot (Q13464.1); Region: RHOA binding",
+      "db_xref": [],
+      "qualifiers": {
+        "gene": "ROCK1",
+        "gene_synonym": "P160ROCK; ROCK-I",
+        "note": "propagated from UniProtKB/Swiss-Prot (Q13464.1); Region: RHOA binding"
+      }
+    },
+    {
+      "key": "misc_feature",
+      "location_raw": "4216..4218",
+      "location": {
+        "raw": "4216..4218",
+        "strand": "+",
+        "segments": [
+          {
+            "start": 4216,
+            "end": 4218,
+            "strand": "+"
+          }
+        ],
+        "segment_count": 1,
+        "total_length": 3,
+        "start": 4216,
+        "end": 4218
+      },
+      "gene": "ROCK1",
+      "gene_synonym": "P160ROCK; ROCK-I",
+      "note": "Phosphoserine.",
+      "db_xref": [],
+      "qualifiers": {
+        "gene": "ROCK1",
+        "gene_synonym": "P160ROCK; ROCK-I",
+        "note": "Phosphoserine.",
+        "evidence": "ECO:0007744|PubMed:18691976, ECO:0007744|PubMed:19690332; propagated from UniProtKB/Swiss-Prot (Q13464.1); phosphorylation site"
+      }
+    },
+    {
+      "key": "misc_feature",
+      "location_raw": "4225..4227",
+      "location": {
+        "raw": "4225..4227",
+        "strand": "+",
+        "segments": [
+          {
+            "start": 4225,
+            "end": 4227,
+            "strand": "+"
+          }
+        ],
+        "segment_count": 1,
+        "total_length": 3,
+        "start": 4225,
+        "end": 4227
+      },
+      "gene": "ROCK1",
+      "gene_synonym": "P160ROCK; ROCK-I",
+      "note": "Phosphoserine.",
+      "db_xref": [],
+      "qualifiers": {
+        "gene": "ROCK1",
+        "gene_synonym": "P160ROCK; ROCK-I",
+        "note": "Phosphoserine.",
+        "evidence": "ECO:0000250|UniProtKB:P70335; propagated from UniProtKB/Swiss-Prot (Q13464.1); phosphorylation site"
+      }
+    },
+    {
+      "key": "misc_feature",
+      "location_raw": "4240..4245",
+      "location": {
+        "raw": "4240..4245",
+        "strand": "+",
+        "segments": [
+          {
+            "start": 4240,
+            "end": 4245,
+            "strand": "+"
+          }
+        ],
+        "segment_count": 1,
+        "total_length": 6,
+        "start": 4240,
+        "end": 4245
+      },
+      "gene": "ROCK1",
+      "gene_synonym": "P160ROCK; ROCK-I",
+      "note": "Cleavage, by caspase-3; propagated from UniProtKB/Swiss-Prot (Q13464.1); cleavage site",
+      "db_xref": [],
+      "qualifiers": {
+        "gene": "ROCK1",
+        "gene_synonym": "P160ROCK; ROCK-I",
+        "note": "Cleavage, by caspase-3; propagated from UniProtKB/Swiss-Prot (Q13464.1); cleavage site"
+      }
+    },
+    {
+      "key": "misc_feature",
+      "location_raw": "4246..4965",
+      "location": {
+        "raw": "4246..4965",
+        "strand": "+",
+        "segments": [
+          {
+            "start": 4246,
+            "end": 4965,
+            "strand": "+"
+          }
+        ],
+        "segment_count": 1,
+        "total_length": 720,
+        "start": 4246,
+        "end": 4965
+      },
+      "gene": "ROCK1",
+      "gene_synonym": "P160ROCK; ROCK-I",
+      "note": "propagated from UniProtKB/Swiss-Prot (Q13464.1); Region: Auto-inhibitory",
+      "db_xref": [],
+      "qualifiers": {
+        "gene": "ROCK1",
+        "gene_synonym": "P160ROCK; ROCK-I",
+        "note": "propagated from UniProtKB/Swiss-Prot (Q13464.1); Region: Auto-inhibitory"
+      }
+    },
+    {
+      "key": "misc_feature",
+      "location_raw": "4861..4965",
+      "location": {
+        "raw": "4861..4965",
+        "strand": "+",
+        "segments": [
+          {
+            "start": 4861,
+            "end": 4965,
+            "strand": "+"
+          }
+        ],
+        "segment_count": 1,
+        "total_length": 105,
+        "start": 4861,
+        "end": 4965
+      },
+      "gene": "ROCK1",
+      "gene_synonym": "P160ROCK; ROCK-I",
+      "note": "propagated from UniProtKB/Swiss-Prot (Q13464.1); Region: Disordered. /evidence=ECO:0000256|SAM:MobiDB-lite",
+      "db_xref": [],
+      "qualifiers": {
+        "gene": "ROCK1",
+        "gene_synonym": "P160ROCK; ROCK-I",
+        "note": "propagated from UniProtKB/Swiss-Prot (Q13464.1); Region: Disordered. /evidence=ECO:0000256|SAM:MobiDB-lite"
+      }
+    },
+    {
+      "key": "misc_feature",
+      "location_raw": "4885..4887",
+      "location": {
+        "raw": "4885..4887",
+        "strand": "+",
+        "segments": [
+          {
+            "start": 4885,
+            "end": 4887,
+            "strand": "+"
+          }
+        ],
+        "segment_count": 1,
+        "total_length": 3,
+        "start": 4885,
+        "end": 4887
+      },
+      "gene": "ROCK1",
+      "gene_synonym": "P160ROCK; ROCK-I",
+      "note": "Phosphoserine.",
+      "db_xref": [],
+      "qualifiers": {
+        "gene": "ROCK1",
+        "gene_synonym": "P160ROCK; ROCK-I",
+        "note": "Phosphoserine.",
+        "evidence": "ECO:0007744|PubMed:23186163; propagated from UniProtKB/Swiss-Prot (Q13464.1); phosphorylation site"
+      }
+    },
+    {
+      "key": "exon",
+      "location_raw": "997..1078",
+      "location": {
+        "raw": "997..1078",
+        "strand": "+",
+        "segments": [
+          {
+            "start": 997,
+            "end": 1078,
+            "strand": "+"
+          }
+        ],
+        "segment_count": 1,
+        "total_length": 82,
+        "start": 997,
+        "end": 1078
+      },
+      "gene": "ROCK1",
+      "gene_synonym": "P160ROCK; ROCK-I",
+      "note": "",
+      "db_xref": [],
+      "qualifiers": {
+        "gene": "ROCK1",
+        "gene_synonym": "P160ROCK; ROCK-I",
+        "inference": "alignment:Splign:2.1.0"
+      }
+    },
+    {
+      "key": "exon",
+      "location_raw": "1079..1179",
+      "location": {
+        "raw": "1079..1179",
+        "strand": "+",
+        "segments": [
+          {
+            "start": 1079,
+            "end": 1179,
+            "strand": "+"
+          }
+        ],
+        "segment_count": 1,
+        "total_length": 101,
+        "start": 1079,
+        "end": 1179
+      },
+      "gene": "ROCK1",
+      "gene_synonym": "P160ROCK; ROCK-I",
+      "note": "",
+      "db_xref": [],
+      "qualifiers": {
+        "gene": "ROCK1",
+        "gene_synonym": "P160ROCK; ROCK-I",
+        "inference": "alignment:Splign:2.1.0"
+      }
+    },
+    {
+      "key": "exon",
+      "location_raw": "1180..1317",
+      "location": {
+        "raw": "1180..1317",
+        "strand": "+",
+        "segments": [
+          {
+            "start": 1180,
+            "end": 1317,
+            "strand": "+"
+          }
+        ],
+        "segment_count": 1,
+        "total_length": 138,
+        "start": 1180,
+        "end": 1317
+      },
+      "gene": "ROCK1",
+      "gene_synonym": "P160ROCK; ROCK-I",
+      "note": "",
+      "db_xref": [],
+      "qualifiers": {
+        "gene": "ROCK1",
+        "gene_synonym": "P160ROCK; ROCK-I",
+        "inference": "alignment:Splign:2.1.0"
+      }
+    },
+    {
+      "key": "exon",
+      "location_raw": "1318..1493",
+      "location": {
+        "raw": "1318..1493",
+        "strand": "+",
+        "segments": [
+          {
+            "start": 1318,
+            "end": 1493,
+            "strand": "+"
+          }
+        ],
+        "segment_count": 1,
+        "total_length": 176,
+        "start": 1318,
+        "end": 1493
+      },
+      "gene": "ROCK1",
+      "gene_synonym": "P160ROCK; ROCK-I",
+      "note": "",
+      "db_xref": [],
+      "qualifiers": {
+        "gene": "ROCK1",
+        "gene_synonym": "P160ROCK; ROCK-I",
+        "inference": "alignment:Splign:2.1.0"
+      }
+    },
+    {
+      "key": "exon",
+      "location_raw": "1494..1578",
+      "location": {
+        "raw": "1494..1578",
+        "strand": "+",
+        "segments": [
+          {
+            "start": 1494,
+            "end": 1578,
+            "strand": "+"
+          }
+        ],
+        "segment_count": 1,
+        "total_length": 85,
+        "start": 1494,
+        "end": 1578
+      },
+      "gene": "ROCK1",
+      "gene_synonym": "P160ROCK; ROCK-I",
+      "note": "",
+      "db_xref": [],
+      "qualifiers": {
+        "gene": "ROCK1",
+        "gene_synonym": "P160ROCK; ROCK-I",
+        "inference": "alignment:Splign:2.1.0"
+      }
+    },
+    {
+      "key": "exon",
+      "location_raw": "1579..1723",
+      "location": {
+        "raw": "1579..1723",
+        "strand": "+",
+        "segments": [
+          {
+            "start": 1579,
+            "end": 1723,
+            "strand": "+"
+          }
+        ],
+        "segment_count": 1,
+        "total_length": 145,
+        "start": 1579,
+        "end": 1723
+      },
+      "gene": "ROCK1",
+      "gene_synonym": "P160ROCK; ROCK-I",
+      "note": "",
+      "db_xref": [],
+      "qualifiers": {
+        "gene": "ROCK1",
+        "gene_synonym": "P160ROCK; ROCK-I",
+        "inference": "alignment:Splign:2.1.0"
+      }
+    },
+    {
+      "key": "exon",
+      "location_raw": "1724..1862",
+      "location": {
+        "raw": "1724..1862",
+        "strand": "+",
+        "segments": [
+          {
+            "start": 1724,
+            "end": 1862,
+            "strand": "+"
+          }
+        ],
+        "segment_count": 1,
+        "total_length": 139,
+        "start": 1724,
+        "end": 1862
+      },
+      "gene": "ROCK1",
+      "gene_synonym": "P160ROCK; ROCK-I",
+      "note": "",
+      "db_xref": [],
+      "qualifiers": {
+        "gene": "ROCK1",
+        "gene_synonym": "P160ROCK; ROCK-I",
+        "inference": "alignment:Splign:2.1.0"
+      }
+    },
+    {
+      "key": "exon",
+      "location_raw": "1863..1954",
+      "location": {
+        "raw": "1863..1954",
+        "strand": "+",
+        "segments": [
+          {
+            "start": 1863,
+            "end": 1954,
+            "strand": "+"
+          }
+        ],
+        "segment_count": 1,
+        "total_length": 92,
+        "start": 1863,
+        "end": 1954
+      },
+      "gene": "ROCK1",
+      "gene_synonym": "P160ROCK; ROCK-I",
+      "note": "",
+      "db_xref": [],
+      "qualifiers": {
+        "gene": "ROCK1",
+        "gene_synonym": "P160ROCK; ROCK-I",
+        "inference": "alignment:Splign:2.1.0"
+      }
+    },
+    {
+      "key": "exon",
+      "location_raw": "1955..2114",
+      "location": {
+        "raw": "1955..2114",
+        "strand": "+",
+        "segments": [
+          {
+            "start": 1955,
+            "end": 2114,
+            "strand": "+"
+          }
+        ],
+        "segment_count": 1,
+        "total_length": 160,
+        "start": 1955,
+        "end": 2114
+      },
+      "gene": "ROCK1",
+      "gene_synonym": "P160ROCK; ROCK-I",
+      "note": "",
+      "db_xref": [],
+      "qualifiers": {
+        "gene": "ROCK1",
+        "gene_synonym": "P160ROCK; ROCK-I",
+        "inference": "alignment:Splign:2.1.0"
+      }
+    },
+    {
+      "key": "exon",
+      "location_raw": "2115..2175",
+      "location": {
+        "raw": "2115..2175",
+        "strand": "+",
+        "segments": [
+          {
+            "start": 2115,
+            "end": 2175,
+            "strand": "+"
+          }
+        ],
+        "segment_count": 1,
+        "total_length": 61,
+        "start": 2115,
+        "end": 2175
+      },
+      "gene": "ROCK1",
+      "gene_synonym": "P160ROCK; ROCK-I",
+      "note": "",
+      "db_xref": [],
+      "qualifiers": {
+        "gene": "ROCK1",
+        "gene_synonym": "P160ROCK; ROCK-I",
+        "inference": "alignment:Splign:2.1.0"
+      }
+    },
+    {
+      "key": "exon",
+      "location_raw": "2176..2264",
+      "location": {
+        "raw": "2176..2264",
+        "strand": "+",
+        "segments": [
+          {
+            "start": 2176,
+            "end": 2264,
+            "strand": "+"
+          }
+        ],
+        "segment_count": 1,
+        "total_length": 89,
+        "start": 2176,
+        "end": 2264
+      },
+      "gene": "ROCK1",
+      "gene_synonym": "P160ROCK; ROCK-I",
+      "note": "",
+      "db_xref": [],
+      "qualifiers": {
+        "gene": "ROCK1",
+        "gene_synonym": "P160ROCK; ROCK-I",
+        "inference": "alignment:Splign:2.1.0"
+      }
+    },
+    {
+      "key": "exon",
+      "location_raw": "2265..2313",
+      "location": {
+        "raw": "2265..2313",
+        "strand": "+",
+        "segments": [
+          {
+            "start": 2265,
+            "end": 2313,
+            "strand": "+"
+          }
+        ],
+        "segment_count": 1,
+        "total_length": 49,
+        "start": 2265,
+        "end": 2313
+      },
+      "gene": "ROCK1",
+      "gene_synonym": "P160ROCK; ROCK-I",
+      "note": "",
+      "db_xref": [],
+      "qualifiers": {
+        "gene": "ROCK1",
+        "gene_synonym": "P160ROCK; ROCK-I",
+        "inference": "alignment:Splign:2.1.0"
+      }
+    },
+    {
+      "key": "exon",
+      "location_raw": "2314..2449",
+      "location": {
+        "raw": "2314..2449",
+        "strand": "+",
+        "segments": [
+          {
+            "start": 2314,
+            "end": 2449,
+            "strand": "+"
+          }
+        ],
+        "segment_count": 1,
+        "total_length": 136,
+        "start": 2314,
+        "end": 2449
+      },
+      "gene": "ROCK1",
+      "gene_synonym": "P160ROCK; ROCK-I",
+      "note": "",
+      "db_xref": [],
+      "qualifiers": {
+        "gene": "ROCK1",
+        "gene_synonym": "P160ROCK; ROCK-I",
+        "inference": "alignment:Splign:2.1.0"
+      }
+    },
+    {
+      "key": "exon",
+      "location_raw": "2450..2541",
+      "location": {
+        "raw": "2450..2541",
+        "strand": "+",
+        "segments": [
+          {
+            "start": 2450,
+            "end": 2541,
+            "strand": "+"
+          }
+        ],
+        "segment_count": 1,
+        "total_length": 92,
+        "start": 2450,
+        "end": 2541
+      },
+      "gene": "ROCK1",
+      "gene_synonym": "P160ROCK; ROCK-I",
+      "note": "",
+      "db_xref": [],
+      "qualifiers": {
+        "gene": "ROCK1",
+        "gene_synonym": "P160ROCK; ROCK-I",
+        "inference": "alignment:Splign:2.1.0"
+      }
+    },
+    {
+      "key": "exon",
+      "location_raw": "2542..2788",
+      "location": {
+        "raw": "2542..2788",
+        "strand": "+",
+        "segments": [
+          {
+            "start": 2542,
+            "end": 2788,
+            "strand": "+"
+          }
+        ],
+        "segment_count": 1,
+        "total_length": 247,
+        "start": 2542,
+        "end": 2788
+      },
+      "gene": "ROCK1",
+      "gene_synonym": "P160ROCK; ROCK-I",
+      "note": "",
+      "db_xref": [],
+      "qualifiers": {
+        "gene": "ROCK1",
+        "gene_synonym": "P160ROCK; ROCK-I",
+        "inference": "alignment:Splign:2.1.0"
+      }
+    },
+    {
+      "key": "exon",
+      "location_raw": "2789..2895",
+      "location": {
+        "raw": "2789..2895",
+        "strand": "+",
+        "segments": [
+          {
+            "start": 2789,
+            "end": 2895,
+            "strand": "+"
+          }
+        ],
+        "segment_count": 1,
+        "total_length": 107,
+        "start": 2789,
+        "end": 2895
+      },
+      "gene": "ROCK1",
+      "gene_synonym": "P160ROCK; ROCK-I",
+      "note": "",
+      "db_xref": [],
+      "qualifiers": {
+        "gene": "ROCK1",
+        "gene_synonym": "P160ROCK; ROCK-I",
+        "inference": "alignment:Splign:2.1.0"
+      }
+    },
+    {
+      "key": "exon",
+      "location_raw": "2896..3046",
+      "location": {
+        "raw": "2896..3046",
+        "strand": "+",
+        "segments": [
+          {
+            "start": 2896,
+            "end": 3046,
+            "strand": "+"
+          }
+        ],
+        "segment_count": 1,
+        "total_length": 151,
+        "start": 2896,
+        "end": 3046
+      },
+      "gene": "ROCK1",
+      "gene_synonym": "P160ROCK; ROCK-I",
+      "note": "",
+      "db_xref": [],
+      "qualifiers": {
+        "gene": "ROCK1",
+        "gene_synonym": "P160ROCK; ROCK-I",
+        "inference": "alignment:Splign:2.1.0"
+      }
+    },
+    {
+      "key": "exon",
+      "location_raw": "3047..3207",
+      "location": {
+        "raw": "3047..3207",
+        "strand": "+",
+        "segments": [
+          {
+            "start": 3047,
+            "end": 3207,
+            "strand": "+"
+          }
+        ],
+        "segment_count": 1,
+        "total_length": 161,
+        "start": 3047,
+        "end": 3207
+      },
+      "gene": "ROCK1",
+      "gene_synonym": "P160ROCK; ROCK-I",
+      "note": "",
+      "db_xref": [],
+      "qualifiers": {
+        "gene": "ROCK1",
+        "gene_synonym": "P160ROCK; ROCK-I",
+        "inference": "alignment:Splign:2.1.0"
+      }
+    },
+    {
+      "key": "exon",
+      "location_raw": "3208..3392",
+      "location": {
+        "raw": "3208..3392",
+        "strand": "+",
+        "segments": [
+          {
+            "start": 3208,
+            "end": 3392,
+            "strand": "+"
+          }
+        ],
+        "segment_count": 1,
+        "total_length": 185,
+        "start": 3208,
+        "end": 3392
+      },
+      "gene": "ROCK1",
+      "gene_synonym": "P160ROCK; ROCK-I",
+      "note": "",
+      "db_xref": [],
+      "qualifiers": {
+        "gene": "ROCK1",
+        "gene_synonym": "P160ROCK; ROCK-I",
+        "inference": "alignment:Splign:2.1.0"
+      }
+    },
+    {
+      "key": "exon",
+      "location_raw": "3393..3462",
+      "location": {
+        "raw": "3393..3462",
+        "strand": "+",
+        "segments": [
+          {
+            "start": 3393,
+            "end": 3462,
+            "strand": "+"
+          }
+        ],
+        "segment_count": 1,
+        "total_length": 70,
+        "start": 3393,
+        "end": 3462
+      },
+      "gene": "ROCK1",
+      "gene_synonym": "P160ROCK; ROCK-I",
+      "note": "",
+      "db_xref": [],
+      "qualifiers": {
+        "gene": "ROCK1",
+        "gene_synonym": "P160ROCK; ROCK-I",
+        "inference": "alignment:Splign:2.1.0"
+      }
+    },
+    {
+      "key": "exon",
+      "location_raw": "3463..3557",
+      "location": {
+        "raw": "3463..3557",
+        "strand": "+",
+        "segments": [
+          {
+            "start": 3463,
+            "end": 3557,
+            "strand": "+"
+          }
+        ],
+        "segment_count": 1,
+        "total_length": 95,
+        "start": 3463,
+        "end": 3557
+      },
+      "gene": "ROCK1",
+      "gene_synonym": "P160ROCK; ROCK-I",
+      "note": "",
+      "db_xref": [],
+      "qualifiers": {
+        "gene": "ROCK1",
+        "gene_synonym": "P160ROCK; ROCK-I",
+        "inference": "alignment:Splign:2.1.0"
+      }
+    },
+    {
+      "key": "exon",
+      "location_raw": "3558..3723",
+      "location": {
+        "raw": "3558..3723",
+        "strand": "+",
+        "segments": [
+          {
+            "start": 3558,
+            "end": 3723,
+            "strand": "+"
+          }
+        ],
+        "segment_count": 1,
+        "total_length": 166,
+        "start": 3558,
+        "end": 3723
+      },
+      "gene": "ROCK1",
+      "gene_synonym": "P160ROCK; ROCK-I",
+      "note": "",
+      "db_xref": [],
+      "qualifiers": {
+        "gene": "ROCK1",
+        "gene_synonym": "P160ROCK; ROCK-I",
+        "inference": "alignment:Splign:2.1.0"
+      }
+    },
+    {
+      "key": "exon",
+      "location_raw": "3724..3817",
+      "location": {
+        "raw": "3724..3817",
+        "strand": "+",
+        "segments": [
+          {
+            "start": 3724,
+            "end": 3817,
+            "strand": "+"
+          }
+        ],
+        "segment_count": 1,
+        "total_length": 94,
+        "start": 3724,
+        "end": 3817
+      },
+      "gene": "ROCK1",
+      "gene_synonym": "P160ROCK; ROCK-I",
+      "note": "",
+      "db_xref": [],
+      "qualifiers": {
+        "gene": "ROCK1",
+        "gene_synonym": "P160ROCK; ROCK-I",
+        "inference": "alignment:Splign:2.1.0"
+      }
+    },
+    {
+      "key": "exon",
+      "location_raw": "3818..3906",
+      "location": {
+        "raw": "3818..3906",
+        "strand": "+",
+        "segments": [
+          {
+            "start": 3818,
+            "end": 3906,
+            "strand": "+"
+          }
+        ],
+        "segment_count": 1,
+        "total_length": 89,
+        "start": 3818,
+        "end": 3906
+      },
+      "gene": "ROCK1",
+      "gene_synonym": "P160ROCK; ROCK-I",
+      "note": "",
+      "db_xref": [],
+      "qualifiers": {
+        "gene": "ROCK1",
+        "gene_synonym": "P160ROCK; ROCK-I",
+        "inference": "alignment:Splign:2.1.0"
+      }
+    },
+    {
+      "key": "exon",
+      "location_raw": "3907..4095",
+      "location": {
+        "raw": "3907..4095",
+        "strand": "+",
+        "segments": [
+          {
+            "start": 3907,
+            "end": 4095,
+            "strand": "+"
+          }
+        ],
+        "segment_count": 1,
+        "total_length": 189,
+        "start": 3907,
+        "end": 4095
+      },
+      "gene": "ROCK1",
+      "gene_synonym": "P160ROCK; ROCK-I",
+      "note": "",
+      "db_xref": [],
+      "qualifiers": {
+        "gene": "ROCK1",
+        "gene_synonym": "P160ROCK; ROCK-I",
+        "inference": "alignment:Splign:2.1.0"
+      }
+    },
+    {
+      "key": "exon",
+      "location_raw": "4096..4255",
+      "location": {
+        "raw": "4096..4255",
+        "strand": "+",
+        "segments": [
+          {
+            "start": 4096,
+            "end": 4255,
+            "strand": "+"
+          }
+        ],
+        "segment_count": 1,
+        "total_length": 160,
+        "start": 4096,
+        "end": 4255
+      },
+      "gene": "ROCK1",
+      "gene_synonym": "P160ROCK; ROCK-I",
+      "note": "",
+      "db_xref": [],
+      "qualifiers": {
+        "gene": "ROCK1",
+        "gene_synonym": "P160ROCK; ROCK-I",
+        "inference": "alignment:Splign:2.1.0"
+      }
+    },
+    {
+      "key": "exon",
+      "location_raw": "4256..4326",
+      "location": {
+        "raw": "4256..4326",
+        "strand": "+",
+        "segments": [
+          {
+            "start": 4256,
+            "end": 4326,
+            "strand": "+"
+          }
+        ],
+        "segment_count": 1,
+        "total_length": 71,
+        "start": 4256,
+        "end": 4326
+      },
+      "gene": "ROCK1",
+      "gene_synonym": "P160ROCK; ROCK-I",
+      "note": "",
+      "db_xref": [],
+      "qualifiers": {
+        "gene": "ROCK1",
+        "gene_synonym": "P160ROCK; ROCK-I",
+        "inference": "alignment:Splign:2.1.0"
+      }
+    },
+    {
+      "key": "exon",
+      "location_raw": "4327..4415",
+      "location": {
+        "raw": "4327..4415",
+        "strand": "+",
+        "segments": [
+          {
+            "start": 4327,
+            "end": 4415,
+            "strand": "+"
+          }
+        ],
+        "segment_count": 1,
+        "total_length": 89,
+        "start": 4327,
+        "end": 4415
+      },
+      "gene": "ROCK1",
+      "gene_synonym": "P160ROCK; ROCK-I",
+      "note": "",
+      "db_xref": [],
+      "qualifiers": {
+        "gene": "ROCK1",
+        "gene_synonym": "P160ROCK; ROCK-I",
+        "inference": "alignment:Splign:2.1.0"
+      }
+    },
+    {
+      "key": "exon",
+      "location_raw": "4416..4494",
+      "location": {
+        "raw": "4416..4494",
+        "strand": "+",
+        "segments": [
+          {
+            "start": 4416,
+            "end": 4494,
+            "strand": "+"
+          }
+        ],
+        "segment_count": 1,
+        "total_length": 79,
+        "start": 4416,
+        "end": 4494
+      },
+      "gene": "ROCK1",
+      "gene_synonym": "P160ROCK; ROCK-I",
+      "note": "",
+      "db_xref": [],
+      "qualifiers": {
+        "gene": "ROCK1",
+        "gene_synonym": "P160ROCK; ROCK-I",
+        "inference": "alignment:Splign:2.1.0"
+      }
+    },
+    {
+      "key": "exon",
+      "location_raw": "4495..4756",
+      "location": {
+        "raw": "4495..4756",
+        "strand": "+",
+        "segments": [
+          {
+            "start": 4495,
+            "end": 4756,
+            "strand": "+"
+          }
+        ],
+        "segment_count": 1,
+        "total_length": 262,
+        "start": 4495,
+        "end": 4756
+      },
+      "gene": "ROCK1",
+      "gene_synonym": "P160ROCK; ROCK-I",
+      "note": "",
+      "db_xref": [],
+      "qualifiers": {
+        "gene": "ROCK1",
+        "gene_synonym": "P160ROCK; ROCK-I",
+        "inference": "alignment:Splign:2.1.0"
+      }
+    },
+    {
+      "key": "exon",
+      "location_raw": "4757..4964",
+      "location": {
+        "raw": "4757..4964",
+        "strand": "+",
+        "segments": [
+          {
+            "start": 4757,
+            "end": 4964,
+            "strand": "+"
+          }
+        ],
+        "segment_count": 1,
+        "total_length": 208,
+        "start": 4757,
+        "end": 4964
+      },
+      "gene": "ROCK1",
+      "gene_synonym": "P160ROCK; ROCK-I",
+      "note": "",
+      "db_xref": [],
+      "qualifiers": {
+        "gene": "ROCK1",
+        "gene_synonym": "P160ROCK; ROCK-I",
+        "inference": "alignment:Splign:2.1.0"
+      }
+    },
+    {
+      "key": "exon",
+      "location_raw": "4965..9446",
+      "location": {
+        "raw": "4965..9446",
+        "strand": "+",
+        "segments": [
+          {
+            "start": 4965,
+            "end": 9446,
+            "strand": "+"
+          }
+        ],
+        "segment_count": 1,
+        "total_length": 4482,
+        "start": 4965,
+        "end": 9446
+      },
+      "gene": "ROCK1",
+      "gene_synonym": "P160ROCK; ROCK-I",
+      "note": "",
+      "db_xref": [],
+      "qualifiers": {
+        "gene": "ROCK1",
+        "gene_synonym": "P160ROCK; ROCK-I",
+        "inference": "alignment:Splign:2.1.0"
+      }
+    },
+    {
+      "key": "regulatory",
+      "location_raw": "6401..6406",
+      "location": {
+        "raw": "6401..6406",
+        "strand": "+",
+        "segments": [
+          {
+            "start": 6401,
+            "end": 6406,
+            "strand": "+"
+          }
+        ],
+        "segment_count": 1,
+        "total_length": 6,
+        "start": 6401,
+        "end": 6406
+      },
+      "gene": "ROCK1",
+      "gene_synonym": "P160ROCK; ROCK-I",
+      "note": "hexamer: AATAAA",
+      "db_xref": [],
+      "qualifiers": {
+        "regulatory_class": "polyA_signal_sequence",
+        "gene": "ROCK1",
+        "gene_synonym": "P160ROCK; ROCK-I",
+        "note": "hexamer: AATAAA"
+      }
+    },
+    {
+      "key": "polyA_site",
+      "location_raw": "6425",
+      "location": {
+        "raw": "6425",
+        "strand": "+",
+        "segments": [
+          {
+            "start": 6425,
+            "end": 6425,
+            "strand": "+"
+          }
+        ],
+        "segment_count": 1,
+        "total_length": 1,
+        "start": 6425,
+        "end": 6425
+      },
+      "gene": "ROCK1",
+      "gene_synonym": "P160ROCK; ROCK-I",
+      "note": "major polyA site",
+      "db_xref": [],
+      "qualifiers": {
+        "gene": "ROCK1",
+        "gene_synonym": "P160ROCK; ROCK-I",
+        "note": "major polyA site"
+      }
+    },
+    {
+      "key": "regulatory",
+      "location_raw": "6586..6591",
+      "location": {
+        "raw": "6586..6591",
+        "strand": "+",
+        "segments": [
+          {
+            "start": 6586,
+            "end": 6591,
+            "strand": "+"
+          }
+        ],
+        "segment_count": 1,
+        "total_length": 6,
+        "start": 6586,
+        "end": 6591
+      },
+      "gene": "ROCK1",
+      "gene_synonym": "P160ROCK; ROCK-I",
+      "note": "hexamer: ATTAAA",
+      "db_xref": [],
+      "qualifiers": {
+        "regulatory_class": "polyA_signal_sequence",
+        "gene": "ROCK1",
+        "gene_synonym": "P160ROCK; ROCK-I",
+        "note": "hexamer: ATTAAA"
+      }
+    },
+    {
+      "key": "polyA_site",
+      "location_raw": "6612",
+      "location": {
+        "raw": "6612",
+        "strand": "+",
+        "segments": [
+          {
+            "start": 6612,
+            "end": 6612,
+            "strand": "+"
+          }
+        ],
+        "segment_count": 1,
+        "total_length": 1,
+        "start": 6612,
+        "end": 6612
+      },
+      "gene": "ROCK1",
+      "gene_synonym": "P160ROCK; ROCK-I",
+      "note": "",
+      "db_xref": [],
+      "qualifiers": {
+        "gene": "ROCK1",
+        "gene_synonym": "P160ROCK; ROCK-I"
+      }
+    },
+    {
+      "key": "regulatory",
+      "location_raw": "9358..9363",
+      "location": {
+        "raw": "9358..9363",
+        "strand": "+",
+        "segments": [
+          {
+            "start": 9358,
+            "end": 9363,
+            "strand": "+"
+          }
+        ],
+        "segment_count": 1,
+        "total_length": 6,
+        "start": 9358,
+        "end": 9363
+      },
+      "gene": "ROCK1",
+      "gene_synonym": "P160ROCK; ROCK-I",
+      "note": "hexamer: AATAAA",
+      "db_xref": [],
+      "qualifiers": {
+        "regulatory_class": "polyA_signal_sequence",
+        "gene": "ROCK1",
+        "gene_synonym": "P160ROCK; ROCK-I",
+        "note": "hexamer: AATAAA"
+      }
+    },
+    {
+      "key": "polyA_site",
+      "location_raw": "9381",
+      "location": {
+        "raw": "9381",
+        "strand": "+",
+        "segments": [
+          {
+            "start": 9381,
+            "end": 9381,
+            "strand": "+"
+          }
+        ],
+        "segment_count": 1,
+        "total_length": 1,
+        "start": 9381,
+        "end": 9381
+      },
+      "gene": "ROCK1",
+      "gene_synonym": "P160ROCK; ROCK-I",
+      "note": "",
+      "db_xref": [],
+      "qualifiers": {
+        "gene": "ROCK1",
+        "gene_synonym": "P160ROCK; ROCK-I"
+      }
+    },
+    {
+      "key": "regulatory",
+      "location_raw": "9385..9390",
+      "location": {
+        "raw": "9385..9390",
+        "strand": "+",
+        "segments": [
+          {
+            "start": 9385,
+            "end": 9390,
+            "strand": "+"
+          }
+        ],
+        "segment_count": 1,
+        "total_length": 6,
+        "start": 9385,
+        "end": 9390
+      },
+      "gene": "ROCK1",
+      "gene_synonym": "P160ROCK; ROCK-I",
+      "note": "hexamer: TATAAA",
+      "db_xref": [],
+      "qualifiers": {
+        "regulatory_class": "polyA_signal_sequence",
+        "gene": "ROCK1",
+        "gene_synonym": "P160ROCK; ROCK-I",
+        "note": "hexamer: TATAAA"
+      }
+    },
+    {
+      "key": "polyA_site",
+      "location_raw": "9408",
+      "location": {
+        "raw": "9408",
+        "strand": "+",
+        "segments": [
+          {
+            "start": 9408,
+            "end": 9408,
+            "strand": "+"
+          }
+        ],
+        "segment_count": 1,
+        "total_length": 1,
+        "start": 9408,
+        "end": 9408
+      },
+      "gene": "ROCK1",
+      "gene_synonym": "P160ROCK; ROCK-I",
+      "note": "",
+      "db_xref": [],
+      "qualifiers": {
+        "gene": "ROCK1",
+        "gene_synonym": "P160ROCK; ROCK-I"
+      }
+    },
+    {
+      "key": "regulatory",
+      "location_raw": "9424..9429",
+      "location": {
+        "raw": "9424..9429",
+        "strand": "+",
+        "segments": [
+          {
+            "start": 9424,
+            "end": 9429,
+            "strand": "+"
+          }
+        ],
+        "segment_count": 1,
+        "total_length": 6,
+        "start": 9424,
+        "end": 9429
+      },
+      "gene": "ROCK1",
+      "gene_synonym": "P160ROCK; ROCK-I",
+      "note": "hexamer: ATTAAA",
+      "db_xref": [],
+      "qualifiers": {
+        "regulatory_class": "polyA_signal_sequence",
+        "gene": "ROCK1",
+        "gene_synonym": "P160ROCK; ROCK-I",
+        "note": "hexamer: ATTAAA"
+      }
+    },
+    {
+      "key": "polyA_site",
+      "location_raw": "9446",
+      "location": {
+        "raw": "9446",
+        "strand": "+",
+        "segments": [
+          {
+            "start": 9446,
+            "end": 9446,
+            "strand": "+"
+          }
+        ],
+        "segment_count": 1,
+        "total_length": 1,
+        "start": 9446,
+        "end": 9446
+      },
+      "gene": "ROCK1",
+      "gene_synonym": "P160ROCK; ROCK-I",
+      "note": "",
+      "db_xref": [],
+      "qualifiers": {
+        "gene": "ROCK1",
+        "gene_synonym": "P160ROCK; ROCK-I"
+      }
+    }
+  ],
+  "origin_sequence": "agtctgccccggcggtctccgtttgtttgaacaggaaggcggacatattagtccctctcagcccccctcgccccaccccccaggcattcgccgccgcgactcgccctttccccggctgggaccgcagcccctcccagaagctcccccatcagcagccgccgggacccaactatcgtcttcctcttcgcccgctctccagcctttcctctgctaagtctccatcgggcatcgacctcgccctgccccaccggacaccgtagcagcagccccagcagcgacgggacaaaatgggagagtgaggctgtcctgcgtggaccagctcgtggccgagactgatcggtgcgtcgggccgggccgagtagagccggggacgcggggctagaccgtctacagcgcctctgagcggagcgggcccggcccgtggcccgagcggcggccgcagctggcacagctcctcacccgccctttgctttcgcctttcctcttctccctcccttgttgcccggagggagtctccaccctgcttctctttctctacccgctcctgcccatctcgggacggggacccctccatggcgacggcggccggggcccgctagactgaagcacctcgccggagcgacgaggctggtggcgacggcgctgtcggctgtcgtgaggggctgccgggtgggatgcgactttgggcgtccgagcggctgtgggtcgctgttgcccccggcccggggtctggagagcggaggtcccctcagtgaggggaagacgggggaaccgggcgcacctggtgaccctgaggttccggctcctccgccccgcggctgcgaacccaccgcggaggaagttggttgaaattgctttccgctgctggtgctggtaagagggcattgtcacagcagcagcaacatgtcgactggggacagttttgagactcgatttgaaaaaatggacaacctgctgcgggatcccaaatcggaagtgaattcggattgtttgctggatggattggatgctttggtatatgatttggattttcctgccttaagaaaaaacaaaaatattgacaactttttaagcagatataaagacacaataaataaaatcagagatttacgaatgaaagctgaagattatgaagtagtgaaggtgattggtagaggtgcatttggagaagttcaattggtaaggcataaatccaccaggaaggtatatgctatgaagcttctcagcaaatttgaaatgataaagagatctgattctgcttttttctgggaagaaagggacatcatggcttttgccaacagtccttgggttgttcagcttttttatgcattccaagatgatcgttatctctacatggtgatggaatacatgcctggtggagatcttgtaaacttaatgagcaactatgatgtgcctgaaaaatgggcacgattctatactgcagaagtagttcttgcattggatgcaatccattccatgggttttattcacagagatgtgaagcctgataacatgctgctggataaatctggacatttgaagttagcagattttggtacttgtatgaagatgaataaggaaggcatggtacgatgtgatacagcggttggaacacctgattatatttcccctgaagtattaaaatcccaaggtggtgatggttattatggaagagaatgtgactggtggtcggttggggtatttttatacgaaatgcttgtaggtgatacacctttttatgcagattctttggttggaacttacagtaaaattatgaaccataaaaattcacttacctttcctgatgataatgacatatcaaaagaagcaaaaaaccttatttgtgccttccttactgacagggaagtgaggttagggcgaaatggtgtagaagaaatcaaacgacatctcttcttcaaaaatgaccagtgggcttgggaaacgctccgagacactgtagcaccagttgtacccgatttaagtagtgacattgatactagtaattttgatgacttggaagaagataaaggagaggaagaaacattccctattcctaaagctttcgttggcaatcaactaccttttgtaggatttacatattatagcaatcgtagatacttatcttcagcaaatcctaatgataacagaactagctccaatgcagataaaagcttgcaggaaagtttgcaaaaaacaatctataagctggaagaacagctgcataatgaaatgcagttaaaagatgaaatggagcagaagtgcagaacctcaaacataaaactagacaagataatgaaagaattggatgaagagggaaatcaaagaagaaatctagaatctacagtgtctcagattgagaaggagaaaatgttgctacagcatagaattaatgagtaccaaagaaaagctgaacaggaaaatgagaagagaagaaatgtagaaaatgaagtttctacattaaaggatcagttggaagacttaaagaaagtcagtcagaattcacagcttgctaatgagaagctgtcccagttacaaaagcagctagaagaagccaatgacttacttaggacagaatcggacacagctgtaagattgaggaagagtcacacagagatgagcaagtcaattagtcagttagagtccctgaacagagagttgcaagagagaaatcgaattttagagaattctaagtcacaaacagacaaagattattaccagctgcaagctatattagaagctgaacgaagagacagaggtcatgattctgagatgattggagaccttcaagctcgaattacatctttacaagaggaggtgaagcatctcaaacataatctcgaaaaagtggaaggagaaagaaaagaggctcaagacatgcttaatcactcagaaaaggaaaagaataatttagagatagatttaaactacaaacttaaatcattacaacaacggttagaacaagaggtaaatgaacacaaagtaaccaaagctcgtttaactgacaaacatcaatctattgaagaggcaaagtctgtggcaatgtgtgagatggaaaaaaagctgaaagaagaaagagaagctcgagagaaggctgaaaatcgggttgttcagattgagaaacagtgttccatgctagacgttgatctgaagcaatctcagcagaaactagaacatttgactggaaataaagaaaggatggaggatgaagttaagaatctaaccctgcaactggagcaggaatcaaataagcggctgttgttacaaaatgaattgaagactcaagcatttgaggcagacaatttaaaaggtttagaaaagcagatgaaacaggaaataaatactttattggaagcaaagagattattagaatttgagttagctcagcttacgaaacagtatagaggaaatgaaggacagatgcgggagctacaagatcagcttgaagctgagcaatatttctcgacactttataaaacccaggtaaaggaacttaaagaagaaattgaagaaaaaaacagagaaaatttaaagaaaatacaggaactacaaaatgaaaaagaaactcttgctactcagttggatctagcagaaacaaaagctgagtctgagcagttggcgcgaggccttctggaagaacagtattttgaattgacgcaagaaagcaagaaagctgcttcaagaaatagacaagagattacagataaagatcacactgttagtcggcttgaagaagcaaacagcatgctaaccaaagatattgaaatattaagaagagagaatgaagagctaacagagaaaatgaagaaggcagaggaagaatataaactggagaaggaggaggagatcagtaatcttaaggctgcctttgaaaagaatatcaacactgaacgaacccttaaaacacaggctgttaacaaattggcagaaataatgaatcgaaaagattttaaaattgatagaaagaaagctaatacacaagatttgagaaagaaagaaaaggaaaatcgaaagctgcaactggaactcaaccaagaaagagagaaattcaaccagatggtagtgaaacatcagaaggaactgaatgacatgcaagcgcaattggtagaagaatgtgcacataggaatgagcttcagatgcagttggccagcaaagagagtgatattgagcaattgcgtgctaaacttttggacctctcggattctacaagtgttgctagttttcctagtgctgatgaaactgatggtaacctcccagagtcaagaattgaaggttggctttcagtaccaaatagaggaaatatcaaacgatatggctggaagaaacagtatgttgtggtaagcagcaaaaaaattttgttctataatgacgaacaagataaggagcaatccaatccatctatggtattggacatagataaactgtttcacgttagacctgtaacccaaggagatgtgtatagagctgaaactgaagaaattcctaaaatattccagatactatatgcaaatgaaggtgaatgtagaaaagatgtagagatggaaccagtacaacaagctgaaaaaactaatttccaaaatcacaaaggccatgagtttattcctacactctaccactttcctgccaattgtgatgcctgtgccaaacctctctggcatgtttttaagccaccccctgccctagagtgtcgaagatgccatgttaagtgccacagagatcacttagataagaaagaggacttaatttgtccatgtaaagtaagttatgatgtaacatcagcaagagatatgctgctgttagcatgttctcaggatgaacaaaaaaaatgggtaactcatttagtaaagaaaatccctaagaatccaccatctggttttgttcgtgcttcccctcgaacgctttctacaagatccactgcaaatcagtctttccggaaagtggtcaaaaatacatctggaaaaactagttaaccatgtgactgagtgccctgtggaatcgtgtgggatgctacctgataaaccaggcttctttaaccatgcagagcagacaggctgtttctttgacacaaatatcacaggcttcagggttaagattgctgtttttctgtccttgctttggcacaacacactgagggttttttttattgcgggtttgcctacaggtagattagattaattattactatgtaatgcaagtacagttgggggaaagcttaggtagatatattttttttaaaaggtgctgcctttttggatttataagaaaatgcctgtcagtcgtgatagaacagagttttcctcatatgagtaagaggaagggactttcactttcaagtggaacagccatcactatcaagatcagctcatggaaggagtaaagaaaatatctcaaaatgagacaaactgaagttttgttttttttttaatgacttaagtttttgtgctcttgcaagactatacaaaactattttaagaaagcagtgatatcacttgaacttcagtgccctcactgtagaatttaaaagccttactgttgattgcccatgttggacttgatggagaaattaaatatctttcattatgctttacaaaatactgtatatgtttcagcaagtttggggaatgggagaggacaaaaaaaagttacatttaatctatgcatttttgccaagccatattgagttattttactactagagacattaggaaactaactgtacaaaagaaccaagtttaaaagcattttgtggggtacatcatttctataattgtataatgtatttctttgtggttttaaatgataaagacattaagttaacaaacatataagaaatgtatgcactgtttgaaatgtaaattattcttagaacactttcaatgggggttgcattgtccttttagtgccttaatttgagataattattttactgccatgagtaagtatagaaatttcaaaaaatgtattttcaaaaaattatgtgtgtcagtgagtttttcattgataattggtttaatttaaaatatttagaggtttgttggactttcataaattgagtacaatctttgcatcaaactacctgctacaataatgactttataaaactgcaaaaaatgtagaaggttgcaccaacataaaaaggaaatatggcaatacatccatgatgttttccagttaacataggaattaccagataaatactgttaaactcttgtccagtaacaagagttgattcatatggacagtatgatttattgtttatttttttaaccaaatacctcctcagtaatttataatggctttgcagtaatgtgtatcagataagaagcactggaaaaccgatcgtctctaggatgatatgcatgtttcaagtggtattgaaagccgcactgatggatatgtaataataaacatatctgttattaatatactaatgactctgtgctcatttaatgagaaataaaagtaatttatggatgggtatctttaatttttactgcaatgtgttttctcatggctgaaatgaatggaaaacatacttcaaattagtctctgattgtatataaatgtttgtgaaattccatggttagattaaagtgtatttttaaaagataaaacgtggtcttgggctctaaaacaagagtgggaatagttcacatgaaaagctggctaaagtgtgttggaaaacaattctccatgggtctcttgcatttctacacatcagggaagcagaggctctgacaacctttcttttgactatcttttccaaggatatttatgtagtaaacagccttggaagatagagttctcccttgtgaggatgtcgggttcttttactgtccagtataataaagataacgtctcccacctatgatgcaaacccactgtgtgctcagcacccacctgggccactctgcattgcccacatggggcttggagggcaaagggaactgatggaacgtgaaacttatgctgcttttgctgtgctgtgaatgaagtcatctgactctgacccaggggtctcatctcttttgtcaggatccatgaaactgtgactggcagcatgcaaacaggataaaatctcagcacagttcctgacggtgtccttactaccttctcagactcatcaccattacctaatattttaaggtccagttgcagagaacagagttaattctaattagtttaagcaagagaagactttccaaatgacatactaatctgaacttagaattgttgagaactgagagagctttgaggaatcactcccaatgccacattacagaactgggtcaaccaggagagctgcttcctcttctaagttcaggaaaccactcactcccaagtataccaatattgagagggtccagatagtgccataatcaggaatccacactaccactgctggttctctgcaacacttgtcaggcttgctacaatctacctccagttagatgttttgtaccattcctcttgccacttaagaacctcatgtctgcacactgcctcagaaaaggcacttccatgaccctgcttgctggcatttagcacagcctgcatctcacgtctgccttctctaggtgcatctacgtggccaaaattaaatcacatccagacccctagctgcaagaaagtctgagaaatatagcctctagctttctctctaatttgttacaggaggacacactaggagtgtggaatgaaggttcagcattgagttagcccatgcacccacacctgtaagcttctctgagatcaggaactccagctttgggcaacaaagaaaacatagccactgtcattattcacaggttcactcatgacctgtcatttggggtttcagcttaaattaacccattcacccttcatttaaagtaaaaaaaataagtaaaagaacttaaatgacaaactcatagttacttgagtttgtaattcatagttaactttcacagttctataatcaatctggaattcagagtgaggtagagatcaagcagtatttctcccatatggatattcagttgatactgcagtattcattgaaaatacttctttcctgcatcgtaattcaggtgaacaatccattggtgttatttctgtgtccttgccaatatcacacttttaattactgtaactttataataagattttatatctgtagtagaagtccaactttgtaatccctcccaattggcttggctattcttggccttttgcatttccatataattttttatttttgttttgaaacgaagtttcgctcttgttgcccaggctggagtgcagtggcgcgatctcggctcactgcaacctccgcctcccaggttcaagtgatcctcctgcctcagactcccgagtagctgggattacaggtgcccaccaccatgcccagctaatttttgtatttttagtagagacagggtttcaccatgttggccagcctggtcttgaactcctgacctcaggtgatccacacccaccttggcctcccaaagtgctgggattacaggcatgagccaccgcgcctggttgcattcccatataaatttaaaaacaatctactgaaagatgtatacgacctccaccaagaaaattgtaagacatttggagaagtttaaaaagacatgaataaacggaaatggtttttttaaataaacaaatgatttttaaagttgatcattaggttaataaatagtcatataatgacaatccgatgagattatgttgcccagggtggtctctaactcctagcctcaagcagttttactctctcattacaggtgtaggccaccgtgcctggcctgacacttggaaatcttaatcacaattattctttgtttttataatgtttactgttcaaatcaatttctggttggatagtatgtatatataaagccatgctcaatggcctagatatatttactgccaaatcttttatgcttttagtgttttttttctggacaagatctatgcttattgcaataaattaaatgcaaagaatattctagtagaaagtcagtctgcacttcctaaaccccaccccaccccaccaattccttcataactgttattaacagttagctgtgttttctaatggattatctccaaagtatatgtaactcagatttttgtgaggtaggaaaagaataacattaattccacttcacatattgaaagtctaacatacaaagagattaaatatctcctttcttttgccaaatgttaatgaattgtcttatgagaattaagatatgatactttctcccaagctatactgtttcccataaagtatttgagatgttggagattcaagggaaaaaatataaatgcttagaaataaagtgtataatgcaaagattgtgaataaagtgacacttgtatgttaatcctataaattggtttcttgtaccatgtaggatggtttggctattaaattgaattaagtggttca",
+  "origin_length": 9446,
+  "feat_counts": {
+    "source": 1,
+    "gene": 1,
+    "exon": 33,
+    "misc_feature": 12,
+    "CDS": 1,
+    "regulatory": 5,
+    "polyA_site": 5
+  },
+  "summary_text": "This gene encodes a protein serine/threonine kinase that is activated when bound to the GTP-bound form of Rho. The small GTPase Rho regulates formation of focal adhesions and stress fibers of fibroblasts, as well as adhesion and aggregation of platelets and lymphocytes by shuttling between the inactive GDP-bound form and the active GTP-bound form. Rho is also essential in cytokinesis and plays a role in transcriptional activation by serum response factor. This protein, a downstream effector of Rho, phosphorylates and activates LIM kinase, which in turn, phosphorylates cofilin, inhibiting its actin-depolymerizing activity. A pseudogene, related to this gene, is also located on chromosome 18. [provided by RefSeq, Aug 2015].",
+  "organism": {
+    "source_field": "Homo sapiens (human)",
+    "organism_field": "Homo sapiens",
+    "taxonomy_tail": "Eukaryota; Metazoa; Chordata; Craniata; Vertebrata; Euteleostomi; Mammalia; Eutheria; Euarchontoglires; Primates; Haplorrhini; Catarrhini; Hominidae; Homo.",
+    "is_homo_sapiens": true,
+    "taxon_id": "9606"
+  },
+  "cds": {
+    "start": 904,
+    "end": 4968,
+    "stop_codon": "TAA",
+    "stop_codon_range": "4966..4968",
+    "translation_omits_terminal_stop": true,
+    "aa_count_without_stop": 1354,
+    "nucleotide_length": 4065,
+    "codon_start": 1,
+    "protein_id": "NP_005397.1",
+    "product": "rho-associated protein kinase 1",
+    "coded_protein": "",
+    "ec_number": "2.7.11.39",
+    "gene": "ROCK1",
+    "translation_declared": "MSTGDSFETRFEKMDNLLRDPKSEVNSDCLLDGLDALVYDLDFPALRKNKNIDNFLSRYKDTINKIRDLRMKAEDYEVVKVIGRGAFGEVQLVRHKSTRKVYAMKLLSKFEMIKRSDSAFFWEERDIMAFANSPWVVQLFYAFQDDRYLYMVMEYMPGGDLVNLMSNYDVPEKWARFYTAEVVLALDAIHSMGFIHRDVKPDNMLLDKSGHLKLADFGTCMKMNKEGMVRCDTAVGTPDYISPEVLKSQGGDGYYGRECDWWSVGVFLYEMLVGDTPFYADSLVGTYSKIMNHKNSLTFPDDNDISKEAKNLICAFLTDREVRLGRNGVEEIKRHLFFKNDQWAWETLRDTVAPVVPDLSSDIDTSNFDDLEEDKGEEETFPIPKAFVGNQLPFVGFTYYSNRRYLSSANPNDNRTSSNADKSLQESLQKTIYKLEEQLHNEMQLKDEMEQKCRTSNIKLDKIMKELDEEGNQRRNLESTVSQIEKEKMLLQHRINEYQRKAEQENEKRRNVENEVSTLKDQLEDLKKVSQNSQLANEKLSQLQKQLEEANDLLRTESDTAVRLRKSHTEMSKSISQLESLNRELQERNRILENSKSQTDKDYYQLQAILEAERRDRGHDSEMIGDLQARITSLQEEVKHLKHNLEKVEGERKEAQDMLNHSEKEKNNLEIDLNYKLKSLQQRLEQEVNEHKVTKARLTDKHQSIEEAKSVAMCEMEKKLKEEREAREKAENRVVQIEKQCSMLDVDLKQSQQKLEHLTGNKERMEDEVKNLTLQLEQESNKRLLLQNELKTQAFEADNLKGLEKQMKQEINTLLEAKRLLEFELAQLTKQYRGNEGQMRELQDQLEAEQYFSTLYKTQVKELKEEIEEKNRENLKKIQELQNEKETLATQLDLAETKAESEQLARGLLEEQYFELTQESKKAASRNRQEITDKDHTVSRLEEANSMLTKDIEILRRENEELTEKMKKAEEEYKLEKEEEISNLKAAFEKNINTERTLKTQAVNKLAEIMNRKDFKIDRKKANTQDLRKKEKENRKLQLELNQEREKFNQMVVKHQKELNDMQAQLVEECAHRNELQMQLASKESDIEQLRAKLLDLSDSTSVASFPSADETDGNLPESRIEGWLSVPNRGNIKRYGWKKQYVVVSSKKILFYNDEQDKEQSNPSMVLDIDKLFHVRPVTQGDVYRAETEEIPKIFQILYANEGECRKDVEMEPVQQAEKTNFQNHKGHEFIPTLYHFPANCDACAKPLWHVFKPPPALECRRCHVKCHRDHLDKKEDLICPCKVSYDVTSARDMLLLACSQDEQKKWVTHLVKKIPKNPPSGFVRASPRTLSTRSTANQSFRKVVKNTSGKTS",
+    "translation_declared_length": 1354,
+    "translation_recomputed": "MSTGDSFETRFEKMDNLLRDPKSEVNSDCLLDGLDALVYDLDFPALRKNKNIDNFLSRYKDTINKIRDLRMKAEDYEVVKVIGRGAFGEVQLVRHKSTRKVYAMKLLSKFEMIKRSDSAFFWEERDIMAFANSPWVVQLFYAFQDDRYLYMVMEYMPGGDLVNLMSNYDVPEKWARFYTAEVVLALDAIHSMGFIHRDVKPDNMLLDKSGHLKLADFGTCMKMNKEGMVRCDTAVGTPDYISPEVLKSQGGDGYYGRECDWWSVGVFLYEMLVGDTPFYADSLVGTYSKIMNHKNSLTFPDDNDISKEAKNLICAFLTDREVRLGRNGVEEIKRHLFFKNDQWAWETLRDTVAPVVPDLSSDIDTSNFDDLEEDKGEEETFPIPKAFVGNQLPFVGFTYYSNRRYLSSANPNDNRTSSNADKSLQESLQKTIYKLEEQLHNEMQLKDEMEQKCRTSNIKLDKIMKELDEEGNQRRNLESTVSQIEKEKMLLQHRINEYQRKAEQENEKRRNVENEVSTLKDQLEDLKKVSQNSQLANEKLSQLQKQLEEANDLLRTESDTAVRLRKSHTEMSKSISQLESLNRELQERNRILENSKSQTDKDYYQLQAILEAERRDRGHDSEMIGDLQARITSLQEEVKHLKHNLEKVEGERKEAQDMLNHSEKEKNNLEIDLNYKLKSLQQRLEQEVNEHKVTKARLTDKHQSIEEAKSVAMCEMEKKLKEEREAREKAENRVVQIEKQCSMLDVDLKQSQQKLEHLTGNKERMEDEVKNLTLQLEQESNKRLLLQNELKTQAFEADNLKGLEKQMKQEINTLLEAKRLLEFELAQLTKQYRGNEGQMRELQDQLEAEQYFSTLYKTQVKELKEEIEEKNRENLKKIQELQNEKETLATQLDLAETKAESEQLARGLLEEQYFELTQESKKAASRNRQEITDKDHTVSRLEEANSMLTKDIEILRRENEELTEKMKKAEEEYKLEKEEEISNLKAAFEKNINTERTLKTQAVNKLAEIMNRKDFKIDRKKANTQDLRKKEKENRKLQLELNQEREKFNQMVVKHQKELNDMQAQLVEECAHRNELQMQLASKESDIEQLRAKLLDLSDSTSVASFPSADETDGNLPESRIEGWLSVPNRGNIKRYGWKKQYVVVSSKKILFYNDEQDKEQSNPSMVLDIDKLFHVRPVTQGDVYRAETEEIPKIFQILYANEGECRKDVEMEPVQQAEKTNFQNHKGHEFIPTLYHFPANCDACAKPLWHVFKPPPALECRRCHVKCHRDHLDKKEDLICPCKVSYDVTSARDMLLLACSQDEQKKWVTHLVKKIPKNPPSGFVRASPRTLSTRSTANQSFRKVVKNTSGKTS*",
+    "translation_recomputed_no_stop": "MSTGDSFETRFEKMDNLLRDPKSEVNSDCLLDGLDALVYDLDFPALRKNKNIDNFLSRYKDTINKIRDLRMKAEDYEVVKVIGRGAFGEVQLVRHKSTRKVYAMKLLSKFEMIKRSDSAFFWEERDIMAFANSPWVVQLFYAFQDDRYLYMVMEYMPGGDLVNLMSNYDVPEKWARFYTAEVVLALDAIHSMGFIHRDVKPDNMLLDKSGHLKLADFGTCMKMNKEGMVRCDTAVGTPDYISPEVLKSQGGDGYYGRECDWWSVGVFLYEMLVGDTPFYADSLVGTYSKIMNHKNSLTFPDDNDISKEAKNLICAFLTDREVRLGRNGVEEIKRHLFFKNDQWAWETLRDTVAPVVPDLSSDIDTSNFDDLEEDKGEEETFPIPKAFVGNQLPFVGFTYYSNRRYLSSANPNDNRTSSNADKSLQESLQKTIYKLEEQLHNEMQLKDEMEQKCRTSNIKLDKIMKELDEEGNQRRNLESTVSQIEKEKMLLQHRINEYQRKAEQENEKRRNVENEVSTLKDQLEDLKKVSQNSQLANEKLSQLQKQLEEANDLLRTESDTAVRLRKSHTEMSKSISQLESLNRELQERNRILENSKSQTDKDYYQLQAILEAERRDRGHDSEMIGDLQARITSLQEEVKHLKHNLEKVEGERKEAQDMLNHSEKEKNNLEIDLNYKLKSLQQRLEQEVNEHKVTKARLTDKHQSIEEAKSVAMCEMEKKLKEEREAREKAENRVVQIEKQCSMLDVDLKQSQQKLEHLTGNKERMEDEVKNLTLQLEQESNKRLLLQNELKTQAFEADNLKGLEKQMKQEINTLLEAKRLLEFELAQLTKQYRGNEGQMRELQDQLEAEQYFSTLYKTQVKELKEEIEEKNRENLKKIQELQNEKETLATQLDLAETKAESEQLARGLLEEQYFELTQESKKAASRNRQEITDKDHTVSRLEEANSMLTKDIEILRRENEELTEKMKKAEEEYKLEKEEEISNLKAAFEKNINTERTLKTQAVNKLAEIMNRKDFKIDRKKANTQDLRKKEKENRKLQLELNQEREKFNQMVVKHQKELNDMQAQLVEECAHRNELQMQLASKESDIEQLRAKLLDLSDSTSVASFPSADETDGNLPESRIEGWLSVPNRGNIKRYGWKKQYVVVSSKKILFYNDEQDKEQSNPSMVLDIDKLFHVRPVTQGDVYRAETEEIPKIFQILYANEGECRKDVEMEPVQQAEKTNFQNHKGHEFIPTLYHFPANCDACAKPLWHVFKPPPALECRRCHVKCHRDHLDKKEDLICPCKVSYDVTSARDMLLLACSQDEQKKWVTHLVKKIPKNPPSGFVRASPRTLSTRSTANQSFRKVVKNTSGKTS",
+    "translation_recomputed_length": 1355,
+    "translation_recomputed_length_no_stop": 1354,
+    "translation_identical": true,
+    "translation_identical_including_stop": false,
+    "nucleotide_multiple_of_3": true,
+    "starts_with_ATG": true,
+    "stops_with_stop_codon": true,
+    "internal_stop_count": 0,
+    "mismatch_positions_1based": [],
+    "mismatch_count": 0
+  },
+  "gene_region": {
+    "location_raw": "1..9446",
+    "gene": "ROCK1",
+    "gene_synonym": "P160ROCK; ROCK-I",
+    "note": "Rho associated coiled-coil containing protein kinase 1",
+    "db_xref": [
+      "GeneID:6093",
+      "HGNC:HGNC:10251",
+      "MIM:601702"
+    ]
+  },
+  "mrna_length_declared": 9446,
+  "mrna_length_from_origin": 9446,
+  "fasta_note": "",
+  "fasta_check": {
+    "file": "NM_005406.3.fasta",
+    "header": ">NM_005406.3 Homo sapiens Rho associated coiled-coil containing protein kinase 1 (ROCK1), mRNA",
+    "length": 9446,
+    "identical_to_origin": true,
+    "identical_to_protein_declared": false
+  },
+  "protein_fasta_check": {
+    "file": "protein.fasta",
+    "header": ">NP_005397.1 rho-associated protein kinase 1 [Homo sapiens]",
+    "length": 1354,
+    "identical_to_declared_translation": true,
+    "identical_to_recomputed_translation": true
+  },
+  "verification": {
+    "checks": [
+      {
+        "name": "gene_name_is_ROCK1",
+        "name_cn": "基因名精确为 ROCK1",
+        "pass": true
+      },
+      {
+        "name": "organism_is_Homo_sapiens",
+        "name_cn": "物种为 Homo sapiens",
+        "pass": true
+      },
+      {
+        "name": "locus_length_matches_origin",
+        "name_cn": "LOCUS 长度与 ORIGIN 实际长度一致",
+        "pass": true
+      },
+      {
+        "name": "cds_length_multiple_of_3",
+        "name_cn": "CDS 长度为 3 的整数倍",
+        "pass": true
+      },
+      {
+        "name": "cds_nt_equals_3x_protein_plus_stop",
+        "name_cn": "CDS 核苷酸数 = 3 × 氨基酸数 + 3 (终止密码子)",
+        "pass": true
+      },
+      {
+        "name": "self_translation_matches_translation_qualifier",
+        "name_cn": "自行翻译结果与 /translation= 完全一致",
+        "pass": true
+      },
+      {
+        "name": "protein_fasta_matches",
+        "name_cn": "efetch db=protein 的 FASTA 与翻译一致",
+        "pass": true
+      }
+    ]
+  }
+}

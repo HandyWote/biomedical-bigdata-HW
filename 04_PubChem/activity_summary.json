@@ -1,0 +1,195 @@
+{
+  "cid": 56596554,
+  "assays": {
+    "660233": {
+      "source": "ChEMBL",
+      "source_id": "CHEMBL2025930",
+      "name": "Inhibition of human His-puritin-tagged ROCK1 expressed in Sf9 cells after 1 hr by FRET-based enzyme-coupled assay",
+      "method": "confirmatory",
+      "targets": [
+        {
+          "accession": "Q13464",
+          "name": "Rho-associated protein kinase 1"
+        }
+      ],
+      "hit": [
+        [
+          "660233",
+          "160699665",
+          "56596554",
+          "Active",
+          "Q13464",
+          "6093",
+          "0.65",
+          "IC50",
+          "Inhibition of human His-puritin-tagged ROCK1 expressed in Sf9 cells after 1 hr by FRET-based enzyme-coupled assay",
+          "Confirmatory",
+          "22272748",
+          ""
+        ]
+      ],
+      "result_rows": [
+        "22,160699665,56596554,C1=CC=C(C=C1)CCNC(=O)NC2=CC3=C(C=C2)NN=C3,Active,,,,0.65,IC50,=,650,nM,"
+      ],
+      "description": "Title: Fragment-based and structure-guided discovery and optimization of Rho kinase inhibitors."
+    },
+    "660234": {
+      "source": "ChEMBL",
+      "source_id": "CHEMBL2025931",
+      "name": "Inhibition of ROCK2 after 1 hr by FRET-based enzyme-coupled assay",
+      "method": "confirmatory",
+      "targets": [
+        {
+          "accession": "O75116",
+          "name": "Rho-associated protein kinase 2"
+        }
+      ],
+      "hit": [
+        [
+          "660234",
+          "160699665",
+          "56596554",
+          "Active",
+          "O75116",
+          "9475",
+          "0.67",
+          "IC50",
+          "Inhibition of ROCK2 after 1 hr by FRET-based enzyme-coupled assay",
+          "Confirmatory",
+          "22272748",
+          ""
+        ]
+      ],
+      "result_rows": [
+        "22,160699665,56596554,C1=CC=C(C=C1)CCNC(=O)NC2=CC3=C(C=C2)NN=C3,Active,,,,0.67,IC50,=,670,nM,"
+      ],
+      "description": "Title: Fragment-based and structure-guided discovery and optimization of Rho kinase inhibitors."
+    },
+    "660236": {
+      "source": "ChEMBL",
+      "source_id": "CHEMBL2025933",
+      "name": "Inhibition of ROCK-mediated Mlc2 phosphorylation in human MDA-MB-231 cells at 1 to 10 uM after 1 hr by Western blot analysis",
+      "method": null,
+      "targets": [],
+      "hit": [
+        [
+          "660236",
+          "160699665",
+          "56596554",
+          "Unspecified",
+          "",
+          "",
+          "",
+          "",
+          "Inhibition of ROCK-mediated Mlc2 phosphorylation in human MDA-MB-231 cells at 1 to 10 uM after 1 hr by Western blot analysis",
+          "Other",
+          "22272748",
+          ""
+        ]
+      ],
+      "result_rows": [
+        "2,160699665,56596554,C1=CC=C(C=C1)CCNC(=O)NC2=CC3=C(C=C2)NN=C3,Unspecified,,,,Inhibition,Active,%"
+      ],
+      "description": "Title: Fragment-based and structure-guided discovery and optimization of Rho kinase inhibitors."
+    },
+    "977608": {
+      "source": "Shanghai Institute of Organic Chemistry",
+      "source_id": "PDBbind-IC50 for protein-ligand complexes",
+      "name": "Experimentally measured binding affinity data (IC50) for protein-ligand complexes derived from PDB",
+      "method": "other",
+      "targets": [
+        {
+          "accession": "1A2C_H",
+          "name": "Chain H, Thrombin heavy chain"
+        },
+        {
+          "accession": "1A4G_A",
+          "name": "Chain A, Neuraminidase"
+        },
+        {
+          "accession": "1A4Q_A",
+          "name": "Chain A, Neuraminidase"
+        },
+        {
+          "accession": "1A5V_A",
+          "name": "Chain A, Integrase"
+        },
+        {
+          "accession": "1A85_A",
+          "name": "Chain A, MMP-8"
+        }
+      ],
+      "hit": [
+        [
+          "977608",
+          "170484463",
+          "56596554",
+          "Active",
+          "3V8S_A",
+          "",
+          "0.65",
+          "IC50",
+          "Experimentally measured binding affinity data (IC50) for protein-ligand complexes derived from PDB",
+          "Other",
+          "22272748",
+          ""
+        ]
+      ],
+      "result_rows": [
+        "2635,170484463,56596554,C1=CC=C(C=C1)CCNC(=O)NC2=CC3=C(C=C2)NN=C3,Active,,,,http://www.pdbbind.org.cn/quickpdb.asp?quickpdb=3v8s,=,0.65,22272748,3V8S_A,Human RHO-ASSOCIATED PROTEIN KINASE 1 (ROCK 1),97124,3V8S"
+      ],
+      "description": "This data entry provides a collection of experimentally measured binding affinity data (Kd, Ki, and IC50), which are exclusively for the protein-ligand complexes available in the Protein Data Bank (PDB). All of the binding affinity data compiled in this data entry are cited from original references. This work is contributed by the PDBbind database. IC50 is reported in this data entry."
+    },
+    "1803205": {
+      "source": "BindingDB",
+      "source_id": "BindingDB_8282_1",
+      "name": "FRET-Based Enzyme-Coupled Assay from US Patent US9409868B2: \"Inhibitors of rho associated protein kinases (ROCK) and methods of use\"",
+      "method": "confirmatory",
+      "targets": [
+        {
+          "accession": "O75116",
+          "name": "Rho-associated protein kinase 2"
+        },
+        {
+          "accession": "Q13464",
+          "name": "Rho-associated protein kinase 1"
+        }
+      ],
+      "hit": [
+        [
+          "1803205",
+          "160861769",
+          "56596554",
+          "Active",
+          "O75116",
+          "9475",
+          "0.67",
+          "IC50",
+          "FRET-Based Enzyme-Coupled Assay from US Patent US9409868B2: \"Inhibitors of rho associated protein kinases (ROCK) and methods of use\"",
+          "Confirmatory",
+          "",
+          ""
+        ],
+        [
+          "1803205",
+          "160861769",
+          "56596554",
+          "Active",
+          "Q13464",
+          "6093",
+          "0.65",
+          "IC50",
+          "FRET-Based Enzyme-Coupled Assay from US Patent US9409868B2: \"Inhibitors of rho associated protein kinases (ROCK) and methods of use\"",
+          "Confirmatory",
+          "",
+          ""
+        ]
+      ],
+      "result_rows": [
+        "11,160861769,56596554,C1=CC=C(C=C1)CCNC(=O)NC2=CC3=C(C=C2)NN=C3,Active,,,,IC50,,0.65,,650,Q13464,BDBM50382686,Rho-associated protein kinase 1 [1-535]",
+        "12,160861769,56596554,C1=CC=C(C=C1)CCNC(=O)NC2=CC3=C(C=C2)NN=C3,Active,,,,IC50,,0.67,,670,O75116,BDBM50382686,Rho-associated protein kinase 2 [1-552]"
+      ],
+      "description": "A robust FRET-based, enzyme-coupled assay format, Z-Lyte&reg; Kinase Assay Ser/Thr 13 Peptide Kit (Invitrogen, cat. PV3793), was employed in this study to monitor inhibition of ROCK1 (Invitrogen, cat. PV3691) and ROCK2 (Invitrogen, cat. PV3759) enzyme activities. Compounds were tested on three separate days with 8 point dilutions done in duplicate to determine the average IC50 values. The assay conditions were optimized to 15 &mu;l of kinase reaction volume with 5 ng of enzyme in 50 mM HEPES (pH 7.5), 10 mM MgCl2, 1 mM EGTA, and 0.01% Brij-35. The reaction was incubated 1 hr. at room temperatu"
+    }
+  }
+}

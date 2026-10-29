@@ -1,0 +1,38 @@
+PDB_ID	方法	分辨率Å	Rfree	标题	含人源ROCK1(Y/N)	配体三字母代码	排除原因	是否入选
+6E99	X-RAY DIFFRACTION	1.88	0.230	Crystal structure of Protein Kinase A in complex with the PKI peptide and an amino-pyridinylbenzamide based inhibitor.	N	J0G	不含 UniProt Q13464（非人源ROCK1）	N
+8P0S	X-RAY DIFFRACTION	2.20	0.293	Crystal structure HR1 domain of Rho-associated coiled-coil protein kinases (ROCK-HR1)	Y	DTT	仅含结晶添加剂/离子/缓冲成分（DTT），无有意义的结合配体	N
+3V8S	X-RAY DIFFRACTION	2.29	0.236	Human RHO-ASSOCIATED PROTEIN KINASE 1 (ROCK 1) IN COMPLEX WITH INDAZOLE DERIVATIVE (COMPOUND 18)	Y	0HD	-	Y
+3O0Z	X-RAY DIFFRACTION	2.33	0.286	Crystal structure of a coiled-coil domain from human ROCK I	Y	-	无任何非聚合物实体（无 HETATM 配体）	N
+7S25	X-RAY DIFFRACTION	2.34	0.271	ROCK1 IN COMPLEX WITH LIGAND G4998	Y	86G,CL	-	N
+5WNF	X-RAY DIFFRACTION	2.45	0.247	X-RAY CO-STRUCTURE OF RHO-ASSOCIATED PROTEIN KINASE (ROCK1) WITH A HIGHLY SELECTIVE INHIBITOR	Y	B4V,GOL	-	N
+4L2W	X-RAY DIFFRACTION	2.49	0.276	Crystal structure of the Shroom-Binding domain of human Rock1	Y	-	无任何非聚合物实体（无 HETATM 配体）	N
+7JOV	X-RAY DIFFRACTION	2.59	0.217	CRYSTAL STRUCTURE OF RHO-ASSOCIATED PROTEIN KINASE 2 (ROCK2) IN COMPLEX WITH A PHENYLPYRAZOLE AMIDE INHIBITOR	N	CL,VFS,MES	不含 UniProt Q13464（非人源ROCK1）	N
+1S1C	X-RAY DIFFRACTION	2.60	0.257	Crystal structure of the complex between the human RhoA and Rho-binding domain of human ROCKI	Y	MG,GNP	-	N
+2ETR	X-RAY DIFFRACTION	2.60	0.266	Crystal Structure of ROCK I bound to Y-27632	Y	Y27	-	N
+5WNE	X-RAY DIFFRACTION	2.60	0.246	X-RAY CO-STRUCTURE OF RHO-ASSOCIATED PROTEIN KINASE (ROCK1) WITH A HIGHLY SELECTIVE INHIBITOR	Y	B4J,GOL	-	N
+7S26	X-RAY DIFFRACTION	2.74	0.269	ROCK1 IN COMPLEX WITH LIGAND G5018	Y	EPE,86K	-	N
+3TV7	X-RAY DIFFRACTION	2.75	0.253	Human Rho-associated protein kinase 1 (ROCK 1) in COMPLEX WITH RKI1342	Y	07Q,EDO	-	N
+4W7P	X-RAY DIFFRACTION	2.80	0.246	Crystal Structure of ROCK 1 bound to YB-15-QD37	Y	3J7	-	N
+5HVU	X-RAY DIFFRACTION	2.80	0.248	Rho-associated protein kinase 1 (ROCK 1) in complex with a pyridine thiazole piperidine inhibitor	Y	65R	-	N
+5KKT	X-RAY DIFFRACTION	2.80	0.237	ROCK 1 bound to azaindole thiazole piperazine inhibitor	Y	6U2	-	N
+6E9L	X-RAY DIFFRACTION	2.80	0.271	Crystal structure of Protein Kinase A in complex with the PKI peptide and a pyridinylbenzamide based inhibitor	N	J0P	不含 UniProt Q13464（非人源ROCK1）	N
+6ED6	X-RAY DIFFRACTION	2.86	0.247	Crystal structure of Rock2 with a pyridinylbenzamide based inhibitor	N	J0P	不含 UniProt Q13464（非人源ROCK1）	N
+3TWJ	X-RAY DIFFRACTION	2.90	0.289	Rho-associated protein kinase 1 (ROCK 1) IN COMPLEX WITH RKI1447	Y	EDO,07R	-	N
+5WNG	X-RAY DIFFRACTION	2.90	0.250	X-RAY CO-STRUCTURE OF RHO-ASSOCIATED PROTEIN KINASE (ROCK1) WITH A HIGHLY SELECTIVE INHIBITOR	Y	B4Y	-	N
+5BML	X-RAY DIFFRACTION	2.95	0.235	ROCK 1 bound to a pyridine thiazole inhibitor	Y	4TW	-	N
+2ETK	X-RAY DIFFRACTION	2.96	0.298	Crystal Structure of ROCK 1 bound to hydroxyfasudil	Y	HFS	-	N
+6E9W	X-RAY DIFFRACTION	2.96	0.255	Crystal structure of Rock1 with a pyridinylbenzamide based inhibitor	Y	J0P,SO4	-	N
+3NCZ	X-RAY DIFFRACTION	3.00	0.328	X-Ray Co-structure of Rho-Associated Protein Kinase (ROCK1) with a potent 2H-isoquinolin-1-one inhibitor	Y	3NC	-	N
+9Q8R	X-RAY DIFFRACTION	3.05	0.285	Human ROCK1 in complex with a dihydropyrazolo-pyrimidine inhibitor	Y	A1I40	-	N
+5WNH	X-RAY DIFFRACTION	3.10	0.234	X-RAY CO-STRUCTURE OF RHO-ASSOCIATED PROTEIN KINASE (ROCK1) WITH A HIGHLY SELECTIVE INHIBITOR	Y	B5G	-	N
+2ESM	X-RAY DIFFRACTION	3.20	0.269	Crystal Structure of ROCK 1 bound to fasudil	Y	M77	-	N
+4YVC	X-RAY DIFFRACTION	3.20	0.221	ROCK 1 bound to thiazole inhibitor	Y	4KH	-	N
+3D9V	X-RAY DIFFRACTION	3.30	0.280	CRYSTAL STRUCTURE OF ROCK I BOUND TO H-1152P A DI-METHYLATED VARIANT OF FASUDIL	Y	H52	-	N
+3NDM	X-RAY DIFFRACTION	3.30	0.310	Crystal structure of Rho-Associated Protein Kinase (ROCK1) with a potent isoquinolone derivative	Y	3ND	-	N
+5KKS	X-RAY DIFFRACTION	3.30	0.254	ROCK 1 bound to azaindole thiazole inhibitor	Y	6U1	-	N
+5UZJ	X-RAY DIFFRACTION	3.30	0.241	Crystal Structure of ROCK1 bound to an aminopyridine inhibitor	Y	8UV	-	N
+7JOU	X-RAY DIFFRACTION	3.32	0.248	CRYSTAL STRUCTURE OF RHO-ASSOCIATED PROTEIN KINASE 1 (ROCK1) IN COMPLEX WITH A PHENYLPYRAZOLE AMIDE INHIBITOR	Y	VFS	-	N
+4YVE	X-RAY DIFFRACTION	3.40	0.244	ROCK 1 bound to methoxyphenyl thiazole inhibitor	Y	4KK	-	N
+5F5P	X-RAY DIFFRACTION	3.57	0.287	Molecular Basis for Shroom2 Recognition by Rock1	Y	CL	仅含结晶添加剂/离子/缓冲成分（CL），无有意义的结合配体	N
+8ZH5	X-RAY DIFFRACTION	3.70	0.260	The Crystal Structure of the ROCK1 from Biortus.	Y	-	无任何非聚合物实体（无 HETATM 配体）	N
+2V55	X-RAY DIFFRACTION	3.71	0.269	Mechanism of multi-site phosphorylation from a ROCK-I:RhoE complex structure	Y	SO4,GTP,MG,ANP	-	N
