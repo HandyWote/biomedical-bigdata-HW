@@ -1,0 +1,580 @@
+/* ============================================================
+   作业四 · 网页演示基础样式
+   Stage: 1920 × 1080 (16:9)
+   Colors / fonts follow McKinsey Consulting Report Slides template
+   ============================================================ */
+
+@font-face {
+  font-family: 'Cardo';
+  src: url('assets/fonts/Cardo-400.ttf') format('truetype');
+  font-style: normal;
+  font-weight: 400;
+  font-display: block;
+}
+@font-face {
+  font-family: 'Cardo';
+  src: url('assets/fonts/Cardo-700.ttf') format('truetype');
+  font-style: normal;
+  font-weight: 700;
+  font-display: block;
+}
+@font-face {
+  font-family: 'Cardo';
+  src: url('assets/fonts/Cardo-400i.ttf') format('truetype');
+  font-style: italic;
+  font-weight: 400;
+  font-display: block;
+}
+@font-face {
+  font-family: 'Inter';
+  src: url('assets/fonts/Inter-300.ttf') format('truetype');
+  font-style: normal;
+  font-weight: 300;
+  font-display: block;
+}
+@font-face {
+  font-family: 'Inter';
+  src: url('assets/fonts/Inter-400.ttf') format('truetype');
+  font-style: normal;
+  font-weight: 400;
+  font-display: block;
+}
+@font-face {
+  font-family: 'Inter';
+  src: url('assets/fonts/Inter-600.ttf') format('truetype');
+  font-style: normal;
+  font-weight: 600;
+  font-display: block;
+}
+@font-face {
+  font-family: 'Inter';
+  src: url('assets/fonts/Inter-700.ttf') format('truetype');
+  font-style: normal;
+  font-weight: 700;
+  font-display: block;
+}
+
+:root {
+  --ink: #0F1A38;
+  --navy: #121A5D;
+  --blue: #0B6AE9;
+  --blue-soft: #EAF1FE;
+  --blue-line: #C9DBFC;
+  --paper: #FFFFFF;
+  --mute: #E7E7E7;
+  --soft: #F4F6FA;
+  --line: #D8DEEA;
+  --gray: #5E687C;
+  --gray-2: #8A93A6;
+  --cyan: #0E8F9C;
+  --cyan-soft: #E6F6F7;
+  --green: #0E8F62;
+  --green-soft: #E6F5EE;
+  --amber: #B86A05;
+  --amber-soft: #FDF3E3;
+  --red: #BC3325;
+  --red-soft: #FBEBE8;
+  --serif: 'Cardo', 'Noto Serif CJK SC', 'Songti SC', serif;
+  --sans: 'Inter', 'Noto Sans CJK SC', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  --shadow: 0 14px 36px rgba(15, 26, 56, .09);
+  --shadow-sm: 0 6px 18px rgba(15, 26, 56, .07);
+}
+
+* { box-sizing: border-box; }
+html, body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #0a1020;
+  color: var(--ink);
+  font-family: var(--sans);
+  font-weight: 300;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+img { max-width: 100%; }
+button { font-family: inherit; }
+h1, h2, h3, h4, p { margin: 0; }
+sup, sub { font-size: 68%; line-height: 0; }
+
+#viewport {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  background: #0a1020;
+}
+#stage {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 1920px;
+  height: 1080px;
+  transform-origin: center center;
+  background: var(--paper);
+  overflow: hidden;
+  box-shadow: 0 30px 90px rgba(0, 0, 0, .45);
+}
+
+/* ---------- slides ---------- */
+.slide {
+  position: absolute;
+  inset: 0;
+  width: 1920px;
+  height: 1080px;
+  overflow: hidden;
+  background: var(--paper);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  z-index: 1;
+}
+.slide.is-active {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  z-index: 2;
+}
+.slide.enter-f { animation: slideInF .46s cubic-bezier(.22, .8, .24, 1) both; }
+.slide.enter-b { animation: slideInB .46s cubic-bezier(.22, .8, .24, 1) both; }
+@keyframes slideInF {
+  from { opacity: 0; transform: translateX(48px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+@keyframes slideInB {
+  from { opacity: 0; transform: translateX(-48px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+
+/* standard page scaffold — every slide should use these */
+.slide-inner {
+  position: absolute;
+  inset: 0;
+  padding: 50px 92px 72px;
+  display: flex;
+  flex-direction: column;
+}
+.slide-head { flex: 0 0 auto; }
+.eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-family: var(--sans);
+  font-weight: 600;
+  font-size: 15px;
+  line-height: 1;
+  letter-spacing: .16em;
+  text-transform: uppercase;
+  color: var(--blue);
+}
+.eyebrow::before {
+  content: '';
+  width: 28px;
+  height: 3px;
+  background: var(--blue);
+  border-radius: 2px;
+}
+.slide-title {
+  margin-top: 13px;
+  font-family: var(--serif);
+  font-weight: 700;
+  font-size: 49px;
+  line-height: 1.2;
+  letter-spacing: -.005em;
+  color: var(--ink);
+  max-width: 1700px;
+}
+.slide-title .hl { color: var(--blue); }
+.slide-title .hl-red { color: var(--red); }
+.slide-title .hl-green { color: var(--green); }
+.slide-title .hl-amber { color: var(--amber); }
+.premise {
+  margin-top: 14px;
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px 14px;
+  min-height: 42px;
+  padding: 9px 18px 9px 16px;
+  border-left: 4px solid var(--blue);
+  border-radius: 0 10px 10px 0;
+  background: #F2F6FF;
+  color: #2B3856;
+  font-size: 18px;
+  line-height: 1.35;
+  font-weight: 400;
+  max-width: 1736px;
+}
+.premise b, .premise strong { font-weight: 600; color: var(--ink); }
+.content {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  margin-top: 20px;
+}
+
+/* ---------- reusable atoms ---------- */
+.card {
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: var(--shadow-sm);
+}
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 14px;
+  border-radius: 999px;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+}
+.pill-blue  { background: var(--blue-soft); color: var(--blue); }
+.pill-green { background: var(--green-soft); color: var(--green); }
+.pill-red   { background: var(--red-soft); color: var(--red); }
+.pill-amber { background: var(--amber-soft); color: var(--amber); }
+.pill-cyan  { background: var(--cyan-soft); color: var(--cyan); }
+.pill-navy  { background: var(--ink); color: #fff; }
+.pill-line  { background: #fff; color: var(--gray); border: 1px solid var(--line); }
+.chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  height: 44px;
+  padding: 0 12px;
+  border-radius: 12px;
+  background: var(--soft);
+  border: 1px solid var(--line);
+  font-family: 'Inter', monospace;
+  font-weight: 600;
+  font-size: 20px;
+  color: var(--ink);
+}
+.big-num {
+  font-family: var(--serif);
+  font-weight: 700;
+  color: var(--ink);
+  line-height: .98;
+  letter-spacing: -.02em;
+}
+.small { font-size: 14px; line-height: 1.4; color: var(--gray); }
+.muted { color: var(--gray); }
+.src-note {
+  font-size: 12px;
+  line-height: 1.35;
+  color: var(--gray-2);
+  font-weight: 400;
+}
+.mono {
+  font-family: 'DejaVu Sans Mono', 'Consolas', monospace;
+  font-weight: 400;
+}
+.img-cover {
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  background-color: var(--soft);
+}
+.rule { height: 1px; background: var(--line); }
+.badge-num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  background: var(--ink);
+  color: #fff;
+  font-family: var(--serif);
+  font-weight: 700;
+  font-size: 22px;
+  line-height: 1;
+}
+.tag-row { display: flex; flex-wrap: wrap; gap: 8px; }
+.note-line {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  color: var(--gray);
+}
+
+/* subtle dot grid / paper texture helpers */
+.bg-dots {
+  background-image: radial-gradient(rgba(15, 26, 56, .10) 1.2px, transparent 1.2px);
+  background-size: 22px 22px;
+}
+.bg-soft { background: var(--soft); }
+.bg-navy { background: var(--ink); color: #fff; }
+
+/* ---------- global chrome ---------- */
+#chrome {
+  position: absolute;
+  inset: 0;
+  z-index: 30;
+  pointer-events: none;
+}
+.chrome-foot {
+  position: absolute;
+  left: 92px;
+  right: 92px;
+  bottom: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 12px;
+  letter-spacing: .02em;
+  color: var(--gray-2);
+  font-weight: 400;
+}
+.chrome-foot .foot-cite { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 1300px; }
+.chrome-foot .foot-page {
+  font-family: 'Inter', monospace;
+  font-weight: 600;
+  font-size: 13px;
+  letter-spacing: .08em;
+  color: var(--ink);
+}
+.chrome-rule {
+  position: absolute;
+  left: 92px;
+  right: 92px;
+  bottom: 46px;
+  height: 1px;
+  background: var(--line);
+}
+.progress {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 4px;
+  background: #EDF0F6;
+}
+#progressFill {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, var(--navy), var(--blue));
+  transition: width .4s cubic-bezier(.22, .8, .24, 1);
+}
+/* On dark slides the chrome switches to light automatically */
+.chrome-dark .chrome-foot { color: rgba(255, 255, 255, .62); }
+.chrome-dark .chrome-foot .foot-page { color: #fff; }
+.chrome-dark .chrome-rule { background: rgba(255, 255, 255, .22); }
+.chrome-dark .progress { background: rgba(255, 255, 255, .14); }
+
+/* bottom hint on very first load */
+#hint {
+  position: absolute;
+  right: 92px;
+  bottom: 66px;
+  z-index: 31;
+  padding: 8px 14px;
+  border-radius: 999px;
+  background: rgba(15, 26, 56, .82);
+  color: #fff;
+  font-size: 13px;
+  letter-spacing: .02em;
+  opacity: 1;
+  transition: opacity .5s ease;
+  pointer-events: none;
+}
+#hint.is-hidden { opacity: 0; }
+
+/* ---------- reveal animations (slide-level, automatic) ---------- */
+/* IMPORTANT: elements keep their natural visible style; animation only adds entrance. */
+.slide.is-active [data-anim="rise"]  { animation: riseIn .68s cubic-bezier(.2, .8, .2, 1) both; animation-delay: var(--d, 0s); }
+.slide.is-active [data-anim="fade"]  { animation: fadeIn .7s ease both; animation-delay: var(--d, 0s); }
+.slide.is-active [data-anim="left"]  { animation: leftIn .68s cubic-bezier(.2, .8, .2, 1) both; animation-delay: var(--d, 0s); }
+.slide.is-active [data-anim="right"] { animation: rightIn .68s cubic-bezier(.2, .8, .2, 1) both; animation-delay: var(--d, 0s); }
+.slide.is-active [data-anim="pop"]   { animation: popIn .6s cubic-bezier(.2, .9, .25, 1.2) both; animation-delay: var(--d, 0s); }
+.slide.is-active [data-anim="stamp"] { animation: stampIn .55s cubic-bezier(.2, .8, .2, 1) both; animation-delay: var(--d, 0s); }
+.slide.is-active [data-anim="growX"] { animation: growX .9s cubic-bezier(.22, .8, .24, 1) both; animation-delay: var(--d, 0s); transform-origin: left center; }
+.slide.is-active [data-anim="growY"] { animation: growY .9s cubic-bezier(.22, .8, .24, 1) both; animation-delay: var(--d, 0s); transform-origin: center bottom; }
+.slide.is-active [data-anim="draw"]  {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: drawLine 1.1s ease forwards;
+  animation-delay: var(--d, .15s);
+}
+.slide.is-active [data-anim="blur"]  { animation: blurIn .95s cubic-bezier(.2, .8, .2, 1) both; animation-delay: var(--d, 0s); }
+.slide.is-active [data-anim="scan"]  { animation: scanX 2.6s ease-in-out infinite alternate; animation-delay: var(--d, 0s); }
+.slide.is-active [data-anim="pulse"] { animation: softPulse 2.2s ease-in-out infinite; animation-delay: var(--d, 0s); }
+
+@keyframes riseIn { from { opacity: 0; transform: translateY(26px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+@keyframes leftIn { from { opacity: 0; transform: translateX(-34px); } to { opacity: 1; transform: translateX(0); } }
+@keyframes rightIn { from { opacity: 0; transform: translateX(34px); } to { opacity: 1; transform: translateX(0); } }
+@keyframes popIn { from { opacity: 0; transform: scale(.72); } to { opacity: 1; transform: scale(1); } }
+@keyframes stampIn { from { opacity: 0; transform: scale(2.1) rotate(-6deg); } to { opacity: 1; transform: scale(1) rotate(-4deg); } }
+@keyframes growX { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@keyframes growY { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+@keyframes drawLine { to { stroke-dashoffset: 0; } }
+@keyframes blurIn { from { opacity: 0; filter: blur(14px); transform: scale(1.06); } to { opacity: 1; filter: blur(0); transform: scale(1); } }
+@keyframes scanX { from { transform: translateX(-160px); } to { transform: translateX(160px); } }
+@keyframes softPulse { 0%, 100% { filter: drop-shadow(0 0 0 rgba(11, 106, 233, 0)); } 50% { filter: drop-shadow(0 0 14px rgba(11, 106, 233, .55)); } }
+
+/* ---------- step-controlled elements ---------- */
+.slide [data-step] {
+  transition: opacity .48s ease, transform .48s cubic-bezier(.2, .8, .2, 1), filter .48s ease;
+}
+.slide [data-step]:not(.is-shown) {
+  opacity: 0 !important;
+  pointer-events: none;
+}
+
+/* ---------- shared-element transition overlay ---------- */
+#fx-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 60;
+  pointer-events: none;
+  overflow: hidden;
+}
+.shared-cropper {
+  position: absolute;
+  overflow: hidden;
+  pointer-events: none;
+  will-change: transform;
+  z-index: 2;
+}
+/* 交叉淡化期间：目标元素自己淡入（克隆体已等比缩小并淡出） */
+.shared-fade-in {
+  animation: sharedFadeIn .56s cubic-bezier(.22, .8, .24, 1) both;
+}
+@keyframes sharedFadeIn {
+  0% { opacity: 0; }
+  30% { opacity: 0; }
+  100% { opacity: 1; }
+}
+.shared-context {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 1920px;
+  height: 1080px;
+  pointer-events: none;
+}
+
+/* ---------- print mode ---------- */
+body.print-mode {
+  width: 1920px;
+  height: auto;
+  overflow: visible;
+  background: #fff;
+}
+body.print-mode #viewport {
+  position: static;
+  overflow: visible;
+  width: 1920px;
+  height: auto;
+  background: #fff;
+}
+body.print-mode #stage {
+  position: static;
+  left: 0;
+  top: 0;
+  transform: none !important;
+  width: 1920px;
+  height: auto;
+  box-shadow: none;
+  overflow: visible;
+  background: #fff;
+}
+body.print-mode .slide {
+  position: relative;
+  display: block;
+  opacity: 1 !important;
+  visibility: visible !important;
+  width: 1920px;
+  height: 1080px;
+  page-break-after: always;
+  break-after: page;
+  pointer-events: auto;
+  animation: none !important;
+  transform: none !important;
+}
+body.print-mode .slide:last-child { page-break-after: auto; break-after: auto; }
+body.print-mode #chrome,
+body.print-mode #fx-layer,
+body.print-mode #hint { display: none !important; }
+body.print-mode .slide *,
+body.print-mode .slide *::before,
+body.print-mode .slide *::after {
+  animation: none !important;
+  transition: none !important;
+}
+/* 加权特异度：压过各页 [data-slide="N"].is-active .foo { animation: … both } 规则，
+   防止带延时的入场动画在 PDF 快照时还停在起始帧 */
+body.print-mode.print-mode.print-mode .slide.slide.slide *,
+body.print-mode.print-mode.print-mode .slide.slide.slide *::before,
+body.print-mode.print-mode.print-mode .slide.slide.slide *::after {
+  animation: none !important;
+}
+body.print-mode .slide [data-step] { opacity: 1 !important; }
+body.print-mode [data-slide="1"] .cover-title .l2 {
+  background: none !important;
+  color: #9CC0FF !important;
+  -webkit-text-fill-color: #9CC0FF !important;
+}
+body.print-mode, body.print-mode * {
+  -webkit-print-color-adjust: exact !important;
+  print-color-adjust: exact !important;
+}
+
+@page {
+  size: 1920px 1080px;
+  margin: 0;
+}
+@media print {
+  html, body, .slide, .slide * {
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+  html, body {
+    width: 1920px !important;
+    height: auto !important;
+    overflow: visible !important;
+    background: #fff !important;
+  }
+  #viewport { position: static !important; overflow: visible !important; }
+  #stage {
+    position: static !important;
+    left: 0 !important;
+    top: 0 !important;
+    transform: none !important;
+    width: 1920px !important;
+    height: auto !important;
+    box-shadow: none !important;
+    overflow: visible !important;
+  }
+  .slide {
+    position: relative !important;
+    display: block !important;
+    opacity: 1 !important;
+    visibility: visible !important;
+    width: 1920px !important;
+    height: 1080px !important;
+    page-break-after: always;
+    break-after: page;
+    pointer-events: auto;
+    animation: none !important;
+    transform: none !important;
+  }
+  .slide:last-child { page-break-after: auto; break-after: auto; }
+  #chrome, #fx-layer, #hint { display: none !important; }
+  .slide *, .slide *::before, .slide *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+  .slide [data-step] { opacity: 1 !important; }
+  [data-slide="1"] .cover-title .l2 {
+    background: none !important;
+    color: #9CC0FF !important;
+    -webkit-text-fill-color: #9CC0FF !important;
+  }
+}
