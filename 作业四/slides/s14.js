@@ -1,677 +1,387 @@
 /* ============================================================
-   Slide 14 · 拆解 6【别过度神化】：拼出“十几个蛋白的混血儿”主要为自证没抄袭
+   Slide 14 · 拆解 2【客观局限】只在细菌好使，人类 DNA 大概率失灵
    ============================================================ */
-(() => {
-  const SEGMENTS = [
-    { aa: 'MKAV', fx: '-190px', fy: '-110px', fr: '-18deg' },
-    { aa: 'LQST', fx: '-140px', fy: '105px', fr: '14deg' },
-    { aa: 'VGEK', fx: '-95px', fy: '-135px', fr: '-12deg' },
-    { aa: 'PTHR', fx: '-55px', fy: '125px', fr: '20deg' },
-    { aa: 'DNFL', fx: '-20px', fy: '-95px', fr: '-8deg' },
-    { aa: 'SYIM', fx: '20px', fy: '135px', fr: '16deg' },
-    { aa: 'WQCG', fx: '55px', fy: '-125px', fr: '-15deg' },
-    { aa: 'EDKR', fx: '95px', fy: '110px', fr: '12deg' },
-    { aa: 'TVAL', fx: '135px', fy: '-105px', fr: '-20deg' },
-    { aa: 'HNPY', fx: '160px', fy: '95px', fr: '18deg' },
-    { aa: 'FISW', fx: '185px', fy: '-125px', fr: '-14deg' },
-    { aa: 'CGTM', fx: '205px', fy: '110px', fr: '10deg' }
-  ];
-  const segmentsHtml = SEGMENTS.map((s, i) => (
-    `<div class="chain-seg" style="--i:${i};--fx:${s.fx};--fy:${s.fy};--fr:${s.fr}">` +
-      `<span class="seg-no">片段 ${String(i + 1).padStart(2, '0')}</span>` +
-      `<span class="seg-aa">${s.aa}</span>` +
-    `</div>`
-  )).join('');
-
-  DECK.define({
-    id: 14,
-    section: 'PART 02 · 拆解 6',
-    title: '别过度神化：混血儿溯源主要是一份防过拟合测试报告',
-    steps: 0,
-    css: `
-      [data-slide="14"] {
-        background: linear-gradient(180deg, #FFFFFF 0%, #F7FAFE 100%);
-      }
-      [data-slide="14"] .slide-title .hl {
-        color: var(--blue);
-      }
-      [data-slide="14"] .premise {
-        border-left-color: var(--blue);
-      }
-      [data-slide="14"] .content {
-        display: flex;
-        flex-direction: column;
-        gap: 14px;
-        min-height: 0;
-      }
-      [data-slide="14"] .top-row {
-        flex: 0 0 auto;
-        height: 46px;
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 20px;
-      }
-      [data-slide="14"] .topic-chip {
-        display: inline-flex;
-        align-items: center;
-        gap: 12px;
-        height: 46px;
-        padding: 0 18px 0 9px;
-        border-radius: 12px;
-        border: 1.5px solid #C9DBFC;
-        background: linear-gradient(90deg, #EAF1FE, #F7FAFF);
-        color: var(--ink);
-        box-shadow: var(--shadow-sm);
-        white-space: nowrap;
-      }
-      [data-slide="14"] .topic-no {
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        width: 38px;
-        height: 30px;
-        border-radius: 8px;
-        background: var(--blue);
-        color: #fff;
-        font-family: var(--serif);
-        font-weight: 700;
-        font-size: 19px;
-        line-height: 1;
-      }
-      [data-slide="14"] .topic-name {
-        font-family: var(--serif);
-        font-weight: 700;
-        font-size: 21px;
-        line-height: 1;
-        letter-spacing: .01em;
-      }
-      [data-slide="14"] .topic-sub {
-        padding-left: 12px;
-        border-left: 1px solid #BCD4FB;
-        font-size: 14px;
-        font-weight: 600;
-        color: var(--blue);
-        line-height: 1;
-      }
-      [data-slide="14"] .top-note {
-        font-size: 14px;
-        line-height: 1.35;
-        color: var(--gray);
-        white-space: nowrap;
-      }
-      [data-slide="14"] .top-note b {
-        color: var(--ink);
-        font-weight: 600;
-      }
-      [data-slide="14"] .cmp-grid {
-        flex: 1 1 auto;
-        min-height: 0;
-        display: grid;
-        grid-template-columns: minmax(0, 1fr) 458px;
-        gap: 24px;
-      }
-      [data-slide="14"] .left-stack {
-        min-width: 0;
-        min-height: 0;
-        display: flex;
-        flex-direction: column;
-        gap: 16px;
-      }
-      [data-slide="14"] .layer-card {
-        position: relative;
-        border: 1px solid var(--line);
-        border-radius: 16px;
-        background: #fff;
-        box-shadow: var(--shadow-sm);
-      }
-      [data-slide="14"] .llm-card {
-        flex: 0 0 auto;
-        padding: 15px 22px 17px;
-      }
-      [data-slide="14"] .layer-head {
-        display: flex;
-        align-items: center;
-        gap: 10px;
-        min-width: 0;
-      }
-      [data-slide="14"] .layer-tag {
-        flex: 0 0 auto;
-        display: inline-flex;
-        align-items: center;
-        padding: 5px 10px;
-        border-radius: 7px;
-        font-size: 12px;
-        font-weight: 600;
-        letter-spacing: .05em;
-        line-height: 1;
-      }
-      [data-slide="14"] .llm-tag {
-        background: var(--soft);
-        color: var(--gray);
-        border: 1px solid var(--line);
-      }
-      [data-slide="14"] .evo-tag {
-        background: var(--blue-soft);
-        color: var(--blue);
-        border: 1px solid var(--blue-line);
-      }
-      [data-slide="14"] .layer-title {
-        font-family: var(--serif);
-        font-weight: 700;
-        font-size: 21px;
-        line-height: 1.15;
-        color: var(--ink);
-        white-space: nowrap;
-      }
-      [data-slide="14"] .prop-pill {
-        margin-left: auto;
-        flex: 0 0 auto;
-        padding: 5px 11px;
-        border-radius: 999px;
-        background: var(--blue-soft);
-        border: 1px solid var(--blue-line);
-        color: var(--blue);
-        font-size: 13px;
-        font-weight: 600;
-        line-height: 1.2;
-        white-space: nowrap;
-      }
-      [data-slide="14"] .llm-flow {
-        margin-top: 14px;
-        display: flex;
-        align-items: center;
-        gap: 8px;
-        min-width: 0;
-      }
-      [data-slide="14"] .word-block {
-        flex: 0 0 auto;
-        padding: 9px 12px;
-        border-radius: 10px;
-        border: 1.5px solid var(--line);
-        background: var(--soft);
-        font-family: 'Inter', var(--sans);
-        font-size: 15px;
-        font-weight: 600;
-        color: var(--ink);
-        line-height: 1.25;
-        white-space: nowrap;
-      }
-      [data-slide="14"] .word-block.wa {
-        background: #F2F7FF;
-        border-color: #C9DBFC;
-        color: #1B4F9E;
-      }
-      [data-slide="14"] .word-block.wb {
-        background: #F0FBFA;
-        border-color: #CBE7E3;
-        color: #0B6D77;
-      }
-      [data-slide="14"] .word-block.wc {
-        background: #FFF9EE;
-        border-color: #F0D4A8;
-        color: #8A5200;
-      }
-      [data-slide="14"] .plus {
-        flex: 0 0 auto;
-        font-family: 'Inter', var(--sans);
-        font-size: 17px;
-        font-weight: 600;
-        color: var(--gray-2);
-      }
-      [data-slide="14"] .llm-arrow {
-        flex: 0 0 auto;
-        padding: 0 2px;
-        font-family: 'Inter', var(--sans);
-        font-size: 19px;
-        font-weight: 700;
-        color: var(--blue);
-      }
-      [data-slide="14"] .result-block {
-        flex: 1 1 auto;
-        min-width: 0;
-        padding: 9px 14px;
-        border-radius: 10px;
-        background: linear-gradient(135deg, #0F1A38, #1B2B74);
-        color: #fff;
-        font-size: 15px;
-        font-weight: 600;
-        line-height: 1.25;
-        white-space: nowrap;
-      }
-      [data-slide="14"] .result-block small {
-        display: block;
-        margin-top: 3px;
-        font-size: 11px;
-        font-weight: 400;
-        color: #9DB9FF;
-        letter-spacing: .02em;
-      }
-      [data-slide="14"] .evo-card {
-        flex: 1 1 auto;
-        min-height: 0;
-        padding: 15px 22px 16px;
-        display: flex;
-        flex-direction: column;
-        overflow: hidden;
-      }
-      [data-slide="14"] .layer-hint {
-        margin-left: auto;
-        font-size: 13px;
-        line-height: 1.3;
-        color: var(--gray-2);
-        white-space: nowrap;
-      }
-      [data-slide="14"] .layer-hint b {
-        color: var(--blue);
-        font-weight: 600;
-      }
-      [data-slide="14"] .chimera-chain {
-        position: relative;
-        flex: 1 1 auto;
-        min-height: 132px;
-        max-height: 290px;
-        margin-top: 14px;
-        padding: 13px;
-        display: flex;
-        align-items: stretch;
-        gap: 4px;
-        border-radius: 14px;
-        border: 1.5px solid var(--blue-line);
-        background: linear-gradient(180deg, #F7FAFF, #EDF3FE);
-        box-shadow: inset 0 1px 0 #fff;
-      }
-      [data-slide="14"] .chain-seg {
-        position: relative;
-        flex: 1 1 0;
-        min-width: 0;
-        border-radius: 9px;
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        justify-content: center;
-        gap: 4px;
-        color: #fff;
-        box-shadow: inset 0 -3px 0 rgba(0, 0, 0, .14), 0 3px 8px rgba(15, 26, 56, .12);
-        overflow: hidden;
-      }
-      [data-slide="14"] .chain-seg::after {
-        content: '';
-        position: absolute;
-        right: -1px;
-        top: 50%;
-        width: 7px;
-        height: 14px;
-        margin-top: -7px;
-        border-radius: 7px 0 0 7px;
-        background: #F4F8FF;
-        opacity: .9;
-      }
-      [data-slide="14"] .chain-seg:last-child::after {
-        display: none;
-      }
-      [data-slide="14"] .chain-seg:nth-child(1) { background: linear-gradient(160deg, #0B6AE9, #358BFF); }
-      [data-slide="14"] .chain-seg:nth-child(2) { background: linear-gradient(160deg, #0E8F9C, #22AEAF); }
-      [data-slide="14"] .chain-seg:nth-child(3) { background: linear-gradient(160deg, #0E8F62, #37AB7E); }
-      [data-slide="14"] .chain-seg:nth-child(4) { background: linear-gradient(160deg, #B86A05, #DB8C1F); }
-      [data-slide="14"] .chain-seg:nth-child(5) { background: linear-gradient(160deg, #6F45C9, #9068E2); }
-      [data-slide="14"] .chain-seg:nth-child(6) { background: linear-gradient(160deg, #BC3325, #D85749); }
-      [data-slide="14"] .chain-seg:nth-child(7) { background: linear-gradient(160deg, #2F78D6, #5A9BF0); }
-      [data-slide="14"] .chain-seg:nth-child(8) { background: linear-gradient(160deg, #0F8C86, #2FB8AE); }
-      [data-slide="14"] .chain-seg:nth-child(9) { background: linear-gradient(160deg, #5C8F2E, #82B451); }
-      [data-slide="14"] .chain-seg:nth-child(10) { background: linear-gradient(160deg, #C26A2E, #E08B4D); }
-      [data-slide="14"] .chain-seg:nth-child(11) { background: linear-gradient(160deg, #5244AD, #7669CE); }
-      [data-slide="14"] .chain-seg:nth-child(12) { background: linear-gradient(160deg, #A33B78, #C45E99); }
-      [data-slide="14"].is-active .chain-seg {
-        animation: s14-assemble .62s cubic-bezier(.2, .85, .25, 1.1) both;
-        animation-delay: calc(260ms + var(--i, 0) * 95ms);
-      }
-      [data-slide="14"] .seg-no {
-        font-family: 'Inter', var(--sans);
-        font-size: 11px;
-        font-weight: 700;
-        letter-spacing: .03em;
-        line-height: 1;
-        opacity: .86;
-        white-space: nowrap;
-      }
-      [data-slide="14"] .seg-aa {
-        font-family: 'DejaVu Sans Mono', 'Consolas', monospace;
-        font-size: 14px;
-        font-weight: 600;
-        letter-spacing: .02em;
-        line-height: 1;
-        color: rgba(255, 255, 255, .96);
-      }
-      [data-slide="14"] .evo-facts {
-        flex: 0 0 auto;
-        margin-top: 14px;
-        display: grid;
-        grid-template-columns: 1fr 1fr;
-        gap: 10px;
-      }
-      [data-slide="14"] .fact {
-        display: flex;
-        align-items: center;
-        gap: 10px;
-        min-height: 58px;
-        padding: 10px 13px;
-        border-radius: 10px;
-        background: var(--soft);
-        border: 1px solid var(--line);
-        font-size: 14px;
-        line-height: 1.4;
-        color: #35415C;
-      }
-      [data-slide="14"] .fact .ico {
-        flex: 0 0 auto;
-        width: 30px;
-        height: 30px;
-        border-radius: 8px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        background: #fff;
-        border: 1px solid var(--line);
-        color: var(--blue);
-        font-size: 15px;
-        font-weight: 700;
-      }
-      [data-slide="14"] .fact b {
-        color: var(--ink);
-        font-weight: 600;
-      }
-      [data-slide="14"] .evo-note {
-        flex: 0 0 auto;
-        margin-top: 12px;
-        display: flex;
-        align-items: center;
-        gap: 9px;
-        font-size: 14px;
-        line-height: 1.4;
-        color: var(--gray);
-      }
-      [data-slide="14"] .evo-note .pill {
-        flex: 0 0 auto;
-        font-size: 13px;
-      }
-      [data-slide="14"] .evo-conclusion {
-        flex: 0 0 auto;
-        margin-top: auto;
-        padding: 12px 16px;
-        border-radius: 10px;
-        background: linear-gradient(90deg, #0F1A38, #1B2B74);
-        color: #fff;
-        font-size: 15px;
-        line-height: 1.45;
-        display: flex;
-        align-items: center;
-        gap: 10px;
-      }
-      [data-slide="14"] .evo-conclusion .tag {
-        flex: 0 0 auto;
-        padding: 4px 9px;
-        border-radius: 6px;
-        background: rgba(141, 183, 255, .22);
-        border: 1px solid rgba(141, 183, 255, .4);
-        color: #9DC2FF;
-        font-size: 12px;
-        font-weight: 600;
-        letter-spacing: .04em;
-        line-height: 1.2;
-        white-space: nowrap;
-      }
-      [data-slide="14"] .evo-conclusion b {
-        color: #FFD36A;
-        font-weight: 600;
-      }
-      [data-slide="14"] .side-col {
-        position: relative;
-        min-height: 0;
-        display: flex;
-        flex-direction: column;
-        gap: 14px;
-      }
-      [data-slide="14"] .figure-card {
-        position: relative;
-        flex: 1 1 auto;
-        min-height: 240px;
-        border-radius: 16px;
-        overflow: hidden;
-        border: 1px solid var(--line);
-        box-shadow: var(--shadow-sm);
-        background: #0F1A38;
-      }
-      [data-slide="14"] .figure-img {
-        position: absolute;
-        inset: 0;
-        background-image: url('assets/images/p14-protein-chimera.jpg');
-        background-size: cover;
-        background-position: center;
-        filter: saturate(.95) contrast(1.03);
-      }
-      [data-slide="14"] .figure-tint {
-        position: absolute;
-        inset: 0;
-        background:
-          linear-gradient(180deg, rgba(15, 26, 56, .08) 0%, rgba(15, 26, 56, .04) 45%, rgba(15, 26, 56, .78) 100%);
-      }
-      [data-slide="14"] .figure-tag {
-        position: absolute;
-        left: 14px;
-        top: 14px;
-        padding: 5px 10px;
-        border-radius: 999px;
-        background: rgba(255, 255, 255, .18);
-        border: 1px solid rgba(255, 255, 255, .36);
-        backdrop-filter: blur(4px);
-        color: #fff;
-        font-size: 12px;
-        font-weight: 600;
-        letter-spacing: .04em;
-        line-height: 1.2;
-      }
-      [data-slide="14"] .figure-cap {
-        position: absolute;
-        left: 16px;
-        right: 16px;
-        bottom: 12px;
-        display: flex;
-        align-items: flex-end;
-        justify-content: space-between;
-        gap: 10px;
-        color: #fff;
-        font-size: 13px;
-        line-height: 1.35;
-      }
-      [data-slide="14"] .figure-cap b {
-        font-weight: 600;
-      }
-      [data-slide="14"] .figure-cap span {
-        color: rgba(255, 255, 255, .72);
-        font-size: 12px;
-        white-space: nowrap;
-      }
-      [data-slide="14"] .physics-box {
-        flex: 0 0 auto;
-        padding: 15px 18px 16px;
-        border-radius: 14px;
-        border: 1.5px solid #EBC98E;
-        background: linear-gradient(135deg, #FFF9EE, #FDF3E3);
-        box-shadow: 0 8px 18px rgba(184, 106, 5, .08);
-      }
-      [data-slide="14"] .physics-kicker {
-        font-size: 12px;
-        font-weight: 600;
-        letter-spacing: .12em;
-        text-transform: uppercase;
-        color: var(--amber);
-        line-height: 1;
-      }
-      [data-slide="14"] .physics-text {
-        margin-top: 9px;
-        font-size: 19px;
-        line-height: 1.5;
-        font-weight: 600;
-        color: #5A3A08;
-      }
-      [data-slide="14"] .physics-text b {
-        font-family: 'Inter', var(--sans);
-        font-weight: 700;
-        color: #9A5600;
-      }
-      [data-slide="14"] .physics-text .ok {
-        color: var(--green);
-        font-weight: 700;
-        white-space: nowrap;
-      }
-      [data-slide="14"] .stamp {
-        position: absolute;
-        right: 10px;
-        bottom: 148px;
-        z-index: 5;
-        padding: 10px 18px 11px;
-        border: 4px double rgba(18, 26, 93, .78);
-        border-radius: 10px;
-        background: rgba(255, 255, 255, .80);
-        color: rgba(18, 26, 93, .88);
-        font-family: var(--serif);
-        font-weight: 700;
-        font-size: 23px;
-        line-height: 1.25;
-        letter-spacing: .02em;
-        text-align: center;
-        white-space: nowrap;
-        transform: rotate(-5deg);
-        opacity: .86;
-        box-shadow: 0 4px 14px rgba(15, 26, 56, .14);
-        backdrop-filter: blur(2px);
-        pointer-events: none;
-      }
-      [data-slide="14"].is-active .stamp {
-        animation: s14-stamp .6s cubic-bezier(.2, .85, .25, 1.15) 2.05s both;
-      }
-      @keyframes s14-assemble {
-        0% {
-          opacity: 0;
-          transform: translate(var(--fx, 0px), var(--fy, 0px)) rotate(var(--fr, 0deg)) scale(.82);
-        }
-        65% {
-          opacity: 1;
-          transform: translate(0, 0) rotate(0deg) scale(1.05);
-        }
-        100% {
-          opacity: 1;
-          transform: translate(0, 0) rotate(0deg) scale(1);
-        }
-      }
-      @keyframes s14-stamp {
-        0% { opacity: 0; transform: scale(2.2) rotate(-12deg); }
-        70% { opacity: .94; transform: scale(.96) rotate(-5deg); }
-        100% { opacity: .86; transform: scale(1) rotate(-5deg); }
-      }
-    `,
-    html: `
-      <div class="slide-inner">
-        <div class="slide-head">
-          <div class="eyebrow">PART 02 · 拆解 6 · 别过度神化</div>
-          <h1 class="slide-title">拼出“十几个蛋白的混血儿”，主要只是为了<span class="hl">自证没抄袭</span></h1>
+DECK.define({
+  id: 14,
+  section: 'PART 02 · 拆解 2 / 8',
+  title: '客观局限：只在细菌好使，人类 DNA 大概率失灵',
+  steps: 0,
+  css: `
+    [data-slide="14"] .slide-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 24px;
+    }
+    [data-slide="14"] .head-main {
+      flex: 1 1 auto;
+      min-width: 0;
+    }
+    [data-slide="14"] .topic-chip {
+      flex: 0 0 auto;
+      width: 246px;
+      padding: 14px 16px 13px;
+      border-radius: 14px;
+      background: #EAF1FE;
+      border: 1.5px solid #B9D3FB;
+      border-left: 5px solid var(--blue);
+      box-shadow: var(--shadow-sm);
+    }
+    [data-slide="14"] .chip-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    [data-slide="14"] .chip-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: var(--blue);
+      color: #fff;
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: .02em;
+      line-height: 1;
+      white-space: nowrap;
+    }
+    [data-slide="14"] .chip-ico {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      background: #fff;
+      border: 1px solid #B9D3FB;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--blue);
+    }
+    [data-slide="14"] .chip-ico svg { width: 22px; height: 22px; display: block; }
+    [data-slide="14"] .chip-title {
+      margin-top: 9px;
+      font-family: var(--serif);
+      font-weight: 700;
+      font-size: 23px;
+      line-height: 1.2;
+      color: var(--ink);
+    }
+    [data-slide="14"] .chip-sub {
+      margin-top: 4px;
+      font-size: 12px;
+      color: var(--gray);
+      line-height: 1.35;
+    }
+    /* ---------- layout ---------- */
+    [data-slide="14"] .s14-grid {
+      display: grid;
+      grid-template-columns: 1fr 430px;
+      gap: 24px;
+      height: 100%;
+    }
+    [data-slide="14"] .genome-card {
+      position: relative;
+      height: 100%;
+      min-height: 0;
+      padding: 10px 12px;
+      border-radius: 18px;
+      background: #fff;
+      border: 1px solid var(--line);
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
+    }
+    [data-slide="14"] .genome-card svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+    [data-slide="14"] .g-track-t { font-family: var(--serif); font-size: 26px; font-weight: 700; fill: var(--ink); }
+    [data-slide="14"] .g-badge-t { font-family: var(--sans); font-size: 17px; font-weight: 600; }
+    [data-slide="14"] .g-sub { font-family: var(--sans); font-size: 14px; fill: var(--gray); }
+    [data-slide="14"] .g-arc-t { font-family: var(--sans); font-size: 17px; font-weight: 600; }
+    [data-slide="14"] .g-note { font-family: var(--sans); font-size: 14px; fill: var(--gray); }
+    [data-slide="14"] .g-note-red { font-family: var(--sans); font-size: 14px; font-weight: 600; fill: var(--red); }
+    /* right column */
+    [data-slide="14"] .side-col {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      height: 100%;
+      min-height: 0;
+    }
+    [data-slide="14"] .side-img {
+      position: relative;
+      flex: 0 0 268px;
+      border-radius: 16px;
+      overflow: hidden;
+      border: 1px solid var(--line);
+      background-image: url('assets/images/p10-human-genome.jpg');
+      background-color: #DDE4F0;
+    }
+    [data-slide="14"] .side-img::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(15, 26, 56, .05) 30%, rgba(15, 26, 56, .74) 100%);
+    }
+    [data-slide="14"] .side-img .cap {
+      position: absolute;
+      left: 14px;
+      right: 14px;
+      bottom: 11px;
+      z-index: 1;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 10px;
+      color: #fff;
+    }
+    [data-slide="14"] .side-img .cap b {
+      display: block;
+      font-family: var(--serif);
+      font-size: 21px;
+      font-weight: 700;
+      line-height: 1.2;
+    }
+    [data-slide="14"] .side-img .cap span {
+      font-size: 11px;
+      color: rgba(255, 255, 255, .74);
+      white-space: nowrap;
+      padding-bottom: 2px;
+    }
+    [data-slide="14"] .risk-card {
+      flex: 0 0 auto;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      padding: 16px 18px;
+      border-radius: 16px;
+      background: var(--red-soft);
+      border: 1.5px dashed rgba(188, 51, 37, .42);
+    }
+    [data-slide="14"] .risk-num {
+      flex: 0 0 auto;
+      font-family: var(--serif);
+      font-size: 58px;
+      font-weight: 700;
+      line-height: .9;
+      letter-spacing: -.02em;
+      color: var(--red);
+    }
+    [data-slide="14"] .risk-num small { font-size: 26px; font-weight: 700; }
+    [data-slide="14"] .risk-t {
+      font-size: 18px;
+      font-weight: 600;
+      line-height: 1.35;
+      color: var(--ink);
+    }
+    [data-slide="14"] .risk-d {
+      margin-top: 4px;
+      font-size: 14px;
+      line-height: 1.45;
+      color: #8E3A30;
+    }
+    [data-slide="14"] .insight-card {
+      flex: 1 1 auto;
+      min-height: 0;
+      padding: 16px 18px;
+      border-radius: 16px;
+      background: var(--blue-soft);
+      border: 1px solid var(--blue-line);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+    [data-slide="14"] .insight-k {
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: .14em;
+      text-transform: uppercase;
+      color: var(--blue);
+    }
+    [data-slide="14"] .insight-t {
+      margin-top: 8px;
+      font-family: var(--serif);
+      font-size: 23px;
+      font-weight: 700;
+      line-height: 1.34;
+      color: var(--ink);
+    }
+    [data-slide="14"] .insight-t .hl { color: var(--blue); }
+    [data-slide="14"] .insight-d {
+      margin-top: 8px;
+      font-size: 14px;
+      line-height: 1.5;
+      color: #35415C;
+    }
+  `,
+  html: `
+    <div class="slide-inner">
+      <div class="slide-head">
+        <div class="head-main">
+          <div class="eyebrow">PART 02 · 拆解 2 / 8 · 客观局限</div>
+          <h1 class="slide-title">只在细菌好使，人类 DNA <strong class="hl-red">大概率失灵</strong></h1>
           <div class="premise">
-            上页说成功率背后仍是抽奖 —— <b>那 AI 造出来的东西，是不是把天然基因背了一遍、改两个字母交差？</b>团队去查“祖籍”：片段拼自 <b>10+ 天然蛋白</b>，连密码子偏好都打破了。
+            拆解 6 说它拼出的是“混血儿” —— <b>那这招到底靠不靠得住？</b>一半功劳归 AI，另一半全靠细菌把代码写得极紧凑。换成人类 DNA，面对 98% 非编码荒漠，这套玩法几乎肯定失灵。
           </div>
         </div>
+        <div class="topic-chip" data-shared-id="shared-topic-2">
+          <div class="chip-top">
+            <span class="chip-badge">02 · 客观局限</span>
+            <span class="chip-ico">
+              <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M5 41 H43"/><circle cx="37" cy="12" r="4.6"/>
+                <path d="M14 41 V21 M14 28 H9 V34 M14 26 H19 V33"/>
+                <path d="M28 41 V32 M31 41 V34" stroke-dasharray="2 4"/>
+              </svg>
+            </span>
+          </div>
+          <div class="chip-title">客观局限</div>
+          <div class="chip-sub">靠的是细菌把代码写得足够紧凑</div>
+        </div>
+      </div>
 
-        <div class="content">
-          <div class="top-row">
-            <div class="topic-chip" data-shared-id="shared-topic-6">
-              <span class="topic-no">06</span>
-              <span class="topic-name">别过度神化</span>
-              <span class="topic-sub">混血溯源 · 防过拟合自证</span>
-            </div>
-            <div class="top-note">
-              回应质疑：<b>“AI 是不是把天然基因背了一遍、改两个字母交差？”</b>
-            </div>
+      <div class="content">
+        <div class="s14-grid">
+          <!-- LEFT: dual-track genome density comparison -->
+          <div class="genome-card">
+            <svg viewBox="0 0 1240 660" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+              <defs>
+                <marker id="s14-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                  <path d="M0 0 L10 5 L0 10 Z" fill="#0E8F62"/>
+                </marker>
+                <marker id="s14-red" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                  <path d="M0 0 L10 5 L0 10 Z" fill="#BC3325"/>
+                </marker>
+                <marker id="s14-gray" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                  <path d="M0 0 L10 5 L0 10 Z" fill="#8A93A6"/>
+                </marker>
+                <linearGradient id="s14-desert" x1="0" y1="0" x2="1" y2="0">
+                  <stop offset="0" stop-color="#E7EAF1"/>
+                  <stop offset=".5" stop-color="#E0E4EC"/>
+                  <stop offset="1" stop-color="#E7EAF1"/>
+                </linearGradient>
+              </defs>
+
+              <!-- ===== TOP TRACK: bacteria ===== -->
+              <text x="24" y="42" class="g-track-t">细菌基因组</text>
+              <rect x="176" y="15" width="228" height="36" rx="9" fill="#E6F5EE" stroke="#BFE3D1" stroke-width="1.5"/>
+              <text x="290" y="39" text-anchor="middle" class="g-badge-t" fill="#0E8F62">85–95% 全是干货</text>
+              <text x="1220" y="40" text-anchor="end" class="g-sub">干同一套活的基因，紧挨着排成流水线</text>
+
+              <!-- upper bar (shared with s02) -->
+              <g data-shared-id="shared-microbe-bar">
+                <rect x="20" y="76" width="1200" height="86" rx="11" fill="#E9EEF6" stroke="#D8DEEA" stroke-width="1.5"/>
+                <rect x="28" y="82" width="35" height="74" rx="4" fill="#0E8F9C"/>
+                <rect x="66" y="82" width="33" height="74" rx="4" fill="#0E8F62"/>
+                <rect x="102" y="82" width="45" height="74" rx="4" fill="#2E7DD1"/>
+                <rect x="150" y="82" width="38" height="74" rx="4" fill="#0E8F62"/>
+                <rect x="191" y="82" width="31" height="74" rx="4" fill="#0E8F9C"/>
+                <rect x="225" y="82" width="42" height="74" rx="4" fill="#2E7DD1"/>
+                <rect x="270" y="82" width="36" height="74" rx="4" fill="#0E8F9C"/>
+                <rect x="309" y="82" width="43" height="74" rx="4" fill="#0E8F62"/>
+                <rect x="355" y="82" width="35" height="74" rx="4" fill="#2E7DD1"/>
+                <rect x="393" y="82" width="40" height="74" rx="4" fill="#0E8F62"/>
+                <rect x="436" y="82" width="39" height="74" rx="4" fill="#0E8F9C"/>
+                <rect x="478" y="82" width="95" height="74" rx="4" fill="#B86A05"/>
+                <text x="525" y="128" text-anchor="middle" fill="#fff" font-size="19" font-weight="600">毒素</text>
+                <rect x="576" y="82" width="95" height="74" rx="4" fill="#0E8F62"/>
+                <text x="623" y="128" text-anchor="middle" fill="#fff" font-size="19" font-weight="600">解药</text>
+                <rect x="674" y="82" width="35" height="74" rx="4" fill="#0E8F62"/>
+                <rect x="712" y="82" width="38" height="74" rx="4" fill="#2E7DD1"/>
+                <rect x="753" y="82" width="45" height="74" rx="4" fill="#0E8F62"/>
+                <rect x="801" y="82" width="33" height="74" rx="4" fill="#0E8F9C"/>
+                <rect x="837" y="82" width="40" height="74" rx="4" fill="#2E7DD1"/>
+                <rect x="880" y="82" width="43" height="74" rx="4" fill="#0E8F9C"/>
+                <rect x="926" y="82" width="35" height="74" rx="4" fill="#0E8F62"/>
+                <rect x="964" y="82" width="42" height="74" rx="4" fill="#2E7DD1"/>
+                <rect x="1009" y="82" width="36" height="74" rx="4" fill="#0E8F62"/>
+                <rect x="1048" y="82" width="38" height="74" rx="4" fill="#0E8F9C"/>
+                <rect x="1089" y="82" width="43" height="74" rx="4" fill="#2E7DD1"/>
+                <rect x="1135" y="82" width="33" height="74" rx="4" fill="#0E8F9C"/>
+                <rect x="1171" y="82" width="41" height="74" rx="4" fill="#0E8F62"/>
+              </g>
+
+              <!-- upper green beam + hit arc -->
+              <rect x="24" y="148" width="1192" height="6" rx="3" fill="#4FC08D" opacity=".65" data-anim="growX" style="--d:.15s"/>
+              <path d="M 525 160 Q 550 214 618 166" fill="none" stroke="#0E8F62" stroke-width="3.5" marker-end="url(#s14-green)" data-anim="draw" pathLength="1" style="--d:.25s"/>
+              <g data-anim="pop" style="--d:.6s">
+                <circle cx="645" cy="178" r="15" fill="#0E8F62"/>
+                <path d="M 638 178 L 643 183 L 652 173" fill="none" stroke="#fff" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+                <text x="670" y="184" class="g-arc-t" fill="#0E8F62">续写一跳即中</text>
+                <text x="670" y="207" class="g-sub">毒素后面紧挨着的就是解药</text>
+              </g>
+
+              <!-- ===== BOTTOM TRACK: human / eukaryote ===== -->
+              <text x="24" y="296" class="g-track-t">人类 / 动植物基因组</text>
+              <rect x="320" y="270" width="214" height="36" rx="9" fill="#FDF3E3" stroke="#EFD3A8" stroke-width="1.5"/>
+              <text x="427" y="294" text-anchor="middle" class="g-badge-t" fill="#B86A05">98% 非编码留白</text>
+              <text x="1220" y="293" text-anchor="end" class="g-sub">协同基因常常分散在不同染色体上</text>
+
+              <rect x="20" y="326" width="1200" height="86" rx="11" fill="url(#s14-desert)" stroke="#D8DEEA" stroke-width="1.5"/>
+              <!-- sparse gene islands -->
+              <rect x="40" y="344" width="18" height="50" rx="4" fill="#0E8F9C"/>
+              <rect x="120" y="350" width="14" height="38" rx="4" fill="#2E7DD1"/>
+              <rect x="330" y="342" width="20" height="54" rx="4" fill="#0E8F62"/>
+              <rect x="530" y="350" width="16" height="38" rx="4" fill="#0E8F9C"/>
+              <rect x="780" y="344" width="18" height="50" rx="4" fill="#2E7DD1"/>
+              <rect x="1000" y="352" width="14" height="34" rx="4" fill="#0E8F62"/>
+              <!-- faint desert texture -->
+              <path d="M 176 370 H 310 M 366 372 H 510 M 566 368 H 760 M 818 372 H 980 M 1034 370 H 1190" stroke="#C9D0DD" stroke-width="2" stroke-dasharray="2 12" stroke-linecap="round"/>
+
+              <!-- lower red beam + miss arc -->
+              <rect x="24" y="366" width="514" height="6" rx="3" fill="#BC3325" opacity=".50" data-anim="growX" style="--d:.3s"/>
+              <path d="M 350 414 Q 450 482 552 416" fill="none" stroke="#BC3325" stroke-width="3.5" stroke-dasharray="7 5" marker-end="url(#s14-red)" data-anim="draw" pathLength="1" style="--d:.4s"/>
+              <g data-anim="pop" style="--d:.75s">
+                <circle cx="566" cy="366" r="17" fill="#BC3325"/>
+                <path d="M 559 359 L 573 373 M 573 359 L 559 373" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/>
+                <text x="612" y="316" class="g-arc-t" fill="#BC3325">续写扎进灰色空白区，撞毁</text>
+                <text x="24" y="452" class="g-note">98% 不编码 → 下一个多半是废序列</text>
+              </g>
+
+              <!-- dashed link to another chromosome -->
+              <path d="M 789 394 Q 838 468 900 512" fill="none" stroke="#8A93A6" stroke-width="2.2" stroke-dasharray="6 6" marker-end="url(#s14-gray)" data-anim="draw" pathLength="1" style="--d:.55s"/>
+              <text x="910" y="588" class="g-note">虚线：配套基因在别处</text>
+              <g data-anim="fade" style="--d:.65s">
+                <text x="900" y="492" class="g-sub" style="font-weight:600; fill:#5E687C;">另一条完全不同的染色体</text>
+                <rect x="900" y="504" width="300" height="50" rx="10" fill="#E9EEF6" stroke="#D8DEEA" stroke-width="1.5"/>
+                <rect x="916" y="515" width="16" height="28" rx="4" fill="#0E8F9C"/>
+                <rect x="1008" y="517" width="14" height="24" rx="4" fill="#2E7DD1"/>
+                <rect x="1130" y="515" width="16" height="28" rx="4" fill="#0E8F62"/>
+                <path d="M 944 529 H 996 M 1034 529 H 1118 M 1158 529 H 1184" stroke="#C9D0DD" stroke-width="2" stroke-dasharray="2 10" stroke-linecap="round"/>
+              </g>
+
+              <!-- bottom note -->
+              <text x="24" y="638" class="g-note-red">旁注：就算在细菌里，也有约 50% 接废的风险。</text>
+              <text x="1220" y="638" text-anchor="end" class="g-note">这事能成，一半功劳归 AI，另一半全靠细菌把代码写得极其紧凑。</text>
+            </svg>
           </div>
 
-          <div class="cmp-grid">
-            <div class="left-stack">
-              <div class="layer-card llm-card">
-                <div class="layer-head">
-                  <span class="layer-tag llm-tag">上层 · 类比</span>
-                  <div class="layer-title">LLM 文本造句</div>
-                  <span class="prop-pill">性质：防背诵 / 防过拟合检查</span>
-                </div>
-                <div class="llm-flow">
-                  <span class="word-block wa" data-anim="pop" style="--d:.08s">[原子词汇 A]</span>
-                  <span class="plus">+</span>
-                  <span class="word-block wb" data-anim="pop" style="--d:.16s">[词汇 B]</span>
-                  <span class="plus">+</span>
-                  <span class="word-block wc" data-anim="pop" style="--d:.24s">[词汇 C]</span>
-                  <span class="llm-arrow" data-anim="fade" style="--d:.34s">→</span>
-                  <span class="result-block" data-anim="pop" style="--d:.42s">
-                    地球没出现过的新句子
-                    <small>拆解旧词、再重新拼接，本就是 LLM 的底层常态</small>
-                  </span>
-                </div>
-              </div>
-
-              <div class="layer-card evo-card">
-                <div class="layer-head">
-                  <span class="layer-tag evo-tag">下层 · Evo 蛋白</span>
-                  <div class="layer-title">多色蛋白片段拼接</div>
-                  <span class="layer-hint"><b>12 段</b>不同颜色的天然蛋白片段 → 拼成完整蛋白链</span>
-                </div>
-
-                <div class="chimera-chain" data-shared-id="shared-kpi-chimera">
-                  ${segmentsHtml}
-                </div>
-
-                <div class="evo-facts">
-                  <div class="fact">
-                    <span class="ico">1</span>
-                    <span>单个蛋白的不同片段分别拼自 <b>10+ 种天然蛋白</b>（成分嵌合性）</span>
-                  </div>
-                  <div class="fact">
-                    <span class="ico">2</span>
-                    <span>排列更散、信息更随机：<b>打破常规密码子偏好</b>，有的片段在自然界找不到出处</span>
-                  </div>
-                </div>
-
-                <div class="evo-note">
-                  <span class="pill pill-blue">目的</span>
-                  <span>论文花大篇幅做“混血溯源”，核心是交一份防过拟合测试报告，堵住“原样背数据库”的质疑。</span>
-                </div>
-
-                <div class="evo-conclusion">
-                  <span class="tag">对照本质</span>
-                  <span>LLM 造句是把旧词拆开重组；Evo 拼蛋白也是跨家族片段重组，只是它<b>拼完还能在细胞里折叠干活</b>。</span>
-                </div>
+          <!-- RIGHT: image + risk + insight -->
+          <div class="side-col">
+            <div class="side-img img-cover" data-anim="fade" style="--d:.15s">
+              <div class="cap">
+                <b>人类基因组<br>大面积非编码荒漠</b>
+                <span>图源：Wikimedia Commons</span>
               </div>
             </div>
 
-            <div class="side-col">
-              <div class="figure-card">
-                <div class="figure-img" data-decor></div>
-                <div class="figure-tint" data-decor></div>
-                <div class="figure-tag">蛋白质结构示意</div>
-                <div class="figure-cap">
-                  <b>多色片段拼合后的蛋白</b>
-                  <span>图源：Wikimedia Commons</span>
-                </div>
+            <div class="risk-card" data-anim="rise" style="--d:.3s">
+              <div class="risk-num">50<small>%</small></div>
+              <div>
+                <div class="risk-t">就算在细菌里，也有约 50% 接废</div>
+                <div class="risk-d">最成功的实验里，依然有一半候选者是无效的：AI 偶尔也会接出“毒药后面还是毒药”或直接报废的序列。</div>
               </div>
+            </div>
 
-              <div class="physics-box">
-                <div class="physics-kicker">物理特写 · 为何难得</div>
-                <div class="physics-text">
-                  随机拼 <b>99.9%</b> 会散架，它拼完还能<span class="ok">折叠干活 ✔</span>
-                </div>
-              </div>
-
-              <div class="stamp">防过拟合自证 ≠ 超越进化的智能</div>
+            <div class="insight-card" data-anim="rise" style="--d:.42s">
+              <div class="insight-k">CONCLUSION · 客观局限</div>
+              <div class="insight-t">不是 AI 懂基因组，是细菌<span class="hl">把代码写得太紧凑</span></div>
+              <div class="insight-d">照搬到人类基因组：98% 非编码荒漠 + 协同基因分散在不同染色体 → 这套“看邻居接龙”几乎肯定失灵。</div>
             </div>
           </div>
         </div>
       </div>
-    `
-  });
-})();
+    </div>
+  `
+});

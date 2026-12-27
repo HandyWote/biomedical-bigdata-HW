@@ -23,7 +23,7 @@ const DECK = {
 };
 
 (function () {
-  const TOTAL = 17;
+  const TOTAL = 18;
   const state = {
     current: 1,
     step: 0,
