@@ -1,684 +1,784 @@
 /* ============================================================
-   Slide 05 · Hyena 如何砍掉 L×L 大表（对比与 96 倍实测）
+   Slide 05 · 现场手算：L=4, d_k=2 五步矩阵流水线
    ============================================================ */
 (() => {
-  /* 4×4 权重热力矩阵（承接第 4 页 W，简化到两位小数便于辨认） */
-  const W = [
-    [0.23, 0.43, 0.14, 0.21],
-    [0.44, 0.38, 0.02, 0.16],
-    [0.08, 0.19, 0.56, 0.17],
-    [0.07, 0.28, 0.49, 0.16]
+  /* ---------- 数据（严格照 artical.md） ---------- */
+  const Q = [
+    ['1.0', '0.5'],
+    ['2.0', '-1.0'],
+    ['-0.5', '1.5'],
+    ['0.0', '2.0']
   ];
-  const HEAT = W.map(row => row.map(v => {
-    const a = (0.14 + Math.min(1, v / 0.56) * 0.72).toFixed(2);
-    return `<span class="hcell" style="background:rgba(11,106,233,${a});color:${a >= 0.55 ? '#fff' : 'var(--ink)'}">${v.toFixed(2)}</span>`;
-  }).join('')).join('');
+  const K = [
+    ['0.8', '-0.4'],
+    ['1.2', '0.6'],
+    ['-0.6', '1.0'],
+    ['0.4', '0.2']
+  ];
+  const V = [
+    ['1.0', '2.0'],
+    ['0.5', '-1.0'],
+    ['2.0', '0.5'],
+    ['-1.0', '1.5']
+  ];
+  const QK = [
+    ['0.6', '1.5', '-0.1', '0.5'],
+    ['2.0', '1.8', '-2.2', '0.6'],
+    ['-1.0', '0.3', '1.8', '0.1'],
+    ['-0.8', '1.2', '2.0', '0.4']
+  ];
+  const S = [
+    ['0.4243', '1.0607', '-0.0707', '0.3536'],
+    ['1.4142', '1.2728', '-1.5556', '0.4243'],
+    ['-0.7071', '0.2121', '1.2728', '0.0707'],
+    ['-0.5657', '0.8485', '1.4142', '0.2828']
+  ];
+  const E = [
+    ['1.5285', '2.8883', '0.9317', '1.4241'],
+    ['4.1133', '3.5709', '0.2110', '1.5285'],
+    ['0.4931', '1.2363', '3.5709', '1.0733'],
+    ['0.5679', '2.3362', '4.1133', '1.3269']
+  ];
+  const Z = ['6.7726', '9.4237', '6.3736', '8.3443'];
+  const W = [
+    [0.2257, 0.4265, 0.1376, 0.2103],
+    [0.4365, 0.3789, 0.0224, 0.1622],
+    [0.0774, 0.1940, 0.5603, 0.1684],
+    [0.0681, 0.2800, 0.4929, 0.1590]
+  ];
+  const OUT = [
+    ['0.5039', '0.4092'],
+    ['0.5086', '0.7486'],
+    ['1.1266', '0.4936'],
+    ['1.0349', '0.3412']
+  ];
 
-  /* 32 层堆叠条：29 青 + 3 橙（第 8 / 16 / 24 层） */
-  const LAYERS = Array.from({ length: 32 }, (_, i) => {
-    const n = i + 1;
-    const hot = (n === 8 || n === 16 || n === 24) ? ' hot' : '';
-    return `<span class="mlayer${hot}"></span>`;
+  const mkCells = (rows, opt = {}) => {
+    const { hot = null, cellStyle = null } = opt;
+    return rows.map((row, ri) => row.map((raw, ci) => {
+      const v = typeof raw === 'number' ? raw.toFixed(4) : raw;
+      const isHot = hot && hot[0] === ri && hot[1] === ci;
+      const st = cellStyle ? cellStyle(raw, ri, ci) : '';
+      return `<span class="mc${isHot ? ' hi' : ''}"${st ? ` style="${st}"` : ''}>${v}</span>`;
+    }).join('')).join('');
+  };
+
+  const RLAB = `<div class="rlabs"><span>A</span><span>T</span><span>G</span><span>C</span></div>`;
+  const CHS4 = `<div class="chs c4"><span>A</span><span>T</span><span>G</span><span>C</span></div>`;
+  const CHS2 = `<div class="chs c2"><span>d1</span><span>d2</span></div>`;
+
+  const mblk = (step, capCls, capText, gridHtml, extra = '') => `
+    <div class="mblk" data-step="${step}" ${extra}>
+      <div class="mcap"><span class="stag ${capCls}">${capText.split('|')[0]}</span>${capText.split('|')[1]}</div>
+      <div class="mrow">
+        <div class="rlabs-pad">${RLAB}</div>
+        <div class="mcol">${CHS4}${gridHtml}</div>
+      </div>
+    </div>`;
+
+  /* ---------- Q / K / V 初始矩阵 ---------- */
+  const qkvMats = [
+    { key: 'Q', name: '查询', rows: Q },
+    { key: 'K', name: '键', rows: K },
+    { key: 'V', name: '值', rows: V }
+  ].map(m => `
+    <div class="qm">
+      <div class="mname"><b>${m.key}</b>${m.name}<span>4×2</span></div>
+      ${CHS2}
+      <div class="mx c2">${mkCells(m.rows)}</div>
+    </div>`).join('');
+
+  /* ---------- W 热力图 ---------- */
+  const heatStyle = (v) => {
+    const t = Math.min(1, v / 0.5603);
+    const a = 0.12 + t * 0.68;
+    const color = a >= 0.52 ? '#fff' : 'var(--ink)';
+    return `background:rgba(11,106,233,${a.toFixed(2)});color:${color};border-color:rgba(11,106,233,.28);`;
+  };
+
+  /* ---------- 仪表盘 10×10 小格 ---------- */
+  const MINI100 = Array.from({ length: 100 }, (_, i) => {
+    const a = 0.26 + 0.55 * (((i * 7) % 10) / 9);
+    return `<span class="mcell-mini" style="background:rgba(188,51,37,${a.toFixed(2)})"></span>`;
   }).join('');
 
-  const TABLE = [
-    {
-      k: '核心中间矩阵',
-      t: '<span class="mark bad">✕</span><span>必须算出 <b>L×L 稠密矩阵</b></span>',
-      h: '<span class="mark good">✓</span><span><b>没有</b> L×L 稠密矩阵</span>',
-      cls: 'big'
-    },
-    {
-      k: '关键运算',
-      t: '<span class="mark bad">✕</span><span>L² 个点积 + exp + softmax 归一化</span>',
-      h: '<span class="mark good">✓</span><span>逐元素门控 O(L) + FFT 长卷积 O(L log L)</span>'
-    },
-    {
-      k: '总复杂度',
-      t: '<span class="mark bad">✕</span><span class="formula red">O(L<sup>2</sup>D)</span>',
-      h: '<span class="mark good">✓</span><span class="formula cyan">O(NDL(log L + D))</span><span class="tiny">N 为阶数，Evo 取 2</span>'
-    },
-    {
-      k: '长度翻倍增幅',
-      t: '<span class="grow-badge red"><i class="mini-bars"><b></b><b></b><b></b><b></b></i>约 4×</span>',
-      h: '<span class="grow-badge cyan"><i class="mini-bars two"><b></b><b></b></i>约 2.1×</span>',
-      cls: 'grow'
-    }
-  ].map(r => `
-    <div class="tr${r.cls ? ' ' + r.cls : ''}">
-      <div class="td dim">${r.k}</div>
-      <div class="td old">${r.t}</div>
-      <div class="td new">${r.h}</div>
-    </div>`).join('');
+  /* ---------- 分步说明 ---------- */
+  const STEP_DESC = [
+    '<span class="stag">Step 0</span>输入：4 个碱基（A/T/G/C）各自投影出 Q、K、V 三个 4×2 矩阵',
+    '<span class="stag">Step 1</span>每个 Q 的行与每个 K 的行做点积 → 撑出 4×4 得分表；例：S₂₃ = [2.0, −1.0]·[−0.6, 1.0] = −2.2',
+    '<span class="stag">Step 2</span>全部除以 √2 ≈ 0.7071 防止指数爆炸；例：S₂₃ = −2.2 / √2 ≈ −1.5556',
+    '<span class="stag">Step 3</span>逐元素求 exp(Sᵢⱼ) 得 E，再算每行总和 Z₁–Z₄',
+    '<span class="stag">Step 4</span>每行除以行和 Z，归一化得到注意力权重 W（每行相加 = 1）',
+    '<span class="stag">Step 5</span>W 与 V 相乘，加权汇总出最终的 4×2 Output'
+  ].map((t, i) => `<div class="sd" data-step="${i}">${t}</div>`).join('');
 
   DECK.define({
     id: 5,
-    section: 'PART 01 · Hyena 砍掉 L×L 大表',
-    title: 'Hyena 如何砍掉 L×L 大表：三步轻量化，实测 96 倍算力差距',
-    steps: 0,
+    section: 'PART 01 · 现场手算 L×L 大表',
+    title: 'L=4、d_k=2 五步手算：纯 Transformer 的算力花在哪',
+    steps: 5,
     css: `
       [data-slide="5"] .content {
+        display: grid;
+        grid-template-columns: 1fr 520px;
+        gap: 18px;
+      }
+      [data-slide="5"] .pipe {
+        min-width: 0;
+        height: 100%;
         display: flex;
         flex-direction: column;
-        gap: 14px;
+        gap: 12px;
       }
 
-      /* ---------- 1. top deconstruction ---------- */
-      [data-slide="5"] .decon {
-        flex: 0 0 198px;
-        padding: 14px 22px;
+      /* ---------- step narrative bar ---------- */
+      [data-slide="5"] .step-bar {
+        flex: 0 0 46px;
+        display: grid;
+      }
+      [data-slide="5"] .sd {
+        grid-area: 1 / 1;
         display: flex;
         align-items: center;
-        gap: 18px;
+        gap: 12px;
+        padding: 0 16px;
+        border-radius: 12px;
+        background: #F2F6FF;
+        border: 1px solid var(--blue-line);
+        color: #2B3856;
+        font-size: 16.5px;
+        line-height: 1.25;
+        white-space: nowrap;
         overflow: hidden;
       }
-      [data-slide="5"] .decon-left {
+      [data-slide="5"] .sd .stag,
+      [data-slide="5"] .mcap .stag {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        height: 24px;
+        padding: 0 9px;
+        border-radius: 6px;
+        background: var(--blue);
+        color: #fff;
+        font-family: 'Inter', var(--sans);
+        font-size: 12px;
+        font-weight: 600;
+        letter-spacing: .03em;
+        flex: 0 0 auto;
+        white-space: nowrap;
+      }
+      [data-slide="5"] .step-bar .stag { height: 26px; background: var(--ink); }
+      [data-slide="5"] .sd:not(.is-shown) { transform: translateX(-10px); }
+
+      /* ---------- matrix pipeline rows ---------- */
+      [data-slide="5"] .row-card {
+        position: relative;
+        flex: 1 1 0;
+        min-height: 0;
+        padding: 10px 16px;
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        overflow: hidden;
+      }
+      [data-slide="5"] .mblk {
         flex: 0 0 auto;
         display: flex;
         flex-direction: column;
-        align-items: center;
         gap: 5px;
       }
-      [data-slide="5"] .dlabel {
-        font-size: 13.5px;
+      [data-slide="5"] .mcap {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        height: 22px;
+        font-size: 15px;
         font-weight: 600;
-        color: var(--red);
-        letter-spacing: .02em;
-        line-height: 1.1;
+        color: #35415C;
+        line-height: 1;
+        white-space: nowrap;
       }
+      [data-slide="5"] .mcap .stag.blue { background: var(--blue); }
+      [data-slide="5"] .mcap .stag.ink { background: var(--ink); }
+      [data-slide="5"] .mcap .stag.cyan { background: var(--cyan); }
+      [data-slide="5"] .mcap .stag.amber { background: #D97706; }
+      [data-slide="5"] .mcap .stag.red { background: var(--red); }
+      [data-slide="5"] .mcap .stag.green { background: var(--green); }
+      [data-slide="5"] .mrow {
+        display: flex;
+        align-items: flex-start;
+        gap: 5px;
+      }
+      [data-slide="5"] .rlabs-pad { padding-top: 45px; }
+      [data-slide="5"] .rlabs {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+      }
+      [data-slide="5"] .rlabs span {
+        width: 14px;
+        height: 32px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-family: 'Inter', var(--sans);
+        font-size: 11px;
+        font-weight: 600;
+        color: var(--gray-2);
+      }
+      [data-slide="5"] .mcol {
+        display: flex;
+        flex-direction: column;
+      }
+      [data-slide="5"] .chs {
+        display: grid;
+        gap: 2px;
+        height: 16px;
+        margin-bottom: 3px;
+        align-items: center;
+      }
+      [data-slide="5"] .chs span {
+        text-align: center;
+        font-family: 'Inter', var(--sans);
+        font-size: 10.5px;
+        font-weight: 600;
+        color: var(--gray-2);
+      }
+      [data-slide="5"] .chs.c4 { grid-template-columns: repeat(4, 72px); }
+      [data-slide="5"] .chs.c2 { grid-template-columns: repeat(2, 62px); }
+      [data-slide="5"] .mx { display: grid; gap: 2px; }
+      [data-slide="5"] .mx.c4 { grid-template-columns: repeat(4, 72px); }
+      [data-slide="5"] .row-ph {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 0 20px;
+        font-size: 15.5px;
+        color: var(--gray-2);
+        letter-spacing: .01em;
+        opacity: 0;
+        transition: opacity .35s ease;
+        pointer-events: none;
+        text-align: center;
+      }
+      [data-slide="5"][data-step="0"] .row-ph { opacity: 1; }
+      [data-slide="5"] .mx.c2 { grid-template-columns: repeat(2, 62px); }
+      [data-slide="5"] .mc {
+        height: 32px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 5px;
+        background: #F4F6FA;
+        border: 1px solid #E3E8F2;
+        font-family: 'Inter', var(--sans);
+        font-weight: 600;
+        font-size: 17px;
+        letter-spacing: -.01em;
+        color: var(--ink);
+        transition: opacity .4s ease, transform .4s ease;
+      }
+      [data-slide="5"] .mc.hi {
+        background: var(--red-soft);
+        border-color: var(--red);
+        color: var(--red);
+        box-shadow: 0 0 0 2px rgba(188, 51, 37, .16);
+      }
+      [data-slide="5"] .mblk:not(.is-shown) .mc { transform: scale(.96); }
+
+      /* arrows */
+      [data-slide="5"] .pa {
+        flex: 0 0 22px;
+        width: 22px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-family: 'Inter', var(--sans);
+        font-size: 21px;
+        font-weight: 600;
+        color: var(--blue);
+      }
+      [data-slide="5"] .pa:not(.is-shown) { transform: translateX(-6px); }
+
+      /* QKV input block */
+      [data-slide="5"] .qkv-row {
+        align-items: flex-start;
+        gap: 8px;
+      }
+      [data-slide="5"] .dl-col {
+        flex: 0 0 auto;
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+        padding-top: 26px;
+      }
+      [data-slide="5"] .dl-head {
+        height: 16px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 10px;
+        font-weight: 600;
+        color: var(--gray-2);
+        white-space: nowrap;
+      }
+      [data-slide="5"] .dl {
+        width: 34px;
+        height: 32px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 6px;
+        background: #fff;
+        border: 1px solid var(--line);
+        font-family: 'Inter', var(--sans);
+        font-weight: 700;
+        font-size: 17px;
+      }
+      [data-slide="5"] .dl.a { color: #0B6AE9; background: #EAF1FE; border-color: #C9DBFC; }
+      [data-slide="5"] .dl.t { color: #0E8F62; background: #E6F5EE; border-color: #BFE3D1; }
+      [data-slide="5"] .dl.g { color: #B86A05; background: #FDF3E3; border-color: #F3DFC0; }
+      [data-slide="5"] .dl.c { color: #BC3325; background: #FBEBE8; border-color: #F0CFC9; }
+      [data-slide="5"] .qkv-mats {
+        display: flex;
+        align-items: flex-start;
+        gap: 10px;
+      }
+      [data-slide="5"] .qm {
+        display: flex;
+        flex-direction: column;
+      }
+      [data-slide="5"] .mname {
+        height: 22px;
+        margin-bottom: 4px;
+        display: flex;
+        align-items: baseline;
+        gap: 5px;
+        font-size: 13px;
+        color: var(--gray);
+        white-space: nowrap;
+      }
+      [data-slide="5"] .mname b {
+        font-family: var(--serif);
+        font-size: 19px;
+        font-weight: 700;
+        color: var(--blue);
+      }
+      [data-slide="5"] .mname span {
+        margin-left: auto;
+        font-family: 'Inter', var(--sans);
+        font-size: 10.5px;
+        color: var(--gray-2);
+      }
+
+      /* Z row sums */
+      [data-slide="5"] .zblk {
+        flex: 0 0 auto;
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+      }
+      [data-slide="5"] .zrows {
+        margin-top: 45px;
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+      }
+      [data-slide="5"] .zrow {
+        height: 32px;
+        padding: 0 10px;
+        display: flex;
+        align-items: center;
+        border-radius: 6px;
+        background: var(--cyan-soft);
+        border: 1px solid #BFE6EA;
+        font-family: 'Inter', var(--sans);
+        font-size: 14.5px;
+        font-weight: 600;
+        color: var(--cyan);
+        white-space: nowrap;
+      }
+
+      /* W heatmap shared container */
       [data-slide="5"] .heat-wrap {
-        padding: 4px;
+        padding: 5px;
         border-radius: 10px;
         background: #fff;
         border: 1.5px solid var(--blue-line);
         box-shadow: 0 4px 12px rgba(11, 106, 233, .12);
       }
-      [data-slide="5"] .heat-grid {
-        display: grid;
-        grid-template-columns: repeat(4, 34px);
-        grid-template-rows: repeat(4, 26px);
-        gap: 2px;
+      [data-slide="5"] .heat-wrap .mc {
+        border-color: rgba(11, 106, 233, .28);
       }
-      [data-slide="5"] .hcell {
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        border-radius: 4px;
-        font-family: 'Inter', var(--sans);
-        font-size: 11px;
-        font-weight: 600;
-        letter-spacing: -.02em;
-      }
-      [data-slide="5"] .dsub {
-        font-size: 12px;
+      [data-slide="5"] .heat-note {
+        margin-top: 4px;
+        font-size: 12.5px;
+        line-height: 1.3;
         color: var(--gray);
-        line-height: 1.1;
+        white-space: nowrap;
       }
-      [data-slide="5"] .arc {
-        position: relative;
-        flex: 0 0 106px;
-        height: 122px;
+      [data-slide="5"] .heat-note b { color: var(--red); font-weight: 600; }
+
+      /* formula */
+      [data-slide="5"] .calc {
+        flex: 0 0 74px;
+        padding: 0 18px;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        gap: 4px;
+        border-radius: 0 12px 12px 0;
+        background: linear-gradient(90deg, #F2F6FF, #fff 70%);
+        border: 1px solid var(--blue-line);
+        border-left: 4px solid var(--blue);
+      }
+      [data-slide="5"] .calc-title {
+        font-size: 13.5px;
+        font-weight: 600;
+        color: var(--blue);
+        letter-spacing: .02em;
+        line-height: 1.2;
+      }
+      [data-slide="5"] .calc-eq {
+        font-family: 'Inter', var(--sans);
+        font-size: 17px;
+        font-weight: 600;
+        color: var(--ink);
+        white-space: nowrap;
+        line-height: 1.25;
+      }
+      [data-slide="5"] .calc-eq b {
+        color: var(--red);
+        font-weight: 700;
+        font-size: 19px;
+      }
+
+      /* bottom note */
+      [data-slide="5"] .pipe-note {
+        flex: 0 0 52px;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 0 16px;
+        border-radius: 12px;
+        background: var(--red-soft);
+        border: 1px solid rgba(188, 51, 37, .28);
+        color: #7A2E24;
+        font-size: 15.5px;
+        line-height: 1.35;
+        white-space: nowrap;
+        overflow: hidden;
+      }
+      [data-slide="5"] .pipe-note b { color: var(--red); font-weight: 700; }
+
+      /* ---------- right dashboard ---------- */
+      [data-slide="5"] .dash {
+        height: 100%;
+        min-height: 0;
+        padding: 18px 20px 16px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        overflow: hidden;
+      }
+      [data-slide="5"] .dash-head {
+        width: 100%;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      [data-slide="5"] .dash-icon {
+        width: 38px;
+        height: 38px;
+        flex: 0 0 auto;
+        border-radius: 10px;
+        background: var(--red-soft);
+        border: 1px solid rgba(188, 51, 37, .3);
         display: flex;
         align-items: center;
         justify-content: center;
+        color: var(--red);
+        font-family: var(--serif);
+        font-weight: 700;
+        font-size: 24px;
       }
-      [data-slide="5"] .arc svg {
+      [data-slide="5"] .dash-title {
+        font-family: var(--serif);
+        font-size: 24px;
+        font-weight: 700;
+        line-height: 1.15;
+        color: var(--ink);
+      }
+      [data-slide="5"] .dash-kicker {
+        margin-left: auto;
+        font-size: 10.5px;
+        font-weight: 600;
+        letter-spacing: .12em;
+        color: var(--gray-2);
+        white-space: nowrap;
+      }
+      [data-slide="5"] .grid-wrap {
+        position: relative;
+        flex: 0 0 auto;
+        width: 320px;
+        height: 320px;
+        margin-top: 14px;
+      }
+      [data-slide="5"] .base-grid,
+      [data-slide="5"] .ov {
         position: absolute;
         inset: 0;
-        width: 100%;
-        height: 100%;
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        grid-template-rows: repeat(4, 1fr);
+        gap: 8px;
       }
-      [data-slide="5"] .arc-txt {
-        position: relative;
-        margin-top: 14px;
-        text-align: center;
-        font-size: 12.5px;
-        line-height: 1.3;
-        color: var(--blue);
-        font-weight: 600;
-      }
-      [data-slide="5"] .arc-txt b {
-        display: block;
-        font-family: var(--serif);
-        font-size: 19px;
-        color: var(--ink);
-      }
-      [data-slide="5"] .hyena-pipe {
-        flex: 1 1 auto;
-        min-width: 0;
-        display: flex;
-        align-items: stretch;
-        gap: 10px;
-      }
-      [data-slide="5"] .pipe-title {
-        flex: 0 0 92px;
-        display: flex;
-        flex-direction: column;
-        justify-content: center;
-        gap: 4px;
-        padding-right: 6px;
-      }
-      [data-slide="5"] .pipe-title .t1 {
-        font-family: var(--serif);
-        font-size: 20px;
-        font-weight: 700;
-        line-height: 1.15;
-        color: var(--ink);
-      }
-      [data-slide="5"] .pipe-title .t2 {
-        font-size: 12px;
-        line-height: 1.3;
-        color: var(--gray);
-      }
-      [data-slide="5"] .hstep {
-        position: relative;
-        flex: 1 1 0;
-        min-width: 0;
-        padding: 10px 12px 9px;
+      [data-slide="5"] .gcell {
         border-radius: 12px;
-        display: flex;
-        flex-direction: column;
-        justify-content: center;
-        gap: 4px;
-        border: 1.5px solid var(--sc-line, var(--blue-line));
-        background: var(--sc-bg, var(--blue-soft));
-      }
-      [data-slide="5"] .hstep .no {
-        align-self: flex-start;
-        display: inline-flex;
-        align-items: center;
-        height: 21px;
-        padding: 0 8px;
-        border-radius: 6px;
-        background: var(--sc, var(--blue));
-        color: #fff;
-        font-family: 'Inter', var(--sans);
-        font-size: 11px;
-        font-weight: 600;
-        letter-spacing: .04em;
-      }
-      [data-slide="5"] .hstep .name {
-        font-size: 18.5px;
-        font-weight: 600;
-        line-height: 1.2;
-        color: var(--ink);
-        white-space: nowrap;
-      }
-      [data-slide="5"] .hstep .op {
-        font-family: 'Inter', var(--sans);
-        font-size: 16px;
-        font-weight: 700;
-        color: var(--sc);
-        white-space: nowrap;
-      }
-      [data-slide="5"] .hstep .desc {
-        font-size: 12.5px;
-        line-height: 1.3;
-        color: var(--gray);
-      }
-      [data-slide="5"] .hstep.c1 { --sc: #0B6AE9; --sc-bg: #EAF1FE; --sc-line: #C9DBFC; }
-      [data-slide="5"] .hstep.c2 { --sc: #0E8F9C; --sc-bg: #E6F6F7; --sc-line: #BFE6EA; }
-      [data-slide="5"] .hstep.c3 { --sc: #0E8F62; --sc-bg: #E6F5EE; --sc-line: #BFE3D1; }
-      [data-slide="5"] .harrow {
-        flex: 0 0 26px;
+        background: #F4F6FA;
+        border: 1.5px solid #D8DEEA;
         display: flex;
         align-items: center;
         justify-content: center;
-        color: var(--cyan);
         font-family: 'Inter', var(--sans);
-        font-size: 22px;
-        font-weight: 700;
-      }
-
-      /* ---------- 2. comparison table ---------- */
-      [data-slide="5"] .cmp {
-        flex: 1 1 auto;
-        min-height: 0;
-        padding: 10px 18px 12px;
-        display: flex;
-        flex-direction: column;
-        gap: 4px;
-        overflow: hidden;
-      }
-      [data-slide="5"] .cmp-head,
-      [data-slide="5"] .tr {
-        display: grid;
-        grid-template-columns: 200px 1fr 1fr;
-        gap: 10px;
-        align-items: stretch;
-      }
-      [data-slide="5"] .cmp-head {
-        flex: 0 0 34px;
-        align-items: center;
         font-size: 14px;
         font-weight: 600;
-        letter-spacing: .02em;
-        color: var(--gray);
+        color: #9AA3B5;
       }
-      [data-slide="5"] .cmp-head .ch {
-        height: 100%;
-        display: flex;
-        align-items: center;
-        gap: 8px;
-        padding: 0 14px;
-        border-radius: 8px;
+      [data-slide="5"] .ov { pointer-events: none; }
+      [data-slide="5"] .ov .oc {
+        border-radius: 12px;
+        opacity: .3;
+        transform: scale(.84);
+        transition: opacity .42s ease, transform .42s cubic-bezier(.2, .8, .2, 1);
+        transition-delay: calc(var(--i) * 32ms);
       }
-      [data-slide="5"] .cmp-head .ch.old {
-        background: var(--red-soft);
-        color: var(--red);
-      }
-      [data-slide="5"] .cmp-head .ch.new {
-        background: var(--cyan-soft);
-        color: var(--cyan);
-      }
-      [data-slide="5"] .cmp-head .ch .dot {
-        width: 9px;
-        height: 9px;
-        border-radius: 50%;
-        background: currentColor;
-      }
-      [data-slide="5"] .tr {
-        flex: 1 1 0;
-        min-height: 0;
-      }
-      [data-slide="5"] .td {
-        display: flex;
-        align-items: center;
-        gap: 9px;
-        padding: 0 14px;
-        border-radius: 9px;
-        font-size: 16px;
-        line-height: 1.25;
-        color: #35415C;
-        min-width: 0;
-      }
-      [data-slide="5"] .td.dim {
-        background: var(--soft);
-        border: 1px solid var(--line);
-        font-weight: 600;
-        color: var(--ink);
-        font-size: 15.5px;
-      }
-      [data-slide="5"] .td.old {
-        background: #FFF7F5;
-        border: 1px solid rgba(188, 51, 37, .22);
-      }
-      [data-slide="5"] .td.new {
-        background: #F4FBFB;
-        border: 1px solid rgba(14, 143, 156, .26);
-      }
-      [data-slide="5"] .td b { color: var(--ink); font-weight: 600; }
-      [data-slide="5"] .mark {
-        flex: 0 0 auto;
-        width: 24px;
-        height: 24px;
-        border-radius: 50%;
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        font-size: 14px;
-        font-weight: 700;
-        color: #fff;
-      }
-      [data-slide="5"] .mark.bad { background: var(--red); }
-      [data-slide="5"] .mark.good { background: var(--cyan); }
-      [data-slide="5"] .formula {
-        font-family: 'Inter', var(--sans);
-        font-size: 19px;
-        font-weight: 700;
-        letter-spacing: -.01em;
-      }
-      [data-slide="5"] .formula.red { color: var(--red); }
-      [data-slide="5"] .formula.cyan { color: var(--cyan); }
-      [data-slide="5"] .tiny {
-        font-size: 12px;
-        color: var(--gray);
-        white-space: nowrap;
-      }
-      [data-slide="5"] .grow-badge {
-        display: inline-flex;
-        align-items: center;
-        gap: 10px;
-        height: 34px;
-        padding: 0 14px 0 10px;
-        border-radius: 8px;
-        font-family: 'Inter', var(--sans);
-        font-size: 19px;
-        font-weight: 700;
-      }
-      [data-slide="5"] .grow-badge.red {
-        background: rgba(188, 51, 37, .1);
-        color: var(--red);
-      }
-      [data-slide="5"] .grow-badge.cyan {
-        background: rgba(14, 143, 156, .1);
-        color: var(--cyan);
-      }
-      [data-slide="5"] .mini-bars {
-        display: inline-flex;
-        align-items: flex-end;
-        gap: 2px;
-        height: 18px;
-      }
-      [data-slide="5"] .mini-bars b {
-        display: block;
-        width: 5px;
-        height: 100%;
-        border-radius: 1px;
-        background: currentColor;
-      }
-      [data-slide="5"] .mini-bars b:nth-child(1) { height: 35%; }
-      [data-slide="5"] .mini-bars b:nth-child(2) { height: 50%; }
-      [data-slide="5"] .mini-bars b:nth-child(3) { height: 70%; }
-      [data-slide="5"] .mini-bars.two b:nth-child(1) { height: 55%; }
-      [data-slide="5"] .mini-bars.two b:nth-child(2) { height: 78%; }
+      [data-slide="5"] .ov.is-shown .oc { opacity: 1; transform: scale(1); }
+      [data-slide="5"] .ov.s1 .oc { background: rgba(245, 158, 11, .28); }
+      [data-slide="5"] .ov.s2 .oc { background: rgba(245, 158, 11, .44); }
+      [data-slide="5"] .ov.s3 .oc { background: rgba(220, 82, 40, .52); }
+      [data-slide="5"] .ov.s4 .oc { background: rgba(188, 51, 37, .66); }
 
-      /* ---------- 3. bottom measured bars ---------- */
-      [data-slide="5"] .bottom {
-        flex: 0 0 238px;
-        display: grid;
-        grid-template-columns: 1fr 348px;
-        gap: 14px;
-      }
-      [data-slide="5"] .bar-card {
-        padding: 12px 20px 14px;
-        display: flex;
-        flex-direction: column;
-        gap: 8px;
-        overflow: hidden;
-      }
-      [data-slide="5"] .bar-head {
-        display: flex;
-        align-items: center;
-        gap: 12px;
-      }
-      [data-slide="5"] .bar-thumb {
-        flex: 0 0 56px;
-        width: 56px;
-        height: 38px;
-        border-radius: 7px;
-        border: 1px solid var(--line);
-        background-image: url('assets/images/p05-compute.jpg');
-      }
-      [data-slide="5"] .bar-title {
+      [data-slide="5"] .dash-eq {
+        margin-top: 10px;
         font-family: var(--serif);
-        font-size: 21px;
         font-weight: 700;
-        line-height: 1.15;
-        color: var(--ink);
-      }
-      [data-slide="5"] .bar-title span {
-        font-family: var(--sans);
-        font-size: 13px;
-        font-weight: 600;
-        color: var(--gray);
-        letter-spacing: .02em;
-        margin-left: 8px;
-      }
-      [data-slide="5"] .bars {
-        flex: 1 1 auto;
-        display: flex;
-        flex-direction: column;
-        justify-content: center;
-        gap: 12px;
-        min-height: 0;
-      }
-      [data-slide="5"] .brow {
-        display: grid;
-        grid-template-columns: 116px 1fr 152px;
-        align-items: center;
-        gap: 12px;
-      }
-      [data-slide="5"] .bname {
-        display: flex;
-        flex-direction: column;
-        gap: 1px;
-        font-size: 16px;
-        font-weight: 600;
-        line-height: 1.15;
-        color: var(--ink);
-      }
-      [data-slide="5"] .bname small {
-        font-size: 11.5px;
-        font-weight: 400;
-        color: var(--gray);
-      }
-      [data-slide="5"] .btrack {
-        position: relative;
-        height: 30px;
-        border-radius: 8px;
-        background: #EEF2F8;
-        border: 1px solid var(--line);
-        overflow: hidden;
-      }
-      [data-slide="5"] .bfill {
-        height: 100%;
-        border-radius: 7px;
-      }
-      [data-slide="5"] .bfill.red {
-        width: 100%;
-        background: linear-gradient(90deg, #D8483A 0%, var(--red) 70%, #9E281C 100%);
-      }
-      [data-slide="5"] .bfill.cyan {
-        width: 1.05%;
-        min-width: 20px;
-        background: linear-gradient(90deg, #18B6C4, var(--cyan));
-        box-shadow: 0 0 0 1.5px rgba(14, 143, 156, .35);
-      }
-      [data-slide="5"] .bval {
-        font-family: 'Inter', var(--sans);
-        font-size: 20px;
-        font-weight: 700;
-        white-space: nowrap;
+        font-size: 36px;
         line-height: 1;
+        letter-spacing: -.01em;
+        color: var(--red);
       }
-      [data-slide="5"] .bval.red { color: var(--red); }
-      [data-slide="5"] .bval.cyan { color: var(--cyan); }
-      [data-slide="5"] .bval small {
-        font-family: var(--sans);
-        font-size: 12px;
-        font-weight: 400;
+      [data-slide="5"] .dash-eq sup { font-size: 62%; }
+      [data-slide="5"] .dash-sub {
+        margin-top: 5px;
+        font-size: 15px;
         color: var(--gray);
-        margin-left: 4px;
       }
-      [data-slide="5"] .badge96 {
+      [data-slide="5"] .dash-sub b { color: var(--ink); font-weight: 600; }
+
+      [data-slide="5"] .alert-box {
+        width: 100%;
+        margin-top: 10px;
+        padding: 9px 14px;
+        border-radius: 12px;
+        background: var(--red-soft);
+        border: 1.5px solid rgba(188, 51, 37, .35);
         display: flex;
         align-items: center;
+        justify-content: space-between;
         gap: 12px;
-        align-self: flex-start;
-        padding: 6px 16px 6px 14px;
-        border-radius: 12px;
-        background: linear-gradient(135deg, #0F1A38, #16307A);
-        color: #fff;
-        box-shadow: 0 8px 20px rgba(15, 26, 56, .22);
       }
-      [data-slide="5"] .badge96 .n {
-        font-family: var(--serif);
-        font-size: 40px;
-        font-weight: 700;
-        line-height: .95;
-        color: #7FE3EC;
-        white-space: nowrap;
-      }
-      [data-slide="5"] .badge96 .n sup {
-        font-size: 55%;
-        color: #fff;
-      }
-      [data-slide="5"] .badge96 .tx {
-        font-size: 15.5px;
+      [data-slide="5"] .alert-box .t {
+        font-size: 17px;
         font-weight: 600;
+        color: var(--red);
         line-height: 1.25;
-        letter-spacing: .02em;
       }
-      [data-slide="5"] .badge96 .tx small {
-        display: block;
-        font-size: 11.5px;
-        font-weight: 400;
-        color: #9DB9FF;
+      [data-slide="5"] .alert-box .s {
+        margin-top: 2px;
+        font-size: 12.5px;
+        color: #8E3A30;
+      }
+      [data-slide="5"] .alert-box .sq {
+        flex: 0 0 auto;
+        font-family: 'Inter', var(--sans);
+        font-size: 25px;
+        font-weight: 700;
+        color: var(--red);
+        white-space: nowrap;
       }
 
-      [data-slide="5"] .khook {
-        padding: 12px 16px;
+      [data-slide="5"] .mini-row {
+        width: 100%;
+        margin-top: 10px;
         display: flex;
-        flex-direction: column;
-        justify-content: center;
-        gap: 9px;
-        overflow: hidden;
+        align-items: center;
+        gap: 16px;
       }
-      [data-slide="5"] .khook-top {
-        display: flex;
-        align-items: baseline;
-        justify-content: space-between;
-        gap: 8px;
-      }
-      [data-slide="5"] .khook-title {
-        font-family: var(--serif);
-        font-size: 19px;
-        font-weight: 700;
-        color: var(--ink);
-        line-height: 1.15;
-      }
-      [data-slide="5"] .khook-top span {
-        font-size: 11px;
-        font-weight: 600;
-        letter-spacing: .1em;
-        color: var(--gray-2);
-      }
-      [data-slide="5"] .mlayers {
-        display: flex;
-        align-items: stretch;
+      [data-slide="5"] .mini-grid {
+        flex: 0 0 auto;
+        width: 148px;
+        height: 148px;
+        display: grid;
+        grid-template-columns: repeat(10, 1fr);
+        grid-template-rows: repeat(10, 1fr);
         gap: 2px;
-        height: 46px;
-        padding: 5px 6px;
-        border-radius: 9px;
-        background: #F7F9FC;
-        border: 1px solid var(--line);
       }
-      [data-slide="5"] .mlayer {
-        flex: 1 1 0;
-        min-width: 0;
-        border-radius: 2px;
-        background: linear-gradient(180deg, #4CC7D1, #0E8F9C);
+      [data-slide="5"] .mcell-mini { border-radius: 2px; display: block; }
+      [data-slide="5"] .mini-text { display: flex; flex-direction: column; gap: 4px; }
+      [data-slide="5"] .mini-text .big {
+        font-family: var(--serif);
+        font-size: 30px;
+        font-weight: 700;
+        line-height: 1.05;
+        color: var(--red);
       }
-      [data-slide="5"] .mlayer.hot {
-        background: linear-gradient(180deg, #FFC165, #F97316 60%, #E85D04);
-        box-shadow: 0 0 0 1px #E85D04;
-      }
-      [data-slide="5"] .khook-eq {
-        font-size: 16.5px;
+      [data-slide="5"] .mini-text .lbl {
+        font-size: 15px;
         font-weight: 600;
         color: var(--ink);
-        line-height: 1.2;
-        white-space: nowrap;
       }
-      [data-slide="5"] .khook-eq b { color: var(--cyan); font-weight: 700; }
-      [data-slide="5"] .khook-eq b.hot { color: #E8730C; }
-      [data-slide="5"] .khook-sub {
-        font-size: 12.5px;
-        color: var(--gray);
+      [data-slide="5"] .mini-text .sub {
+        font-size: 13.5px;
         line-height: 1.35;
+        color: var(--gray);
       }
     `,
     html: `
       <div class="slide-inner">
         <div class="slide-head">
-          <div class="eyebrow">PART 01 · 新模型破局：Hyena 砍掉 L×L 大表</div>
-          <h1 class="slide-title">Hyena 三步砍掉 <span class="hl-red">L×L 大表</span>：不建表，实测 <span class="hl">96 倍算力差距</span></h1>
+          <div class="eyebrow">PART 01 · 现场手算：算力到底花哪了</div>
+          <h1 class="slide-title">4 个碱基、2 维向量：5 步手算，看清 <span class="hl-red">L×L 大表</span>从哪来</h1>
           <div class="premise">
-            承接第 4 页：L = 4 时 Transformer 必须建出 4×4 稠密权重表 —— Hyena 不建表，只用两道长度 4 的门夹一次 FFT 长卷积
+            前提：L = 4（4 个碱基 A/T/G/C）· d<sub>k</sub> = 2（每个碱基 2 个数字）· 缩放因子 1/√2 ≈ 0.7071 —— 按 → 推进 Step 1–5
           </div>
         </div>
 
         <div class="content">
-          <!-- 1. 顶部解构：4×4 稠密矩阵 → 三步轻量化管线 -->
-          <div class="card decon">
-            <div class="decon-left">
-              <div class="dlabel">Transformer 必须建表</div>
-              <div class="heat-wrap" data-shared-id="shared-4x4-heatmap">
-                <div class="heat-grid">${HEAT}</div>
+          <!-- left: matrix pipeline -->
+          <div class="pipe">
+            <div class="step-bar">${STEP_DESC}</div>
+
+            <!-- row 1: QKV -> QK^T -> S -->
+            <div class="card row-card">
+              <div class="mblk qkv" data-step="0">
+                <div class="mcap"><span class="stag blue">Step 0</span>输入投影：Q、K、V 三个 4×2 矩阵</div>
+                <div class="mrow qkv-row">
+                  <div class="dl-col" data-shared-id="shared-dna-tokens">
+                    <div class="dl-head">碱基行</div>
+                    <span class="dl a">A</span>
+                    <span class="dl t">T</span>
+                    <span class="dl g">G</span>
+                    <span class="dl c">C</span>
+                  </div>
+                  <div class="qkv-mats">${qkvMats}</div>
+                </div>
               </div>
-              <div class="dsub">4×4 权重矩阵 W · 稠密 L×L</div>
+
+              <div class="pa" data-step="1">→</div>
+
+              ${mblk(1, 'red', 'Step 1|QKᵀ 两两配对得分（4×4）', `<div class="mx c4">${mkCells(QK, { hot: [1, 2] })}</div>`)}
+
+              <div class="pa" data-step="2">→</div>
+
+              ${mblk(2, 'amber', 'Step 2|÷ √2 ≈ 0.7071 缩放 → S', `<div class="mx c4">${mkCells(S)}</div>`)}
             </div>
 
-            <div class="arc">
-              <svg viewBox="0 0 106 122" fill="none" aria-hidden="true">
-                <path d="M8 106 C 14 44, 54 18, 96 26" stroke="#0E8F9C" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="6 7" data-anim="draw" pathLength="1"/>
-                <path d="M86 18 L99 27 L84 34" stroke="#0E8F9C" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
-              </svg>
-              <div class="arc-txt">解构<b>不建表</b></div>
+            <!-- row 2: E + Z -> W -> Output -->
+            <div class="card row-card">
+              <div class="row-ph">按 → 继续：Step 1 算 QKᵀ → Step 2 缩放 → Step 3 exp → Step 4 权重 W → Step 5 Output</div>
+              <div class="mblk" data-step="3">
+                <div class="mcap"><span class="stag cyan">Step 3</span>逐元素 exp(S) → E</div>
+                <div class="mrow">
+                  <div class="rlabs-pad">${RLAB}</div>
+                  <div class="mcol">${CHS4}<div class="mx c4">${mkCells(E)}</div></div>
+                </div>
+              </div>
+
+              <div class="zblk" data-step="3">
+                <div class="mcap"><span class="stag cyan">Z</span>行和</div>
+                <div class="zrows">
+                  ${Z.map((z, i) => `<span class="zrow">Z<sub>${i + 1}</sub> = ${z}</span>`).join('')}
+                </div>
+              </div>
+
+              <div class="pa" data-step="4">→</div>
+
+              <div class="mblk" data-step="4">
+                <div class="mcap"><span class="stag ink">Step 4</span>每行 ÷ Z → 权重 W（热力图）</div>
+                <div class="mrow">
+                  <div class="rlabs-pad">${RLAB}</div>
+                  <div class="mcol">
+                    ${CHS4}
+                    <div class="heat-wrap" data-shared-id="shared-4x4-heatmap">
+                      <div class="mx c4">${mkCells(W, { cellStyle: heatStyle })}</div>
+                    </div>
+                    <div class="heat-note">附注：接龙时右上角需<b>遮罩</b>，但计算开销已发生</div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="pa" data-step="5">→</div>
+
+              <div class="mblk" data-step="5">
+                <div class="mcap"><span class="stag green">Step 5</span>W × V → Output</div>
+                <div class="mrow">
+                  <div class="rlabs-pad">${RLAB}</div>
+                  <div class="mcol">${CHS2}<div class="mx c2">${mkCells(OUT)}</div></div>
+                </div>
+              </div>
             </div>
 
-            <div class="hyena-pipe">
-              <div class="pipe-title">
-                <span class="t1">Hyena<br>三步管线</span>
-                <span class="t2">同样处理长度 4 的序列</span>
-              </div>
-              <div class="hstep c1" data-anim="rise" style="--d:.15s">
-                <span class="no">STEP 1 · 进场</span>
-                <span class="name">长度 4 进场门控</span>
-                <span class="op">O(L)</span>
-                <span class="desc">逐个元素相乘 · 1 组开关向量</span>
-              </div>
-              <div class="harrow">→</div>
-              <div class="hstep c2" data-anim="rise" style="--d:.3s">
-                <span class="no">STEP 2 · 混合</span>
-                <span class="name">FFT 声学长卷积</span>
-                <span class="op">O(L log L)</span>
-                <span class="desc">按相对距离混响历史信号</span>
-              </div>
-              <div class="harrow">→</div>
-              <div class="hstep c3" data-anim="rise" style="--d:.45s">
-                <span class="no">STEP 3 · 出场</span>
-                <span class="name">长度 4 出场门控</span>
-                <span class="op">O(L)</span>
-                <span class="desc">另一组开关逐个相乘收尾</span>
-              </div>
+            <!-- formula -->
+            <div class="calc" data-step="5">
+              <div class="calc-title">Step 5 · Output₁₁ = W 第一行 × V 第一列</div>
+              <div class="calc-eq">0.2257×1.0 + 0.4265×0.5 + 0.1376×2.0 + 0.2103×(−1.0) = <b>0.5039</b></div>
+            </div>
+
+            <div class="pipe-note">
+              <span>每一步都在和 L² 硬刚：哪怕只有 4 个碱基，也必须实打实建出完整的 L×L 中间矩阵 —— 这就是纯 Transformer 在长序列上算力爆炸的根源。</span>
             </div>
           </div>
 
-          <!-- 2. 结构化对比表 -->
-          <div class="card cmp">
-            <div class="cmp-head">
-              <div>对比维度</div>
-              <div class="ch old"><span class="dot"></span>Transformer · 标准自注意力</div>
-              <div class="ch new"><span class="dot"></span>Hyena · 二阶门控长卷积</div>
-            </div>
-            ${TABLE}
-          </div>
-
-          <!-- 3. 底部实测条形图 + 32 层回扣 -->
-          <div class="bottom">
-            <div class="card bar-card">
-              <div class="bar-head">
-                <div class="bar-thumb img-cover"></div>
-                <div class="bar-title">实测算力账单<span>L = 2048 · D = 512 · 单次乘法次数</span></div>
-              </div>
-              <div class="bars">
-                <div class="brow">
-                  <div class="bname">Transformer<small>标准注意力 L×L</small></div>
-                  <div class="btrack"><div class="bfill red" data-anim="growX" style="--d:.1s"></div></div>
-                  <div class="bval red">约 21 亿次<small>乘法</small></div>
-                </div>
-                <div class="brow">
-                  <div class="bname">Hyena<small>FFT 长卷积</small></div>
-                  <div class="btrack"><div class="bfill cyan" data-anim="growX" style="--d:.25s"></div></div>
-                  <div class="bval cyan">约 2200 万次<small>乘法</small></div>
-                </div>
-              </div>
-              <div class="badge96" data-anim="pop" style="--d:.55s">
-                <span class="n">96<sup>×</sup></span>
-                <span class="tx">倍算力差距<small>21 亿 ÷ 2200 万 ≈ 96</small></span>
-              </div>
+          <!-- right: fixed alarm dashboard -->
+          <div class="card dash">
+            <div class="dash-head">
+              <div class="dash-icon">!</div>
+              <div class="dash-title">L×L 网格膨胀警报器</div>
+              <div class="dash-kicker">L² ALERT</div>
             </div>
 
-            <div class="card khook">
-              <div class="khook-top">
-                <span class="khook-title">回到 32 层分工</span>
-                <span>29 + 3</span>
+            <div class="grid-wrap">
+              <div class="base-grid">
+                ${Array.from({ length: 16 }, (_, i) => `<span class="gcell">${i + 1}</span>`).join('')}
               </div>
-              <div class="mlayers" data-shared-id="shared-32-layers" aria-label="32 层堆叠：29 层 Hyena + 3 层注意力">${LAYERS}</div>
-              <div class="khook-eq">32 层 = <b>29 Hyena</b> + <b class="hot">3 Attention</b></div>
-              <div class="khook-sub">第 8 / 16 / 24 层保留注意力，其余 29 层全走 Hyena 长卷积。</div>
+              ${[1, 2, 3, 4].map(s => `
+                <div class="ov s${s}" data-step="${s}">
+                  ${Array.from({ length: 16 }, (_, i) => `<span class="oc" style="--i:${i}"></span>`).join('')}
+                </div>`).join('')}
+            </div>
+
+            <div class="dash-eq">O(L<sup>2</sup>d)</div>
+            <div class="dash-sub">当前 L = 4 → <b>4 × 4 = 16 格</b>，每步都在填满它</div>
+
+            <div class="alert-box">
+              <div>
+                <div class="t">序列翻 10 倍，格子变 100 倍</div>
+                <div class="s">L×L 随长度平方级膨胀，卡死在 O(L²d)</div>
+              </div>
+              <div class="sq">16 → 100</div>
+            </div>
+
+            <div class="mini-row">
+              <div class="mini-grid">${MINI100}</div>
+              <div class="mini-text">
+                <span class="big">10 × 10 = 100 格</span>
+                <span class="lbl">长度翻 10 倍后的 L×L 表</span>
+                <span class="sub">同样的计算步骤要重复 100 格；<br>序列越长，爆炸越猛。</span>
+              </div>
             </div>
           </div>
         </div>

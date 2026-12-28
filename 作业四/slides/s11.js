@@ -1,624 +1,851 @@
 /* ============================================================
-   Slide 11 · 拆解 3【技术取舍】131k → 8k
+   Slide 11 · 拆解 4【真亮点】1D 序列派打通非编码 RNA
    ============================================================ */
 (() => {
-  const LAYERS_11 = Array.from({ length: 32 }, (_, i) => {
-    const n = i + 1;
-    const hot = (n === 8 || n === 16 || n === 24) ? ' hot' : '';
-    return `<div class="layer${hot}"><span class="ln">${n}</span></div>`;
+  const SEQ = 'ATGCGATCTAGCTGATCGATGCTAGCTAGTCGATCGTAGCTAGCTGA';
+  let flipIdx = 0;
+  const tape = SEQ.split('').map((ch, i) => {
+    if (ch === 'T' && i % 6 === 3) {
+      flipIdx++;
+      return `<span class="base t tu" style="--i:${flipIdx}"><span class="flip"><i class="face t">T</i><i class="face u">U</i></span></span>`;
+    }
+    const cls = ch === 'A' ? 'a' : ch === 'T' ? 't' : ch === 'G' ? 'g' : 'c';
+    return `<span class="base ${cls}">${ch}</span>`;
   }).join('');
 
-  // deterministic pseudo-noise
-  const rnd = (i) => {
-    const v = Math.sin(i * 12.9898 + 4.1414) * 43758.5453;
-    return v - Math.floor(v);
-  };
+  const HAIRPIN = `
+    <svg viewBox="0 0 64 54" aria-hidden="true">
+      <path d="M10 48 C10 35 24 35 24 22 C24 10 40 10 40 22 C40 35 54 35 54 48"
+            fill="none" stroke="#0E8F62" stroke-width="3.4" stroke-linecap="round"/>
+      <path d="M15 46 C15 38 28 38 28 22" fill="none" stroke="#0B6AE9" stroke-width="2" stroke-linecap="round" opacity=".65"/>
+      <path d="M49 46 C49 38 36 38 36 22" fill="none" stroke="#0B6AE9" stroke-width="2" stroke-linecap="round" opacity=".65"/>
+      <g stroke="#0B6AE9" stroke-width="1.6" opacity=".55">
+        <line x1="29" y1="19" x2="35" y2="19"/>
+        <line x1="29" y1="25" x2="35" y2="25"/>
+        <line x1="29" y1="31" x2="35" y2="31"/>
+        <line x1="29" y1="37" x2="35" y2="37"/>
+      </g>
+      <circle cx="10" cy="48" r="3" fill="#0E8F62"/>
+      <circle cx="54" cy="48" r="3" fill="#0E8F62"/>
+    </svg>`;
 
-  // upper 131k: noisy low-contrast background
-  let longPts = [];
-  for (let x = 0; x <= 1200; x += 4) {
-    const y = 80 + (rnd(x * 0.37) - 0.5) * 42 + Math.sin(x / 37) * 10 + Math.sin(x / 13) * 6;
-    longPts.push(`${x},${y.toFixed(1)}`);
-  }
-  const longPath = 'M' + longPts.join(' L');
-
-  // lower 8k: crisp paired peaks inside focus region (x 312–888)
-  let focusPts = [];
-  for (let x = 0; x <= 1200; x += 3) {
-    const p1 = 62 * Math.exp(-Math.pow((x - 455) / 30, 2));
-    const p2 = 54 * Math.exp(-Math.pow((x - 705) / 26, 2));
-    const p3 = 24 * Math.exp(-Math.pow((x - 540) / 20, 2));
-    const p4 = 20 * Math.exp(-Math.pow((x - 835) / 18, 2));
-    const y = 96 - p1 - p2 - p3 - p4 + (rnd(x * 1.7) - 0.5) * 4;
-    focusPts.push(`${x},${y.toFixed(1)}`);
-  }
-  const focusPath = 'M' + focusPts.join(' L');
+  const NOODLE = `
+    <svg viewBox="0 0 104 52" aria-hidden="true">
+      <path d="M5 27 C14 6 23 45 35 24 S52 6 64 27 S83 45 99 21"
+            fill="none" stroke="#C65300" stroke-width="6" stroke-linecap="round"/>
+      <path d="M8 29 C15 14 23 38 34 26 S51 13 63 29 S82 38 96 25"
+            fill="none" stroke="#FFB45C" stroke-width="2" stroke-linecap="round" opacity=".85"/>
+    </svg>`;
 
   DECK.define({
     id: 11,
-    section: 'PART 02 · 拆解 3 技术取舍',
-    title: '为什么模型越做新，一次能看的长度从 13 万缩回 8 千？',
+    section: 'PART 02 · 拆解 4 真亮点',
+    title: '死磕一维字母，意外打通非编码 RNA 死穴',
     steps: 0,
     css: `
       [data-slide="11"] .content {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 296px;
+        gap: 18px;
+      }
+      [data-slide="11"] .lanes {
         display: flex;
         flex-direction: column;
-        gap: 12px;
-      }
-      [data-slide="11"] .top-row {
-        flex: 0 0 152px;
-        display: grid;
-        grid-template-columns: 1fr 252px;
         gap: 14px;
         min-height: 0;
       }
-      [data-slide="11"] .arch-mini {
-        padding: 12px 18px 10px;
+      [data-slide="11"] .lane {
+        padding: 13px 18px 14px;
         display: flex;
         flex-direction: column;
-        gap: 6px;
+        gap: 9px;
         overflow: hidden;
       }
-      [data-slide="11"] .arch-head {
+      [data-slide="11"] .lane.upper {
+        flex: 0 0 338px;
+      }
+      [data-slide="11"] .lane.lower {
+        flex: 1 1 auto;
+        min-height: 0;
+      }
+      [data-slide="11"] .lane-head {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        min-width: 0;
+      }
+      [data-slide="11"] .lane-tag {
+        flex: 0 0 auto;
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        padding: 5px 12px;
+        border-radius: 999px;
+        font-size: 13px;
+        font-weight: 600;
+        letter-spacing: .02em;
+        white-space: nowrap;
+      }
+      [data-slide="11"] .lane-tag.red {
+        background: var(--red-soft);
+        color: var(--red);
+        border: 1px solid rgba(188,51,37,.3);
+      }
+      [data-slide="11"] .lane-tag.green {
+        background: var(--green-soft);
+        color: var(--green);
+        border: 1px solid #BFE3D1;
+      }
+      [data-slide="11"] .lane-title {
+        font-family: var(--serif);
+        font-weight: 700;
+        font-size: 20px;
+        line-height: 1.15;
+        color: var(--ink);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      [data-slide="11"] .lane-title .muted { font-family: var(--sans); font-size: 13px; font-weight: 400; }
+
+      /* ---------- upper lane: 3D school ---------- */
+      [data-slide="11"] .upper-flow {
+        flex: 1 1 auto;
+        min-height: 0;
+        display: grid;
+        grid-template-columns: 214px 62px minmax(0, 1fr);
+        gap: 8px;
+        align-items: stretch;
+      }
+      [data-slide="11"] .demand-node {
+        align-self: center;
+        padding: 14px 15px;
+        border-radius: 12px;
+        background: var(--soft);
+        border: 1.5px solid var(--line);
+        font-size: 15px;
+        line-height: 1.35;
+        color: #35415C;
+      }
+      [data-slide="11"] .demand-node b {
+        display: block;
+        font-family: var(--serif);
+        font-size: 19px;
+        color: var(--ink);
+        margin-bottom: 3px;
+      }
+      [data-slide="11"] .fork-svg {
+        width: 100%;
+        height: 100%;
+        display: block;
+        overflow: visible;
+      }
+      [data-slide="11"] .fork-svg path {
+        fill: none;
+        stroke: #9AA6BA;
+        stroke-width: 2;
+        vector-effect: non-scaling-stroke;
+        stroke-linecap: round;
+      }
+      [data-slide="11"] .fork-svg .ok { stroke: var(--green); }
+      [data-slide="11"] .fork-svg .bad { stroke: var(--red); stroke-dasharray: 6 5; }
+      [data-slide="11"] .branches {
+        display: flex;
+        flex-direction: column;
+        gap: 9px;
+        min-height: 0;
+      }
+      [data-slide="11"] .branch {
+        flex: 1 1 0;
+        min-height: 0;
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+        padding: 8px 12px;
+        border-radius: 11px;
+        border: 1.5px solid var(--line);
+        background: #FCFDFF;
+        overflow: hidden;
+      }
+      [data-slide="11"] .branch.ok {
+        border-color: #BFE3D1;
+        background: linear-gradient(90deg, #F3FBF6, #FFFFFF 65%);
+      }
+      [data-slide="11"] .branch.fail {
+        border-color: rgba(188,51,37,.3);
+        background: linear-gradient(90deg, #FFF7F5, #FFFFFF 62%);
+      }
+      [data-slide="11"] .branch-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        position: relative;
+        z-index: 2;
+      }
+      [data-slide="11"] .branch-head b {
+        font-size: 15.5px;
+        font-weight: 600;
+        color: var(--ink);
+        white-space: nowrap;
+      }
+      [data-slide="11"] .branch-head .pill { font-size: 11.5px; padding: 4px 9px; }
+      [data-slide="11"] .branch-body {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        min-height: 0;
+        position: relative;
+        z-index: 2;
+      }
+      [data-slide="11"] .branch-info {
+        flex: 1 1 auto;
+        min-width: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+      }
+      [data-slide="11"] .branch-desc {
+        font-size: 12.5px;
+        line-height: 1.25;
+        color: #47536C;
+        white-space: nowrap;
+      }
+      [data-slide="11"] .pdb-track {
+        height: 15px;
+        border-radius: 5px;
+        background: #EDF1F7;
+        border: 1px solid var(--line);
+        overflow: hidden;
+      }
+      [data-slide="11"] .pdb-fill {
+        height: 100%;
+        border-radius: 4px;
+      }
+      [data-slide="11"] .branch.ok .pdb-fill {
+        width: 88%;
+        background: linear-gradient(90deg, #0E8F62, #4FC08D);
+      }
+      [data-slide="11"] .branch.fail .pdb-fill {
+        width: 4%;
+        min-width: 6px;
+        background: var(--red);
+      }
+      [data-slide="11"] .branch-meta {
+        font-size: 11.5px;
+        color: var(--gray);
+        white-space: nowrap;
+      }
+      [data-slide="11"] .branch.ok .branch-meta b { color: var(--green); font-weight: 600; }
+      [data-slide="11"] .branch.fail .branch-meta b { color: var(--red); font-weight: 600; }
+      [data-slide="11"] .thumb-3d {
+        flex: 0 0 76px;
+        width: 76px;
+        height: 62px;
+        border-radius: 8px;
+        border: 1px solid var(--line);
+        position: relative;
+        overflow: hidden;
+      }
+      [data-slide="11"] .thumb-3d span {
+        position: absolute;
+        left: 0; right: 0; bottom: 0;
+        padding: 2px 3px;
+        background: rgba(15,26,56,.74);
+        color: #fff;
+        font-size: 7.5px;
+        text-align: center;
+        line-height: 1.2;
+        white-space: nowrap;
+      }
+      [data-slide="11"] .noodle-box {
+        flex: 0 0 104px;
+        width: 104px;
+        height: 46px;
+        border-radius: 8px;
+        background: #FFF4E8;
+        border: 1px dashed rgba(198,83,0,.45);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 2px 4px;
+      }
+      [data-slide="11"] .noodle-box svg { width: 92px; height: 42px; display: block; }
+      [data-slide="11"] .red-wall {
+        position: absolute;
+        right: 0;
+        top: 0;
+        bottom: 0;
+        width: 34px;
+        background:
+          repeating-linear-gradient(135deg, rgba(188,51,37,.9) 0 7px, rgba(188,51,37,.72) 7px 14px);
+        border-left: 2px solid var(--red);
+        z-index: 3;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      [data-slide="11"] .red-wall span {
+        writing-mode: vertical-rl;
+        font-size: 10px;
+        font-weight: 700;
+        color: #fff;
+        letter-spacing: .12em;
+      }
+      [data-slide="11"] .branch.fail {
+        padding-right: 50px;
+      }
+      [data-slide="11"] .probe {
+        position: absolute;
+        right: 38px;
+        top: 6px;
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        padding: 3px 8px;
+        border-radius: 999px;
+        background: var(--red);
+        color: #fff;
+        font-size: 10.5px;
+        font-weight: 600;
+        white-space: nowrap;
+        z-index: 4;
+        box-shadow: 0 3px 10px rgba(188,51,37,.3);
+      }
+      [data-slide="11"].is-active .probe {
+        animation: s11-crash 1.45s cubic-bezier(.3,.7,.3,1) .45s both;
+      }
+      @keyframes s11-crash {
+        0%   { transform: translateX(-26px); opacity: 0; }
+        20%  { opacity: 1; }
+        52%  { transform: translateX(5px); }
+        64%  { transform: translateX(-5px); }
+        78%  { transform: translateX(2px); }
+        100% { transform: translateX(0); opacity: 1; }
+      }
+      [data-slide="11"] .wall-flash {
+        position: absolute;
+        right: 0;
+        top: 0;
+        bottom: 0;
+        width: 74px;
+        background: linear-gradient(270deg, rgba(188,51,37,.22), transparent);
+        z-index: 1;
+        opacity: .8;
+      }
+
+      /* ---------- lower lane: 1D school ---------- */
+      [data-slide="11"] .lower-body {
+        flex: 1 1 auto;
+        min-height: 0;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        gap: 9px;
+      }
+      [data-slide="11"] .seg-row {
+        display: grid;
+        grid-template-columns: 0.9fr 1.15fr 1.25fr;
+        gap: 10px;
+      }
+      [data-slide="11"] .seg {
+        position: relative;
+        padding: 11px 14px 12px;
+        border-radius: 11px;
+        border: 1.5px solid var(--line);
+        background: #fff;
+        display: flex;
+        flex-direction: column;
+        gap: 3px;
+        min-width: 0;
+        overflow: hidden;
+      }
+      [data-slide="11"] .seg::after {
+        content: '';
+        position: absolute;
+        left: 50%;
+        bottom: -7px;
+        width: 1.5px;
+        height: 7px;
+        background: var(--line);
+      }
+      [data-slide="11"] .seg-kicker {
+        font-size: 10.5px;
+        font-weight: 600;
+        letter-spacing: .1em;
+        text-transform: uppercase;
+        color: var(--gray-2);
+      }
+      [data-slide="11"] .seg-name {
+        font-family: var(--serif);
+        font-weight: 700;
+        font-size: 20px;
+        line-height: 1.12;
+        color: var(--ink);
+        white-space: nowrap;
+      }
+      [data-slide="11"] .seg-note {
+        font-size: 11.5px;
+        line-height: 1.25;
+        color: var(--gray);
+        white-space: nowrap;
+      }
+      [data-slide="11"] .seg.normal { background: var(--soft); }
+      [data-slide="11"] .seg.kpi17 {
+        border-color: #C9DBFC;
+        background: linear-gradient(135deg, #EFF5FF, #FFFFFF);
+        flex-direction: row;
+        align-items: center;
+        gap: 10px;
+      }
+      [data-slide="11"] .seg.kpi17 .seg-text {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+        min-width: 0;
+      }
+      [data-slide="11"] .seg.kpi17 .seg-name {
+        font-family: 'Inter', var(--sans);
+        font-size: 19px;
+        color: var(--blue);
+        letter-spacing: .01em;
+      }
+      [data-slide="11"] .seg.kpi17 .badge-x {
+        flex: 0 0 auto;
+        width: 38px;
+        height: 38px;
+        border-radius: 10px;
+        background: var(--blue-soft);
+        border: 1px solid var(--blue-line);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--blue);
+        font-family: var(--serif);
+        font-size: 15px;
+        font-weight: 700;
+        line-height: 1;
+      }
+      [data-slide="11"] .seg.rna {
+        border-color: #BFE3D1;
+        background: linear-gradient(135deg, #ECF9F2, #FFFFFF);
+        flex-direction: row;
+        align-items: center;
+        gap: 10px;
+        padding-right: 12px;
+      }
+      [data-slide="11"] .seg.rna .seg-text {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+        min-width: 0;
+      }
+      [data-slide="11"] .rna-hairpin {
+        flex: 0 0 62px;
+        width: 62px;
+        height: 50px;
+        border-radius: 9px;
+        background: #fff;
+        border: 1px solid #BFE3D1;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      [data-slide="11"] .rna-hairpin svg { width: 52px; height: 44px; display: block; }
+
+      [data-slide="11"] .tape {
+        position: relative;
+        height: 78px;
+        border-radius: 12px;
+        background:
+          linear-gradient(90deg, rgba(11,106,233,.055), rgba(14,143,98,.065)),
+          repeating-linear-gradient(90deg, rgba(15,26,56,.035) 0 1px, transparent 1px 38px);
+        border: 1.5px solid var(--line);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 15px 18px 0;
+        overflow: hidden;
+      }
+      [data-slide="11"] .tape-label {
+        position: absolute;
+        left: 12px;
+        top: 7px;
+        padding: 2px 8px;
+        border-radius: 5px;
+        background: var(--ink);
+        color: #fff;
+        font-size: 9.5px;
+        letter-spacing: .08em;
+        font-weight: 600;
+        z-index: 2;
+        white-space: nowrap;
+      }
+      [data-slide="11"] .base {
+        position: relative;
+        width: 22px;
+        text-align: center;
+        font-family: 'Inter', monospace;
+        font-weight: 700;
+        font-size: 20px;
+        line-height: 1;
+        color: #35415C;
+      }
+      [data-slide="11"] .base.a { color: #0B6AE9; }
+      [data-slide="11"] .base.t { color: #B86A05; }
+      [data-slide="11"] .base.g { color: #0E8F62; }
+      [data-slide="11"] .base.c { color: #BC3325; }
+      [data-slide="11"] .base.tu {
+        perspective: 120px;
+      }
+      [data-slide="11"] .base.tu .flip {
+        position: relative;
+        display: block;
+        width: 100%;
+        height: 24px;
+        transform-style: preserve-3d;
+        transform: rotateX(180deg);
+      }
+      [data-slide="11"].is-active .base.tu .flip {
+        animation: s11-flip 0.85s cubic-bezier(.2,.8,.2,1) both;
+        animation-delay: calc(.9s + var(--i) * 0.11s);
+      }
+      @keyframes s11-flip {
+        from { transform: rotateX(0deg); }
+        to   { transform: rotateX(180deg); }
+      }
+      [data-slide="11"] .base.tu .face {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        backface-visibility: hidden;
+        font-style: normal;
+      }
+      [data-slide="11"] .base.tu .face.t { color: #B86A05; }
+      [data-slide="11"] .base.tu .face.u {
+        color: #0B6AE9;
+        transform: rotateX(180deg);
+        text-shadow: 0 0 10px rgba(11,106,233,.35);
+      }
+
+      [data-slide="11"] .green-lane {
+        border-radius: 12px;
+        background: linear-gradient(90deg, rgba(14,143,98,.09), rgba(14,143,98,.035));
+        border: 1.5px solid #BFE3D1;
+        padding: 14px 16px 15px;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+      [data-slide="11"] .green-track {
+        position: relative;
+        height: 30px;
+        border-radius: 8px;
+        background: #EAF8F1;
+        border: 1px solid #BFE3D1;
+        overflow: hidden;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0 16px;
+      }
+      [data-slide="11"] .green-track .beam {
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        left: -35%;
+        width: 34%;
+        background: linear-gradient(90deg, transparent, rgba(14,143,98,.38), rgba(79,192,141,.6), transparent);
+        animation: s11-flow 2.4s linear infinite;
+        pointer-events: none;
+      }
+      @keyframes s11-flow {
+        from { left: -35%; }
+        to   { left: 105%; }
+      }
+      [data-slide="11"] .green-track .gl {
+        position: relative;
+        z-index: 2;
+        font-size: 12.5px;
+        font-weight: 600;
+        color: var(--green);
+        white-space: nowrap;
+      }
+      [data-slide="11"] .green-foot {
         display: flex;
         align-items: center;
         justify-content: space-between;
         gap: 12px;
       }
-      [data-slide="11"] .arch-title {
-        font-family: var(--serif);
-        font-size: 21px;
-        font-weight: 700;
-        line-height: 1.15;
-        color: var(--ink);
-        white-space: nowrap;
-      }
-      [data-slide="11"] .arch-title b { color: var(--cyan); }
-      [data-slide="11"] .arch-title b.hot { color: #E8730C; }
-      [data-slide="11"] .arch-meta {
+      [data-slide="11"] .green-desc {
         font-size: 13px;
-        color: var(--gray);
-        white-space: nowrap;
+        line-height: 1.3;
+        color: #2F5A48;
       }
-      [data-slide="11"] .layers {
-        flex: 1 1 auto;
-        min-height: 0;
-        display: flex;
-        align-items: stretch;
-        gap: 3px;
-      }
-      [data-slide="11"] .layer {
-        position: relative;
-        flex: 1 1 0;
-        min-width: 0;
-        border-radius: 4px 4px 2px 2px;
-        background: linear-gradient(180deg, #4CC7D1 0%, #0E8F9C 100%);
-        display: flex;
-        align-items: flex-start;
-        justify-content: center;
-        padding-top: 3px;
-        box-shadow: inset 0 0 0 1px rgba(255,255,255,.18);
-      }
-      [data-slide="11"] .layer .ln {
-        font-family: 'Inter', monospace;
-        font-size: 8px;
-        font-weight: 600;
-        color: rgba(255,255,255,.92);
-        padding: 0 2px;
-        border-radius: 3px;
-        background: rgba(15,26,56,.18);
-      }
-      [data-slide="11"] .layer.hot {
-        background: linear-gradient(180deg, #FFC165 0%, #F97316 58%, #E85D04 100%);
-        box-shadow: 0 0 0 1.2px #E85D04, 0 2px 10px rgba(249,115,22,.45);
-        z-index: 1;
-      }
-      [data-slide="11"] .layer.hot .ln {
-        color: #4A2200;
-        font-weight: 700;
-        background: rgba(255,255,255,.6);
-      }
-      [data-slide="11"] .hot-links {
-        flex: 0 0 18px;
-        width: 100%;
-        height: 18px;
-        display: block;
-        overflow: visible;
-      }
-      [data-slide="11"] .hot-links path {
-        stroke: #E8730C;
-        stroke-width: 1.6;
-        fill: none;
-        vector-effect: non-scaling-stroke;
-      }
-      [data-slide="11"] .arch-foot {
-        display: flex;
+      [data-slide="11"] .green-desc b { color: var(--green); font-weight: 600; }
+      [data-slide="11"] .strike-callout {
+        flex: 0 0 auto;
+        display: inline-flex;
         align-items: center;
-        justify-content: space-between;
-        gap: 10px;
-        font-size: 12.5px;
-        line-height: 1.2;
-        color: var(--gray);
+        gap: 7px;
+        padding: 7px 14px;
+        border-radius: 9px;
+        background: linear-gradient(135deg, #0E8F62, #16A874);
+        color: #fff;
+        font-family: var(--serif);
+        font-size: 19px;
+        font-weight: 700;
+        letter-spacing: .01em;
         white-space: nowrap;
+        box-shadow: 0 6px 16px rgba(14,143,98,.25);
       }
-      [data-slide="11"] .arch-foot b { color: #C65300; font-weight: 600; }
-      [data-slide="11"] .arch-foot .cy { color: var(--cyan); font-weight: 600; }
+
+      /* ---------- right column ---------- */
+      [data-slide="11"] .side {
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+        min-height: 0;
+      }
       [data-slide="11"] .topic-card {
+        flex: 0 0 128px;
         position: relative;
         display: flex;
         flex-direction: column;
         justify-content: center;
-        gap: 6px;
+        gap: 5px;
         padding: 14px 18px;
         border-radius: 14px;
-        background: linear-gradient(135deg, #FFF7EA 0%, #FDF0DC 100%);
-        border: 1.5px solid #E9C892;
+        background: linear-gradient(135deg, #EAF9F2, #F7FEFB);
+        border: 1.5px solid #BFE3D1;
         overflow: hidden;
       }
       [data-slide="11"] .topic-card::before {
         content: '';
         position: absolute;
-        left: 0;
-        top: 0;
-        bottom: 0;
+        left: 0; top: 0; bottom: 0;
         width: 5px;
-        background: #E8730C;
+        background: var(--green);
       }
       [data-slide="11"] .topic-kicker {
         font-size: 11.5px;
         font-weight: 600;
         letter-spacing: .14em;
         text-transform: uppercase;
-        color: #B86A05;
+        color: var(--green);
       }
       [data-slide="11"] .topic-title {
         font-family: var(--serif);
         font-weight: 700;
-        font-size: 25px;
-        line-height: 1.15;
-        color: #7A4400;
+        font-size: 27px;
+        line-height: 1.1;
+        color: #0B5E41;
       }
       [data-slide="11"] .topic-sub {
-        font-size: 13px;
+        font-size: 12.5px;
         line-height: 1.35;
-        color: #8A5A1E;
+        color: #356250;
       }
-
-      /* ---------- waveforms ---------- */
-      [data-slide="11"] .wave-card {
-        flex: 1 1 auto;
+      [data-slide="11"] .photo-card {
+        position: relative;
+        flex: 1 1 250px;
         min-height: 0;
-        padding: 14px 20px;
-        display: flex;
-        flex-direction: column;
-        gap: 12px;
+        border-radius: 14px;
         overflow: hidden;
+        border: 1px solid var(--line);
+        background-color: #14203C;
+        background-image: linear-gradient(180deg, rgba(15,26,56,.05), rgba(15,26,56,.68)), url('assets/images/p12-alphafold.jpg');
+        background-size: cover;
+        background-position: center;
       }
-      [data-slide="11"] .wave-row {
-        flex: 1 1 0;
-        min-height: 0;
-        display: grid;
-        grid-template-columns: 236px 1fr;
-        gap: 16px;
-        align-items: stretch;
+      [data-slide="11"] .photo-card .ph-cap {
+        position: absolute;
+        left: 14px;
+        right: 14px;
+        bottom: 12px;
+        color: #fff;
       }
-      [data-slide="11"] .wave-row + .wave-row {
-        padding-top: 12px;
-        border-top: 1px dashed var(--line);
+      [data-slide="11"] .photo-card .ph-cap b {
+        display: block;
+        font-family: var(--serif);
+        font-size: 18px;
+        line-height: 1.2;
+        margin-bottom: 3px;
       }
-      [data-slide="11"] .wave-label {
-        display: flex;
-        flex-direction: column;
-        justify-content: center;
-        gap: 6px;
-        min-width: 0;
+      [data-slide="11"] .photo-card .ph-cap span {
+        font-size: 10.5px;
+        color: rgba(255,255,255,.72);
+        line-height: 1.3;
+        display: block;
       }
-      [data-slide="11"] .wave-tag {
-        align-self: flex-start;
-        display: inline-flex;
-        align-items: center;
-        gap: 6px;
-        padding: 4px 10px;
-        border-radius: 999px;
-        font-size: 12px;
+      [data-slide="11"] .photo-card .ph-tag {
+        position: absolute;
+        left: 12px;
+        top: 12px;
+        padding: 4px 9px;
+        border-radius: 6px;
+        background: rgba(15,26,56,.72);
+        border: 1px solid rgba(255,255,255,.18);
+        color: #FFD28A;
+        font-size: 10.5px;
         font-weight: 600;
         letter-spacing: .04em;
       }
-      [data-slide="11"] .wave-row.long .wave-tag {
-        background: var(--red-soft);
-        color: var(--red);
-        border: 1px solid rgba(188,51,37,.28);
-      }
-      [data-slide="11"] .wave-row.focus .wave-tag {
-        background: var(--blue-soft);
-        color: var(--blue);
-        border: 1px solid var(--blue-line);
-      }
-      [data-slide="11"] .wave-title {
-        font-family: var(--serif);
-        font-weight: 700;
-        font-size: 26px;
-        line-height: 1.15;
-        color: var(--ink);
-      }
-      [data-slide="11"] .wave-desc {
-        font-size: 14px;
-        line-height: 1.42;
-        color: #47536C;
-      }
-      [data-slide="11"] .wave-desc b { font-weight: 600; color: var(--ink); }
-      [data-slide="11"] .wave-row.long .wave-desc b { color: var(--red); }
-      [data-slide="11"] .wave-row.focus .wave-desc b { color: var(--blue); }
-      [data-slide="11"] .conclusion {
-        align-self: flex-start;
-        margin-top: 2px;
-        display: inline-flex;
-        align-items: center;
-        gap: 7px;
-        padding: 6px 12px;
-        border-radius: 8px;
-        background: var(--green-soft);
-        border: 1px solid #BFE3D1;
-        color: var(--green);
-        font-size: 14px;
-        font-weight: 600;
-        white-space: nowrap;
-      }
-      [data-slide="11"] .graph {
-        position: relative;
-        min-width: 0;
-        min-height: 0;
+      [data-slide="11"] .side-note {
+        flex: 0 0 auto;
+        padding: 12px 14px;
         border-radius: 12px;
-        border: 1px solid var(--line);
-        background:
-          linear-gradient(180deg, rgba(244,246,250,.85), rgba(255,255,255,.9));
-        overflow: hidden;
-      }
-      [data-slide="11"] .graph svg {
-        position: absolute;
-        inset: 0;
-        width: 100%;
-        height: 100%;
-        display: block;
-      }
-      [data-slide="11"] .graph .gridline {
-        stroke: rgba(15,26,56,.07);
-        stroke-width: 1;
-        vector-effect: non-scaling-stroke;
-      }
-      [data-slide="11"] .long .wave-svg {
-        filter: blur(1.4px) saturate(.55);
-        opacity: .62;
-      }
-      [data-slide="11"].is-active .long .wave-svg {
-        animation: s11-blur 1.5s cubic-bezier(.2,.8,.2,1) .1s both;
-      }
-      @keyframes s11-blur {
-        from { filter: blur(0) saturate(1); opacity: .95; }
-        to   { filter: blur(1.4px) saturate(.55); opacity: .62; }
-      }
-      [data-slide="11"] .long .noise {
-        fill: none;
-        stroke: #98A3B8;
-        stroke-width: 1.1;
-        vector-effect: non-scaling-stroke;
-      }
-      [data-slide="11"] .long .pull {
-        stroke: #E8730C;
-        stroke-width: 1.4;
-        stroke-dasharray: 5 4;
-        opacity: .7;
-        vector-effect: non-scaling-stroke;
-      }
-      [data-slide="11"] .long .pull-label {
-        font-family: 'Inter', monospace;
-        font-size: 11px;
-        font-weight: 600;
-        fill: #C65300;
-      }
-      [data-slide="11"] .focus .wave-bg {
-        fill: rgba(11,106,233,.035);
-      }
-      [data-slide="11"] .focus .signal {
-        fill: none;
-        stroke: url(#s11-grad);
-        stroke-width: 2.4;
-        stroke-linejoin: round;
-        stroke-linecap: round;
-        vector-effect: non-scaling-stroke;
-      }
-      [data-slide="11"] .focus .peak-dot {
-        fill: #0E8F62;
-      }
-      [data-slide="11"] .focus .peak-label {
-        font-family: 'Inter', var(--sans);
-        font-size: 11px;
-        font-weight: 600;
-        fill: #0E8F62;
-      }
-      [data-slide="11"] .focus-frame {
-        position: absolute;
-        left: 26%;
-        top: 9%;
-        width: 48%;
-        height: 82%;
-        border-radius: 10px;
-        border: 2.5px solid var(--blue);
-        background: rgba(11,106,233,.055);
-        box-shadow: 0 0 0 4px rgba(11,106,233,.10);
-        pointer-events: none;
-      }
-      [data-slide="11"].is-active .focus-frame {
-        animation: s11-frame 1.15s cubic-bezier(.22,.8,.24,1) .35s both;
-      }
-      @keyframes s11-frame {
-        from { left: 10%; width: 80%; opacity: .2; transform: scaleY(1.08); }
-        to   { left: 26%; width: 48%; opacity: 1; transform: scaleY(1); }
-      }
-      [data-slide="11"] .focus-frame .ff-label {
-        position: absolute;
-        left: 10px;
-        top: 7px;
-        padding: 4px 9px;
-        border-radius: 6px;
-        background: var(--blue);
-        color: #fff;
-        font-size: 11.5px;
-        font-weight: 600;
-        letter-spacing: .02em;
-        white-space: nowrap;
-      }
-      [data-slide="11"] .long-note {
-        position: absolute;
-        right: 12px;
-        top: 9px;
-        padding: 4px 10px;
-        border-radius: 6px;
-        background: rgba(188,51,37,.09);
-        border: 1px solid rgba(188,51,37,.24);
-        color: var(--red);
-        font-size: 11.5px;
-        font-weight: 600;
-        white-space: nowrap;
-      }
-
-      /* ---------- bottom ruler ---------- */
-      [data-slide="11"] .ruler-mini {
-        flex: 0 0 108px;
-        padding: 10px 18px;
-        display: flex;
-        flex-direction: column;
-        justify-content: center;
-        gap: 6px;
-        overflow: hidden;
-      }
-      [data-slide="11"] .rm-head {
-        display: flex;
-        align-items: baseline;
-        justify-content: space-between;
-        gap: 12px;
-      }
-      [data-slide="11"] .rm-title {
-        font-family: var(--serif);
-        font-size: 19px;
-        font-weight: 700;
-        color: var(--ink);
-        line-height: 1.1;
-      }
-      [data-slide="11"] .rm-sub {
+        background: var(--amber-soft);
+        border: 1px solid #F0D6A8;
         font-size: 12.5px;
-        color: var(--gray);
-        white-space: nowrap;
+        line-height: 1.45;
+        color: #6E470F;
       }
-      [data-slide="11"] .rm-row {
-        display: flex;
-        align-items: center;
-        gap: 10px;
-        height: 28px;
-      }
-      [data-slide="11"] .rm-tag {
-        flex: 0 0 76px;
-        width: 76px;
-        height: 24px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        border-radius: 6px;
-        font-family: var(--serif);
-        font-weight: 700;
-        font-size: 14px;
-      }
-      [data-slide="11"] .rm-tag.red {
-        background: var(--red-soft);
-        color: var(--red);
-        border: 1px solid rgba(188,51,37,.28);
-      }
-      [data-slide="11"] .rm-tag.blue {
-        background: var(--blue-soft);
-        color: var(--blue);
-        border: 1px solid var(--blue-line);
-      }
-      [data-slide="11"] .rm-track {
-        position: relative;
-        flex: 1 1 auto;
-        height: 24px;
-        border-radius: 6px;
-        background: #F0F3F9;
-        border: 1px solid var(--line);
-      }
-      [data-slide="11"] .rm-bar.old {
-        width: 100%;
-        height: 100%;
-        border-radius: 5px;
-        background: linear-gradient(90deg, rgba(188,51,37,.9), rgba(188,51,37,.55));
-        display: flex;
-        align-items: center;
-        justify-content: flex-end;
-        padding: 0 12px;
-        color: #fff;
-        font-size: 12.5px;
-        font-weight: 600;
-        white-space: nowrap;
-      }
-      [data-slide="11"] .rm-bar.new {
-        width: 6.6%;
-        min-width: 24px;
-        height: 100%;
-        border-radius: 5px;
-        background: linear-gradient(90deg, #0B6AE9, #4D9AF5);
-      }
-      [data-slide="11"] .rm-newlabels {
-        position: absolute;
-        left: calc(6.6% + 14px);
-        top: 50%;
-        transform: translateY(-50%);
-        display: flex;
-        align-items: center;
-        gap: 8px;
-        white-space: nowrap;
-      }
-      [data-slide="11"] .rm-newlabels .big {
-        font-size: 13px;
-        font-weight: 600;
-        color: var(--blue);
-      }
-      [data-slide="11"] .rm-newlabels .plus {
-        display: inline-flex;
-        align-items: center;
-        height: 20px;
-        padding: 0 9px;
-        border-radius: 999px;
-        background: var(--green-soft);
-        border: 1px solid #BFE3D1;
-        color: var(--green);
-        font-size: 11.5px;
-        font-weight: 600;
-      }
-      [data-slide="11"].is-active .rm-bar.new {
-        animation: s11-shrink .95s cubic-bezier(.22,.8,.24,1) .75s both;
-      }
-      @keyframes s11-shrink {
-        from { width: 100%; opacity: .35; }
-        to   { width: 6.6%; opacity: 1; }
-      }
+      [data-slide="11"] .side-note b { color: #9A5B00; font-weight: 600; }
     `,
     html: `
       <div class="slide-inner">
         <div class="slide-head">
-          <div class="eyebrow">PART 02 · 拆解 3【技术取舍】</div>
-          <h1 class="slide-title">模型越做越新，能一次看的长度为何从 <span class="hl-red">13 万</span> 缩回 <span class="hl">8 千</span>？</h1>
+          <div class="eyebrow">PART 02 · 拆解 4【真亮点】</div>
+          <h1 class="slide-title">不看立体结构、只死磕一维字母，意外打通<span class="hl-green">非编码 RNA 死穴</span></h1>
           <div class="premise">
-            上页说它靠的是“邻居挨得近” —— <b>那模型自己一次能看多远？</b>第 3 页埋下伏笔：初代能看 131k，Evo 1.5 反而<b>刻意缩回 8k</b>。因为 32 层里只有 3 层注意力，窗口太长，配套信号就被噪音稀释了。
+            拆解 1 泼了冷水：它只是条件剪枝 —— <b>但整个工程里也有一处不靠剪枝、反而意外打赢的：</b>不看立体结构、只死磕一维字母，结果连非编码 RNA 也一并造出来了。
           </div>
         </div>
 
         <div class="content">
-          <!-- 顶部：缩小版 32 层架构 + 主题块 -->
-          <div class="top-row">
-            <div class="card arch-mini">
-              <div class="arch-head">
-                <div class="arch-title">32 层混合架构：<b>29 层 Hyena 广播</b> + <b class="hot">3 层 Transformer 私聊</b></div>
-                <div class="arch-meta">总参数 7B · 90% / 10%</div>
+          <div class="lanes">
+            <!-- 上赛道：传统 3D 结构派 -->
+            <div class="card lane upper">
+              <div class="lane-head">
+                <span class="lane-tag red">上赛道 · 传统 3D 结构派</span>
+                <span class="lane-title">AlphaFold / RFdiffusion：先造刚性 3D 外壳，再反推序列</span>
               </div>
-              <div class="layers" data-shared-id="shared-32-layers">${LAYERS_11}</div>
-              <svg class="hot-links" viewBox="0 0 1000 18" preserveAspectRatio="none" aria-hidden="true">
-                <path d="M234 0 L234 18 M484 0 L484 18 M734 0 L734 18"/>
-              </svg>
-              <div class="arch-foot">
-                <span><b>第 8 / 16 / 24 层</b> = 全部 3 层 Transformer 注意力，负责跨距离精确抓细节</span>
-                <span class="cy">其余 29 层 = Hyena 长卷积 · 按距离衰减混响</span>
-              </div>
-            </div>
-
-            <div class="topic-card" data-shared-id="shared-topic-3">
-              <div class="topic-kicker">TOPIC 03 · 拆解 3</div>
-              <div class="topic-title">技术取舍</div>
-              <div class="topic-sub">超长窗口驾驭不住 → 退回 8k 舒适区，再加量喂 +50% 训练数据</div>
-            </div>
-          </div>
-
-          <!-- 中部：上下两条波形图 -->
-          <div class="card wave-card">
-            <div class="wave-row long">
-              <div class="wave-label">
-                <span class="wave-tag">上轨 · 131k 长窗口</span>
-                <div class="wave-title">131,000 字母长轴</div>
-                <div class="wave-desc">轴拉得极宽，真正能精准拉拽的只有 <b>3 根细线</b>；邻居配套的强信号被背景杂波摊平淹没。</div>
-                <span class="pill pill-red" style="align-self:flex-start;font-size:12.5px;">类比 1M 长文本 LLM 注意力涣散</span>
-              </div>
-              <div class="graph">
-                <svg viewBox="0 0 1200 160" preserveAspectRatio="none" aria-hidden="true">
-                  <defs>
-                    <linearGradient id="s11-grad" x1="0" y1="1" x2="0" y2="0">
-                      <stop offset="0%" stop-color="#0B6AE9"/>
-                      <stop offset="55%" stop-color="#0E8F9C"/>
-                      <stop offset="100%" stop-color="#0E8F62"/>
-                    </linearGradient>
-                  </defs>
-                  <line class="gridline" x1="0" y1="40" x2="1200" y2="40"/>
-                  <line class="gridline" x1="0" y1="80" x2="1200" y2="80"/>
-                  <line class="gridline" x1="0" y1="120" x2="1200" y2="120"/>
-                  <line class="gridline" x1="300" y1="0" x2="300" y2="160"/>
-                  <line class="gridline" x1="600" y1="0" x2="600" y2="160"/>
-                  <line class="gridline" x1="900" y1="0" x2="900" y2="160"/>
-                  <path class="wave-svg noise" d="${longPath}"/>
-                  <line class="pull" x1="234" y1="8" x2="234" y2="152"/>
-                  <line class="pull" x1="484" y1="8" x2="484" y2="152"/>
-                  <line class="pull" x1="734" y1="8" x2="734" y2="152"/>
-                  <text class="pull-label" x="240" y="22">T8</text>
-                  <text class="pull-label" x="490" y="22">T16</text>
-                  <text class="pull-label" x="740" y="22">T24</text>
+              <div class="upper-flow">
+                <div class="demand-node">
+                  <b>输入需求</b>
+                  造一个能干活的全新功能分子
+                </div>
+                <svg class="fork-svg" viewBox="0 0 62 220" preserveAspectRatio="none" aria-hidden="true">
+                  <path class="ok" d="M2 110 C26 110 28 55 60 55"/>
+                  <path class="bad" d="M2 110 C26 110 28 165 60 165"/>
                 </svg>
-                <div class="long-note">3 层注意力顾不过来 13 万字母</div>
+                <div class="branches">
+                  <div class="branch ok">
+                    <div class="branch-head">
+                      <b>分支 1 · 刚性蛋白</b>
+                      <span class="pill pill-green">✔ 通行</span>
+                    </div>
+                    <div class="branch-body">
+                      <div class="branch-info">
+                        <div class="branch-desc">三维结构稳定，人类已攒下几十万条 PDB 数据</div>
+                        <div class="pdb-track"><div class="pdb-fill" data-anim="growX" style="--d:.35s"></div></div>
+                        <div class="branch-meta">PDB 结构数据：<b>几十万条 ✔</b></div>
+                      </div>
+                      <div class="thumb-3d img-cover" style="background-image:url('assets/images/p12-alphafold.jpg')">
+                        <span>图源 Wikimedia Commons</span>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="branch fail">
+                    <div class="wall-flash"></div>
+                    <div class="branch-head">
+                      <b>分支 2 · 非编码 RNA</b>
+                      <span class="pill pill-red">✕ 撞墙</span>
+                    </div>
+                    <div class="branch-body">
+                      <div class="branch-info">
+                        <div class="branch-desc">像煮熟的面条，形状不稳定 · 3D 结构数据几乎为零</div>
+                        <div class="pdb-track"><div class="pdb-fill" data-anim="growX" style="--d:.55s"></div></div>
+                        <div class="branch-meta">实验 3D 结构：<b>几乎为零 ✕</b></div>
+                      </div>
+                      <div class="noodle-box">${NOODLE}</div>
+                    </div>
+                    <span class="probe">3D 派 → 撞停</span>
+                    <div class="red-wall"><span>红墙</span></div>
+                  </div>
+                </div>
               </div>
             </div>
 
-            <div class="wave-row focus">
-              <div class="wave-label">
-                <span class="wave-tag">下轨 · 8k 聚焦窗口</span>
-                <div class="wave-title">局部 8,000 碱基</div>
-                <div class="wave-desc">取景框直接框住局部窗口，配套信号尖峰立刻挺立清晰。</div>
-                <div class="conclusion">✓ 务实的工程妥协</div>
+            <!-- 下赛道：Evo 1D 序列派 -->
+            <div class="card lane lower">
+              <div class="lane-head">
+                <span class="lane-tag green">下赛道 · Evo 1D 序列派</span>
+                <span class="lane-title">丢掉 3D 外壳：全部摊平在同一条 1D 字母带上</span>
               </div>
-              <div class="graph">
-                <svg viewBox="0 0 1200 160" preserveAspectRatio="none" aria-hidden="true">
-                  <rect class="wave-bg" x="0" y="0" width="1200" height="160"/>
-                  <line class="gridline" x1="0" y1="40" x2="1200" y2="40"/>
-                  <line class="gridline" x1="0" y1="80" x2="1200" y2="80"/>
-                  <line class="gridline" x1="0" y1="120" x2="1200" y2="120"/>
-                  <path class="signal" d="${focusPath}"/>
-                  <circle class="peak-dot" cx="455" cy="34" r="4"/>
-                  <circle class="peak-dot" cx="705" cy="42" r="4"/>
-                  <text class="peak-label" x="468" y="28">邻居配套信号 · 清晰</text>
-                </svg>
-                <div class="focus-frame">
-                  <span class="ff-label">取景框 · 局部 8,000 碱基</span>
+              <div class="lower-body">
+                <div class="seg-row">
+                  <div class="seg normal">
+                    <span class="seg-kicker">种子 A</span>
+                    <span class="seg-name">普通蛋白</span>
+                    <span class="seg-note">天然配套基因片段</span>
+                  </div>
+
+                  <div class="seg kpi17" data-shared-id="shared-kpi-17">
+                    <span class="badge-x">Acr</span>
+                    <div class="seg-text">
+                      <span class="seg-kicker">怪蛋白 · 意外收获</span>
+                      <span class="seg-name">EvoAcr1/2</span>
+                      <span class="seg-note">AlphaFold 算成乱麻，活菌里照样管用</span>
+                    </div>
+                  </div>
+
+                  <div class="seg rna">
+                    <div class="rna-hairpin" data-shared-id="shared-kpi-rna">${HAIRPIN}</div>
+                    <div class="seg-text">
+                      <span class="seg-kicker">非编码 RNA · 打通死穴</span>
+                      <span class="seg-name">EvoAT6</span>
+                      <span class="seg-note">软塌塌的 RNA 也照样接龙成功</span>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="tape">
+                  <span class="tape-label">1D 字母带 · DNA / RNA 平起平坐 · T 自动翻转成 U</span>
+                  ${tape}
+                </div>
+
+                <div class="green-lane">
+                  <div class="green-track">
+                    <span class="beam"></span>
+                    <span class="gl">普通蛋白 ✔</span>
+                    <span class="gl">怪蛋白 EvoAcr1/2 ✔</span>
+                    <span class="gl">非编码 RNA EvoAT6 ✔</span>
+                  </div>
+                  <div class="green-foot">
+                    <div class="green-desc">
+                      只要都是<b>一维字母串</b>，同一套模型就能一路绿灯：<b>编码蛋白、AlphaFold 看不懂的怪蛋白、非编码 RNA 全部包圆</b>。
+                    </div>
+                    <span class="strike-callout">漂亮的降维打击</span>
+                  </div>
                 </div>
               </div>
             </div>
           </div>
 
-          <!-- 底部：131k → 8k 刻度尺 -->
-          <div class="card ruler-mini" data-shared-id="shared-8k-ruler">
-            <div class="rm-head">
-              <span class="rm-title">上下文窗口收缩尺</span>
-              <span class="rm-sub">Evo 1 的 131k → Evo 1.5 的 8k：守住局部舒适区，换取更稳的配套信号</span>
+          <!-- 右侧栏：主题块 + 配图 + 注释 -->
+          <div class="side">
+            <div class="topic-card" data-shared-id="shared-topic-4">
+              <div class="topic-kicker">TOPIC 04 · 拆解 4</div>
+              <div class="topic-title">真亮点</div>
+              <div class="topic-sub">抛弃 3D 结构、回归 1D 字母：反而绕开了非编码 RNA 的结构死穴</div>
             </div>
-            <div class="rm-row">
-              <div class="rm-tag red">Evo 1</div>
-              <div class="rm-track">
-                <div class="rm-bar old">131,000 字母 · 131k</div>
+
+            <div class="photo-card">
+              <span class="ph-tag">3D 结构派的地盘</span>
+              <div class="ph-cap">
+                <b>刚性蛋白 · 几十万 PDB 结构</b>
+                <span>图源：Wikimedia Commons · 3D 结构数据充足，才是 3D 派通行证</span>
               </div>
             </div>
-            <div class="rm-row">
-              <div class="rm-tag blue">Evo 1.5</div>
-              <div class="rm-track">
-                <div class="rm-bar new"></div>
-                <div class="rm-newlabels">
-                  <span class="big">8,192 字母 / 8k</span>
-                  <span class="plus">+50% 训练数据</span>
-                </div>
-              </div>
+
+            <div class="side-note">
+              <b>死穴在哪：</b>非编码 RNA 像煮熟的面条一样软塌塌，全球实验 3D 结构少得可怜；只认 3D 的 AI 在这里直接“失明”。
             </div>
           </div>
         </div>
