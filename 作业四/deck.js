@@ -1,6 +1,6 @@
 /* ============================================================
    作业四 · 演示引擎
-   - 20 slides, 1920x1080 stage, auto-fit viewport
+   - 22 slides, 1920x1080 stage, auto-fit viewport
    - Keyboard: -> / Space / PageDown = next (or next step)
               <- / PageUp = previous (or previous step)
               Home / End, F = fullscreen
@@ -23,7 +23,7 @@ const DECK = {
 };
 
 (function () {
-  const TOTAL = 20;
+  const TOTAL = 22;
   const state = {
     current: 1,
     step: 0,

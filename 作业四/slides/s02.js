@@ -1,499 +1,516 @@
 /* ============================================================
-   Slide 02 · 一句话破题 + Evo 1.5 模型家底
+   Slide 02 · 论文问题：只给一段碱基，能续写出有功能的新基因吗？
    ============================================================ */
 DECK.define({
   id: 2,
-  section: 'PART 01 · 他们做出了什么',
-  title: '只靠 1D 接龙，写出能干活的新基因',
+  section: 'PART 01 · 论文问题',
+  title: '不看 3D、不做微调：只给一段碱基，能续写出有功能的新基因吗？',
   steps: 0,
   css: `
-    [data-slide="2"] .flow-strip {
-      display: flex;
-      align-items: center;
-      gap: 16px;
-      height: 84px;
-      padding: 0 18px;
-      border: 1px solid var(--line);
-      border-radius: 14px;
-      background: #fff;
-      box-shadow: var(--shadow-sm);
-    }
-    [data-slide="2"] .flow-node {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      height: 54px;
-      padding: 0 16px;
-      border-radius: 10px;
-      font-size: 18px;
-      font-weight: 600;
-      white-space: nowrap;
-    }
-    [data-slide="2"] .flow-node.dna {
-      background: var(--soft);
-      border: 1px solid var(--line);
-      color: var(--ink);
-      min-width: 330px;
-    }
-    [data-slide="2"] .flow-node.gene {
-      background: var(--green-soft);
-      border: 1px solid #BFE3D1;
-      color: var(--green);
-      font-size: 20px;
-    }
-    [data-slide="2"] .flow-arrow {
-      flex: 1 1 auto;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 4px;
-      color: var(--gray);
-      font-size: 13px;
-      position: relative;
-      min-width: 220px;
-    }
-    [data-slide="2"] .flow-arrow .line {
-      position: relative;
-      width: 100%;
-      height: 2px;
-      background: var(--blue);
-      border-radius: 2px;
-    }
-    [data-slide="2"] .flow-arrow .line::after {
-      content: '';
-      position: absolute;
-      right: -1px;
-      top: -5px;
-      border-left: 10px solid var(--blue);
-      border-top: 6px solid transparent;
-      border-bottom: 6px solid transparent;
-    }
-    [data-slide="2"] .flow-arrow .lbl {
-      font-weight: 600;
-      color: var(--blue);
-      letter-spacing: .01em;
-    }
-    [data-slide="2"] .flow-strip .pill {
-      margin-left: auto;
-      flex: 0 0 auto;
-    }
-    [data-slide="2"] .two-col {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 24px;
-      margin-top: 18px;
-      height: calc(100% - 102px);
-    }
-    [data-slide="2"] .panel {
-      position: relative;
-      padding: 22px 26px 20px;
-      overflow: hidden;
-    }
-    [data-slide="2"] .panel-head {
+    [data-slide="2"] .head-top {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
+      gap: 20px;
     }
-    [data-slide="2"] .panel-title {
-      font-family: var(--serif);
-      font-weight: 700;
-      font-size: 26px;
-      line-height: 1.2;
-      color: var(--ink);
-    }
-    [data-slide="2"] .panel-kicker {
-      font-size: 12px;
-      font-weight: 600;
-      letter-spacing: .14em;
-      text-transform: uppercase;
-      color: var(--gray-2);
-    }
-    /* ---------- left: base model ---------- */
-    [data-slide="2"] .base-wrap {
-      position: relative;
-      margin-top: 16px;
-      height: 258px;
-    }
-    [data-slide="2"] .model-core {
-      position: absolute;
-      left: 50%;
-      top: 50%;
-      transform: translate(-50%, -50%);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 3px;
-      width: 290px;
-      height: 118px;
-      border-radius: 18px;
-      background: linear-gradient(135deg, #0F1A38, #1B2B74);
-      color: #fff;
-      box-shadow: 0 16px 32px rgba(15, 26, 56, .25);
-      z-index: 3;
-    }
-    [data-slide="2"] .model-core .name {
-      font-family: var(--serif);
-      font-weight: 700;
-      font-size: 30px;
-      letter-spacing: .01em;
-    }
-    [data-slide="2"] .model-core .sub {
-      font-size: 14px;
-      color: #9DB9FF;
-      letter-spacing: .06em;
-      font-weight: 400;
-    }
-    [data-slide="2"] .cap-node {
-      position: absolute;
-      width: 246px;
-      padding: 12px 14px;
-      border-radius: 12px;
-      font-size: 16px;
-      line-height: 1.3;
-      font-weight: 600;
-      text-align: center;
-      background: #fff;
-      border: 1.5px solid var(--line);
-      color: var(--gray-2);
-    }
-    [data-slide="2"] .cap-node.locked {
-      border-style: dashed;
-      background: #F8F9FC;
-      text-decoration: line-through;
-      text-decoration-color: rgba(138, 147, 166, .7);
-    }
-    [data-slide="2"] .cap-node.locked .x {
-      display: inline-block;
-      margin-left: 6px;
-      color: var(--red);
-      font-weight: 700;
-      text-decoration: none;
-    }
-    [data-slide="2"] .cap-node.lit {
-      border-color: var(--green);
-      background: var(--green-soft);
-      color: var(--green);
-      box-shadow: 0 0 0 4px rgba(14, 143, 98, .12);
-    }
-    [data-slide="2"] .cap-tl { left: 18px; top: 0; }
-    [data-slide="2"] .cap-tr { right: 18px; top: 0; }
-    [data-slide="2"] .cap-bl { left: 18px; bottom: 0; }
-    [data-slide="2"] .cap-br { right: 18px; bottom: 0; }
-    [data-slide="2"] .cap-mid {
-      left: 50%;
-      top: 0;
-      transform: translateX(-50%);
-    }
-    [data-slide="2"] .base-foot {
-      margin-top: 12px;
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      padding: 12px 14px;
-      border-radius: 10px;
-      background: var(--soft);
-      font-size: 16px;
-      color: #35415C;
-      line-height: 1.4;
-    }
-    [data-slide="2"] .base-foot b { color: var(--ink); font-weight: 600; }
-    [data-slide="2"] .base-quote {
-      margin-top: 12px;
-      font-size: 15px;
-      color: var(--gray);
-      line-height: 1.5;
-    }
-    /* ---------- right: data funnel ---------- */
-    [data-slide="2"] .data-wrap {
-      margin-top: 14px;
-      display: grid;
-      grid-template-columns: 1fr 208px;
-      gap: 14px;
-      height: 292px;
-    }
-    [data-slide="2"] .funnel {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-    [data-slide="2"] .funnel-keep {
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      gap: 8px;
-      padding: 14px 18px;
-      border-radius: 14px;
-      background: linear-gradient(135deg, rgba(14,143,156,.11), rgba(14,143,98,.10));
-      border: 1.5px solid rgba(14, 143, 98, .35);
-    }
-    [data-slide="2"] .funnel-keep .lbl {
-      font-size: 13px;
-      font-weight: 600;
-      letter-spacing: .12em;
-      color: var(--green);
-      text-transform: uppercase;
-    }
-    [data-slide="2"] .keep-row {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      font-size: 19px;
-      font-weight: 600;
-      color: var(--ink);
-    }
-    [data-slide="2"] .keep-row .num {
-      font-family: var(--serif);
-      font-size: 34px;
-      font-weight: 700;
-      color: var(--green);
-      min-width: 120px;
-    }
-    [data-slide="2"] .keep-row .desc { font-weight: 400; color: #35415C; font-size: 16px; }
-    [data-slide="2"] .microbe-bar {
-      display: flex;
-      height: 30px;
-      border-radius: 8px;
-      overflow: hidden;
-      background: #E9EEF6;
-    }
-    [data-slide="2"] .microbe-bar .seg-b {
-      width: 68%;
-      background: linear-gradient(90deg, #0E8F9C, #12A7A0);
-      display: flex;
-      align-items: center;
-      padding-left: 10px;
-      color: #fff;
-      font-size: 12px;
-      font-weight: 600;
-      letter-spacing: .02em;
-    }
-    [data-slide="2"] .microbe-bar .seg-p {
-      width: 32%;
-      background: linear-gradient(90deg, #0E8F62, #44B384);
-      display: flex;
-      align-items: center;
-      padding-left: 10px;
-      color: #fff;
-      font-size: 12px;
-      font-weight: 600;
-      white-space: nowrap;
-    }
-    [data-slide="2"] .funnel-drop {
-      display: flex;
-      align-items: center;
-      gap: 14px;
-      padding: 13px 18px;
-      border-radius: 14px;
-      background: var(--red-soft);
-      border: 1.5px dashed rgba(188, 51, 37, .42);
-      color: var(--red);
-    }
-    [data-slide="2"] .funnel-drop .icon {
-      width: 34px;
-      height: 34px;
-      border-radius: 50%;
-      border: 2px solid var(--red);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 20px;
-      font-weight: 700;
-      flex: 0 0 auto;
-    }
-    [data-slide="2"] .funnel-drop .t {
-      font-size: 17px;
-      font-weight: 600;
-      line-height: 1.3;
-    }
-    [data-slide="2"] .funnel-drop .d {
-      font-size: 13px;
-      color: #8E3A30;
-      font-weight: 400;
-      margin-top: 2px;
-    }
-    [data-slide="2"] .data-imgs {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-    [data-slide="2"] .data-img {
-      position: relative;
-      flex: 1;
-      border-radius: 12px;
-      overflow: hidden;
-      border: 1px solid var(--line);
-    }
-    [data-slide="2"] .data-img.bact { background-image: url('assets/images/p02-bacteria.jpg'); }
-    [data-slide="2"] .data-img.phage { background-image: url('assets/images/p02-phage.jpg'); }
-    [data-slide="2"] .data-img span {
-      position: absolute;
-      left: 8px;
-      bottom: 8px;
-      padding: 4px 8px;
-      border-radius: 6px;
-      background: rgba(15, 26, 56, .82);
-      color: #fff;
-      font-size: 12px;
-      font-weight: 600;
-      letter-spacing: .02em;
-    }
-    [data-slide="2"] .data-note {
-      margin-top: 12px;
-      display: flex;
-      align-items: flex-start;
-      gap: 10px;
-      font-size: 15px;
-      line-height: 1.45;
-      color: #35415C;
-      padding: 11px 14px;
-      border-radius: 10px;
-      background: var(--blue-soft);
-      border: 1px solid var(--blue-line);
-    }
-    [data-slide="2"] .data-note b { color: var(--blue); font-weight: 600; }
-    [data-slide="2"] .head-pill {
-      display: flex;
-      justify-content: flex-end;
-      margin-top: -64px;
-      pointer-events: none;
-    }
-    [data-slide="2"] .mini-cite {
+    [data-slide="2"] .paper-pill {
       display: inline-flex;
       align-items: center;
       gap: 8px;
-      padding: 8px 14px;
+      padding: 8px 15px;
       border-radius: 999px;
       border: 1px solid var(--blue-line);
-      background: var(--blue-soft);
+      background: #EFF5FF;
       color: var(--navy);
       font-size: 13px;
       font-weight: 600;
-      letter-spacing: .02em;
-    }
-    [data-slide="2"] .input-stream {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      padding: 0 12px;
-      height: 54px;
-      border-radius: 10px;
-      background: #fff;
-      border: 1px solid var(--line);
-    }
-    [data-slide="2"] .input-stream .seq {
-      font-family: 'Inter', monospace;
-      font-size: 19px;
-      font-weight: 600;
-      letter-spacing: .08em;
-      color: var(--ink);
+      letter-spacing: .01em;
       white-space: nowrap;
     }
-    [data-slide="2"] .input-stream .seq b { color: var(--blue); }
+    [data-slide="2"] .paper-pill .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--blue);
+      flex: 0 0 auto;
+    }
+    [data-slide="2"] .paper-pill .sep { color: var(--gray-2); }
+    [data-slide="2"] .paper-pill .venue { color: var(--blue); }
+
+    [data-slide="2"] .content {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    [data-slide="2"] .q-flow {
+      flex: 1 1 auto;
+      min-height: 0;
+      padding: 20px 24px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      overflow: hidden;
+    }
+    [data-slide="2"] .flow-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    [data-slide="2"] .flow-title {
+      font-family: var(--serif);
+      font-weight: 700;
+      font-size: 24px;
+      line-height: 1.2;
+      color: var(--ink);
+    }
+    [data-slide="2"] .flow-title b { color: var(--blue); }
+    [data-slide="2"] .flow-sub {
+      font-size: 14px;
+      color: var(--gray);
+      white-space: nowrap;
+    }
+    [data-slide="2"] .flow-track {
+      flex: 1 1 auto;
+      min-height: 0;
+      display: grid;
+      grid-template-columns: 1.08fr 48px 1fr 48px 1fr 48px 1fr;
+      align-items: stretch;
+      gap: 0;
+    }
+    [data-slide="2"] .stage {
+      min-width: 0;
+      padding: 18px 18px 16px;
+      border-radius: 14px;
+      border: 1.5px solid var(--line);
+      background: #fff;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      overflow: hidden;
+    }
+    [data-slide="2"] .stage.input {
+      background: #F8FAFF;
+      border-color: var(--blue-line);
+    }
+    [data-slide="2"] .stage.model {
+      background: linear-gradient(145deg, #0F1A38, #1B2B74);
+      border-color: #1B2B74;
+      color: #fff;
+      box-shadow: 0 12px 26px rgba(15, 26, 56, .20);
+    }
+    [data-slide="2"] .stage.output {
+      background: #F4FBF7;
+      border-color: #BFE3D1;
+    }
+    [data-slide="2"] .stage.verify {
+      background: #FFF7EC;
+      border-color: #EED3A8;
+    }
+    [data-slide="2"] .st-top {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+    [data-slide="2"] .st-no {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: var(--blue-soft);
+      color: var(--blue);
+      font-family: var(--serif);
+      font-weight: 700;
+      font-size: 17px;
+      flex: 0 0 auto;
+    }
+    [data-slide="2"] .stage.model .st-no { background: rgba(110, 168, 255, .22); color: #B9D4FF; }
+    [data-slide="2"] .stage.output .st-no { background: var(--green-soft); color: var(--green); }
+    [data-slide="2"] .stage.verify .st-no { background: var(--amber-soft); color: var(--amber); }
+    [data-slide="2"] .st-kicker {
+      font-size: 12.5px;
+      font-weight: 600;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      color: var(--gray-2);
+      white-space: nowrap;
+    }
+    [data-slide="2"] .stage.model .st-kicker { color: #8DB7FF; }
+    [data-slide="2"] .st-title {
+      font-family: var(--serif);
+      font-weight: 700;
+      font-size: 25px;
+      line-height: 1.18;
+      color: var(--ink);
+    }
+    [data-slide="2"] .stage.model .st-title { color: #fff; }
+    [data-slide="2"] .st-desc {
+      font-size: 14.5px;
+      line-height: 1.45;
+      color: #4B5770;
+    }
+    [data-slide="2"] .stage.model .st-desc { color: #C7D5F5; }
+
+    /* input DNA sequence bar — shared element */
+    [data-slide="2"] .input-dna {
+      margin-top: auto;
+      padding: 12px 14px;
+      border-radius: 11px;
+      background: #fff;
+      border: 1.5px solid var(--blue-line);
+      box-shadow: 0 4px 12px rgba(11, 106, 233, .08);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    [data-slide="2"] .input-dna .seq-label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11.5px;
+      font-weight: 600;
+      letter-spacing: .08em;
+      color: var(--gray-2);
+      text-transform: uppercase;
+    }
+    [data-slide="2"] .input-dna .seq-label b { color: var(--blue); }
+    [data-slide="2"] .seq-bases {
+      display: flex;
+      gap: 4px;
+      align-items: center;
+    }
+    [data-slide="2"] .seq-bases i {
+      font-style: normal;
+      width: 28px;
+      height: 32px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 7px;
+      font-family: 'Inter', monospace;
+      font-weight: 700;
+      font-size: 17px;
+    }
+    [data-slide="2"] .seq-bases i.a { color: #0B6AE9; background: #EAF1FE; border: 1px solid #C9DBFC; }
+    [data-slide="2"] .seq-bases i.t { color: #0E8F62; background: #E6F5EE; border: 1px solid #BFE3D1; }
+    [data-slide="2"] .seq-bases i.g { color: #B86A05; background: #FDF3E3; border: 1px solid #F3DFC0; }
+    [data-slide="2"] .seq-bases i.c { color: #BC3325; background: #FBEBE8; border: 1px solid #F0CFC9; }
+    [data-slide="2"] .seq-bases .cont {
+      white-space: nowrap;
+      margin-left: 2px;
+      color: var(--blue);
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: .12em;
+    }
+
+    [data-slide="2"] .model-core {
+      margin-top: auto;
+      padding: 14px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, .09);
+      border: 1px solid rgba(141, 183, 255, .30);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    [data-slide="2"] .model-core .big {
+      font-family: var(--serif);
+      font-weight: 700;
+      font-size: 30px;
+      line-height: 1.05;
+      color: #fff;
+    }
+    [data-slide="2"] .model-core .sub {
+      font-size: 12.5px;
+      color: #9DB9FF;
+      letter-spacing: .04em;
+    }
+
+    [data-slide="2"] .output-dna {
+      margin-top: auto;
+      padding: 12px 14px;
+      border-radius: 11px;
+      background: #fff;
+      border: 1.5px solid #BFE3D1;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    [data-slide="2"] .output-dna .seq-label {
+      font-size: 11.5px;
+      font-weight: 600;
+      letter-spacing: .08em;
+      color: var(--green);
+      text-transform: uppercase;
+    }
+    [data-slide="2"] .out-bases {
+      font-family: 'Inter', monospace;
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: .12em;
+      color: var(--green);
+      white-space: nowrap;
+    }
+    [data-slide="2"] .out-bases span { color: var(--gray-2); }
+
+    [data-slide="2"] .verify-visual {
+      margin-top: auto;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 11px;
+      background: #fff;
+      border: 1.5px solid #EED3A8;
+    }
+    [data-slide="2"] .verify-visual svg { width: 42px; height: 42px; flex: 0 0 auto; color: var(--amber); }
+    [data-slide="2"] .verify-visual .vv-text {
+      font-size: 13px;
+      line-height: 1.35;
+      color: #6B4A17;
+      font-weight: 600;
+    }
+    [data-slide="2"] .verify-visual .vv-text span { display: block; font-weight: 400; color: #8A6A3C; font-size: 12px; margin-top: 2px; }
+
+    [data-slide="2"] .flow-arrow {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--blue);
+      font-size: 24px;
+      font-weight: 700;
+    }
+    [data-slide="2"] .flow-foot {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 9px 14px;
+      border-radius: 10px;
+      background: var(--soft);
+      border: 1px solid var(--line);
+      font-size: 14.5px;
+      line-height: 1.35;
+      color: #35415C;
+    }
+    [data-slide="2"] .flow-foot b { color: var(--ink); font-weight: 600; }
+    [data-slide="2"] .flow-foot .tag {
+      flex: 0 0 auto;
+      display: inline-flex;
+      align-items: center;
+      height: 26px;
+      padding: 0 10px;
+      border-radius: 999px;
+      background: var(--blue);
+      color: #fff;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: .04em;
+    }
+
+    /* bottom constraints */
+    [data-slide="2"] .constraints {
+      flex: 0 0 246px;
+      min-height: 0;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr) 1.08fr;
+      gap: 16px;
+    }
+    [data-slide="2"] .con-card {
+      padding: 20px 22px;
+      border-radius: 16px;
+      border: 1px solid var(--line);
+      background: #fff;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      overflow: hidden;
+    }
+    [data-slide="2"] .con-card .no {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: var(--red-soft);
+      border: 1px solid rgba(188, 51, 37, .24);
+      color: var(--red);
+      font-family: var(--serif);
+      font-weight: 700;
+      font-size: 20px;
+      flex: 0 0 auto;
+    }
+    [data-slide="2"] .con-card .ct {
+      font-family: var(--serif);
+      font-weight: 700;
+      font-size: 24px;
+      line-height: 1.15;
+      color: var(--ink);
+    }
+    [data-slide="2"] .con-card .cd {
+      font-size: 15px;
+      line-height: 1.5;
+      color: #4B5770;
+    }
+    [data-slide="2"] .con-card .cd b { color: var(--ink); font-weight: 600; }
+    [data-slide="2"] .only-card {
+      padding: 20px 22px;
+      border-radius: 16px;
+      background: linear-gradient(140deg, #0F1A38, #1B2B74);
+      color: #fff;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: 0 12px 26px rgba(15, 26, 56, .20);
+      overflow: hidden;
+    }
+    [data-slide="2"] .only-card .ok {
+      display: inline-flex;
+      align-items: center;
+      align-self: flex-start;
+      gap: 7px;
+      height: 28px;
+      padding: 0 11px;
+      border-radius: 999px;
+      background: rgba(110, 168, 255, .22);
+      border: 1px solid rgba(141, 183, 255, .4);
+      color: #B9D4FF;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: .06em;
+    }
+    [data-slide="2"] .only-card .ot {
+      font-family: var(--serif);
+      font-weight: 700;
+      font-size: 27px;
+      line-height: 1.16;
+      color: #fff;
+    }
+    [data-slide="2"] .only-card .od {
+      font-size: 14.5px;
+      line-height: 1.45;
+      color: #C7D5F5;
+    }
+    [data-slide="2"] .only-card .od b { color: #fff; font-weight: 600; }
   `,
   html: `
     <div class="slide-inner">
       <div class="slide-head">
-        <div class="eyebrow">PART 01 · 原团队到底做出了什么</div>
-        <h1 class="slide-title">只靠 1D 接龙，写出能在活细菌里干活的<strong class="hl">全新基因</strong></h1>
+        <div class="head-top">
+          <div class="eyebrow">PART 01 · 论文问题</div>
+          <div class="paper-pill" data-shared-id="shared-paper-pill">
+            <span class="dot"></span>
+            <span>Nature 649, 749–758 (2026)</span>
+            <span class="sep">·</span>
+            <span class="venue">Evo 1.5</span>
+            <span class="sep">·</span>
+            <span>2025-11-19 在线</span>
+            <span class="sep">·</span>
+            <span>Stanford &amp; Arc Institute</span>
+          </div>
+        </div>
+        <h1 class="slide-title">只给一段碱基序列，能续写出<span class="hl">有功能的新基因</span>吗？</h1>
         <div class="premise">
-          不微调 · 无 3D 结构输入 · 不做自然语言指令对齐 —— 只给一段已知 DNA，让模型往下续写
+          论文问题：不依赖 3D 结构、不做任务微调，仅凭已知 DNA 上下文让模型往下续写，再把候选序列送进活细菌验证功能。
         </div>
       </div>
 
       <div class="content">
-        <div class="head-pill">
-          <span class="mini-cite" data-shared-id="shared-subtitle-pill">Nature 649 (2026) · 2025-11 在线 · Evo 1.5 · Stanford &amp; Arc Institute</span>
-        </div>
-
-        <div class="flow-strip">
-          <div class="flow-node dna">
-            <span style="font-size: 14px; color: var(--gray); font-weight: 400;">已知上下文</span>
-            <span class="input-stream" data-shared-id="shared-dna-ribbon" style="border:none; height:auto; padding:0;">
-              <span class="seq"><b>A</b>T<b>G</b>C<b>G</b>A<b>T</b>A<b>C</b>T<b>G</b>A<b>C</b>G<b>T</b>C</span>
-            </span>
-          </div>
-          <div class="flow-arrow">
-            <span class="line" data-anim="growX"></span>
-            <span class="lbl">只靠接龙猜下一个字母 · 无 3D · 无微调</span>
-          </div>
-          <div class="flow-node gene" data-anim="pop" style="--d:.55s">
-            <span>全新的活体功能基因</span>
-          </div>
-          <span class="pill pill-blue">Evo 1.5</span>
-        </div>
-
-        <div class="two-col">
-          <!-- LEFT: base model -->
-          <div class="card panel">
-            <div class="panel-head">
-              <div class="panel-title">毛坯 Base 模型：只会猜下一个字母</div>
-              <div class="panel-kicker">MODEL STATE</div>
-            </div>
-            <div class="base-wrap">
-              <div class="cap-node lit cap-mid" data-anim="pulse">预训练：猜下一个 A / T / C / G</div>
-              <div class="cap-node locked cap-tl"><span>指令微调 SFT</span><span class="x">✕</span></div>
-              <div class="cap-node locked cap-tr"><span>强化学习 RL</span><span class="x">✕</span></div>
-              <div class="cap-node locked cap-bl"><span>3D 结构输入</span><span class="x">✕</span></div>
-              <div class="cap-node locked cap-br"><span>特定任务微调</span><span class="x">✕</span></div>
-              <div class="model-core" data-shared-id="shared-base-node">
-                <div class="name">Evo 1.5</div>
-                <div class="sub">BASE MODEL · 7B · 1D DNA</div>
-              </div>
-            </div>
-            <div class="base-foot">
-              <span class="badge-num" style="width:34px;height:34px;font-size:17px;border-radius:9px;">1</span>
-              <span>只教了一件事：<b>看到前面一串 A/T/C/G，猜下一个是什么</b>。</span>
-            </div>
-            <div class="base-quote">
-              它没听过人类指令，没有针对某类蛋白“开小灶”，也没见过任何蛋白质的立体长相。
-            </div>
+        <div class="card q-flow">
+          <div class="flow-head">
+            <div class="flow-title">论文要回答的核心问题：<b>只看一维字母，能不能写出真能干活的新基因？</b></div>
+            <div class="flow-sub">输入序列 → 模型 → 输出序列 → 功能验证</div>
           </div>
 
-          <!-- RIGHT: data funnel -->
-          <div class="card panel">
-            <div class="panel-head">
-              <div class="panel-title">训练数据：只读微生物的 1D 序列</div>
-              <div class="panel-kicker">TRAINING CORPUS</div>
-            </div>
-            <div class="data-wrap">
-              <div class="funnel">
-                <div class="funnel-keep" data-shared-id="shared-microbe-bar">
-                  <div class="lbl">保留 · 纯 1D 序列</div>
-                  <div class="keep-row">
-                    <span class="num">8 万</span>
-                    <span>种细菌与古菌</span>
-                    <span class="desc">完整基因组</span>
-                  </div>
-                  <div class="keep-row">
-                    <span class="num">200 万+</span>
-                    <span>噬菌体 / 质粒</span>
-                    <span class="desc">专门感染细菌的病毒与质粒</span>
-                  </div>
-                  <div class="microbe-bar">
-                    <div class="seg-b">细菌与古菌</div>
-                    <div class="seg-p">噬菌体 / 质粒</div>
-                  </div>
-                </div>
-                <div class="funnel-drop" data-anim="rise" style="--d:.25s">
-                  <span class="icon">✕</span>
-                  <div>
-                    <div class="t">感染人类 / 动植物的病毒</div>
-                    <div class="d">数据清洗时刻意剔除，出于生物安全考虑</div>
-                  </div>
+          <div class="flow-track">
+            <div class="stage input">
+              <div class="st-top"><span class="st-no">1</span><span class="st-kicker">INPUT · 已知上下文</span></div>
+              <div class="st-title">一段已知功能的 DNA</div>
+              <div class="st-desc">从公开基因数据库取一段研究明白的功能基因，当作题干。</div>
+              <div class="input-dna" data-shared-id="shared-dna-ribbon" aria-label="输入 DNA 序列条">
+                <div class="seq-label"><span>已知 DNA 序列</span><b>5′ → 3′</b></div>
+                <div class="seq-bases">
+                  <i class="a">A</i><i class="t">T</i><i class="g">G</i><i class="c">C</i><i class="g">G</i><i class="a">A</i><i class="t">T</i><i class="a">A</i>
+                  <span class="cont">→ 续写</span>
                 </div>
               </div>
-              <div class="data-imgs">
-                <div class="data-img img-cover bact"><span>细菌 · 8 万种</span></div>
-                <div class="data-img img-cover phage"><span>噬菌体 · 200 万+</span></div>
+            </div>
+
+            <div class="flow-arrow" aria-hidden="true">→</div>
+
+            <div class="stage model">
+              <div class="st-top"><span class="st-no">2</span><span class="st-kicker">MODEL · Evo 1.5</span></div>
+              <div class="st-title">Evo 1.5 往下续写</div>
+              <div class="st-desc">只学过“看到前面一串 A/T/C/G，猜下一个字母”，不看 3D 立体结构。</div>
+              <div class="model-core">
+                <span class="big">Evo 1.5</span>
+                <span class="sub">BASE MODEL · 8K CONTEXT · 1D DNA</span>
               </div>
             </div>
-            <div class="data-note">
-              <span class="pill pill-blue" style="flex:0 0 auto;">安全剔除</span>
-              <span>模型只读过<b>微生物世界</b>的 DNA；人类与动植物病毒序列在训练前就被移除。</span>
+
+            <div class="flow-arrow" aria-hidden="true">→</div>
+
+            <div class="stage output">
+              <div class="st-top"><span class="st-no">3</span><span class="st-kicker">OUTPUT · 新序列</span></div>
+              <div class="st-title">续写出全新 DNA</div>
+              <div class="st-desc">一次生成成千上万条后续序列，再筛掉长度不对、中途出现终止符号的候选。</div>
+              <div class="output-dna">
+                <div class="seq-label">De novo 候选序列</div>
+                <div class="out-bases">ATGCGTACGTTAGCC<span> ···</span></div>
+              </div>
             </div>
+
+            <div class="flow-arrow" aria-hidden="true">→</div>
+
+            <div class="stage verify">
+              <div class="st-top"><span class="st-no">4</span><span class="st-kicker">VERIFY · 湿实验</span></div>
+              <div class="st-title">塞进活细菌测功能</div>
+              <div class="st-desc">把候选序列合成真 DNA，导入大肠杆菌，看它是否真的管用。</div>
+              <div class="verify-visual">
+                <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <circle cx="24" cy="25" r="16"/>
+                  <circle cx="24" cy="25" r="10" opacity=".5"/>
+                  <circle cx="19" cy="22" r="2.1" fill="currentColor" stroke="none"/>
+                  <circle cx="28" cy="19" r="1.6" fill="currentColor" stroke="none"/>
+                  <circle cx="27" cy="30" r="2.2" fill="currentColor" stroke="none"/>
+                  <circle cx="18" cy="30" r="1.5" fill="currentColor" stroke="none"/>
+                </svg>
+                <div class="vv-text">活细菌功能验证<span>只有真管用，才算回答了问题</span></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="flow-foot">
+            <span class="tag">一句话</span>
+            <span>不看 3D 结构，只输入一段碱基序列，就能<b>续写下一段有功能的碱基序列</b>——这是论文全篇要回答的问题。</span>
+          </div>
+        </div>
+
+        <div class="constraints">
+          <div class="con-card">
+            <span class="no">✕</span>
+            <div class="ct">不看 3D 结构</div>
+            <div class="cd">模型从头到尾<b>没见过任何蛋白质立体长相</b>，只读一维 DNA 字母串。</div>
+          </div>
+          <div class="con-card">
+            <span class="no">✕</span>
+            <div class="ct">不做指令微调</div>
+            <div class="cd">不是 ChatGPT 式对话模型，<b>听不懂人类指令</b>，只做“猜下一个字母”。</div>
+          </div>
+          <div class="con-card">
+            <span class="no">✕</span>
+            <div class="ct">不做任务微调</div>
+            <div class="cd">没有针对某类蛋白“开小灶”，也<b>没拿特定任务去专门微调</b>。</div>
+          </div>
+          <div class="only-card">
+            <span class="ok">唯一会做的事</span>
+            <div class="ot">看到前面的 A/T/C/G，猜下一个是什么</div>
+            <div class="od">只做完<b>预训练</b>的毛坯 Base 模型：靠已知基因作为上下文，把瞎猜范围缩小。</div>
           </div>
         </div>
       </div>

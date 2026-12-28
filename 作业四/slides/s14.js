@@ -1,389 +1,618 @@
 /* ============================================================
-   Slide 14 · 三代架构拆开看：29+3 与 9+9+9+5
+   Slide 14 · 主线 Result 3：抗 CRISPR（论文事实）
    ============================================================ */
 (() => {
-  const mk = (n, typeFn) => Array.from({ length: n }, (_, i) => {
-    const t = typeFn(i);
-    return `<span class="abar ${t}" style="--i:${i}" title="Layer ${i + 1}: ${t}"></span>`;
+  const cells = Array.from({ length: 100 }, (_, i) => {
+    const active = i < 17;
+    return `<span class="wf-cell ${active ? 'on' : 'off'}"></span>`;
   }).join('');
 
-  const evo1 = mk(32, i => [8, 16, 24].includes(i) ? 'attn' : 'hyena');
+  const acrChips = [1, 2, 3, 4, 5].map(n => `<span class="pill pill-blue">EvoAcr${n}</span>`).join('');
 
-  const se7 = [0,4,7,11,14,18,21,25,28];
-  const mr7 = [1,5,8,12,15,19,22,26,29];
-  const li7 = [2,6,9,13,16,20,23,27,30];
-  const at7 = [3,10,17,24,31];
-  const evo2_7b = mk(32, i => at7.includes(i) ? 'attn' : se7.includes(i) ? 'se' : mr7.includes(i) ? 'mr' : 'li');
-
-  const se40 = [0,4,7,11,14,18,21,25,28,32,36,39,43,46];
-  const mr40 = [1,5,8,12,15,19,22,26,29,33,37,40,44,47];
-  const li40 = [2,6,9,13,16,20,23,27,30,34,38,41,45,48];
-  const at40 = [3,10,17,24,31,35,42,49];
-  const evo2_40b = mk(50, i => at40.includes(i) ? 'attn' : se40.includes(i) ? 'se' : mr40.includes(i) ? 'mr' : 'li');
+  const fragRow = (count, label, color) => {
+    const dots = Array.from({ length: count }, (_, i) =>
+      `<i class="frag-dot" style="background:${color};opacity:${(0.55 + (i % 5) * 0.1).toFixed(2)}"></i>`
+    ).join('');
+    return `
+      <div class="frag-row">
+        <span class="frag-name">${label}</span>
+        <span class="frag-dots">${dots}</span>
+        <b>${count} 个来源</b>
+      </div>`;
+  };
 
   DECK.define({
     id: 14,
-    section: 'PART 02 · 拆解 3 · 三代架构对比',
-    title: '三代架构拆开看：29+3 与 9+9+9+5',
+    section: 'PART 02 · Result 3 · 抗 CRISPR',
+    title: '抗 CRISPR：84 个候选约 17% 有效，EvoAcr1/2 序列新颖',
     steps: 0,
     css: `
       [data-slide="14"] .content {
-        display: flex;
-        flex-direction: column;
-        gap: 16px;
-      }
-      [data-slide="14"] .arch-grid {
-        flex: 0 0 336px;
-        min-height: 0;
         display: grid;
-        grid-template-columns: 1.05fr 1.05fr 0.9fr;
-        gap: 16px;
-      }
-      [data-slide="14"] .arch-card {
+        grid-template-columns: 530px minmax(0, 1fr);
+        gap: 20px;
         min-height: 0;
-        padding: 18px 22px 16px;
-        border-radius: 16px;
-        border: 1px solid var(--line);
-        background: #fff;
-        box-shadow: var(--shadow-sm);
+      }
+      [data-slide="14"] .grid-card {
+        padding: 17px 20px 15px;
         display: flex;
         flex-direction: column;
-        gap: 10px;
+        gap: 12px;
+        min-height: 0;
         overflow: hidden;
       }
-      [data-slide="14"] .arch-card.v1 { border-top: 5px solid #0B6AE9; }
-      [data-slide="14"] .arch-card.v2 { border-top: 5px solid #B86A05; }
-      [data-slide="14"] .arch-card.v3 { border-top: 5px solid #0E8F62; }
-      [data-slide="14"] .ac-head {
-        display: flex;
-        align-items: baseline;
-        justify-content: space-between;
-        gap: 8px;
-      }
-      [data-slide="14"] .ac-name {
-        font-family: var(--serif);
-        font-weight: 700;
-        font-size: 26px;
-        line-height: 1.05;
-        color: var(--ink);
-        white-space: nowrap;
-      }
-      [data-slide="14"] .ac-meta {
-        font-size: 14px;
-        font-weight: 600;
-        color: var(--gray);
-        white-space: nowrap;
-      }
-      [data-slide="14"] .ac-sub {
-        font-size: 15px;
-        line-height: 1.35;
-        color: var(--gray);
-      }
-      [data-slide="14"] .bars {
-        flex: 1 1 auto;
-        min-height: 96px;
-        display: flex;
-        align-items: stretch;
-        gap: 2px;
-        padding: 8px 6px 6px;
-        border-radius: 10px;
-        background: #F7F9FD;
-        border: 1px solid var(--line);
-      }
-      [data-slide="14"] .abar {
-        flex: 1 1 0;
-        min-width: 2px;
-        border-radius: 2px 2px 1px 1px;
-        align-self: stretch;
-      }
-      [data-slide="14"] .abar.hyena { background: #17A2B8; }
-      [data-slide="14"] .abar.attn { background: #E8730C; box-shadow: 0 0 0 1px rgba(232,115,12,.25); }
-      [data-slide="14"] .abar.se { background: #0B6AE9; }
-      [data-slide="14"] .abar.mr { background: #5A8DEE; }
-      [data-slide="14"] .abar.li { background: #9AB8F5; }
-      [data-slide="14"] .ac-legend {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 6px 12px;
-        font-size: 13px;
-        color: var(--gray);
-        line-height: 1.3;
-      }
-      [data-slide="14"] .ac-legend i {
-        display: inline-block;
-        width: 10px;
-        height: 10px;
-        border-radius: 2px;
-        margin-right: 5px;
-        vertical-align: -1px;
-      }
-      [data-slide="14"] .ac-facts {
-        font-size: 14.5px;
-        line-height: 1.42;
-        color: #35415C;
-      }
-      [data-slide="14"] .ac-facts b { color: var(--ink); font-weight: 600; }
-
-      [data-slide="14"] .arch-bottom {
-        flex: 1 1 auto;
-        min-height: 0;
-        display: grid;
-        grid-template-columns: 1.02fr 1.02fr 0.9fr;
-        gap: 16px;
-      }
-      [data-slide="14"] .ab-card {
-        min-height: 0;
-        padding: 18px 22px;
-        border-radius: 16px;
-        border: 1px solid var(--line);
-        background: #fff;
-        box-shadow: var(--shadow-sm);
-        display: flex;
-        flex-direction: column;
-        gap: 10px;
-        overflow: hidden;
-      }
-      [data-slide="14"] .ab-title {
-        font-family: var(--serif);
-        font-weight: 700;
-        font-size: 24px;
-        line-height: 1.15;
-        color: var(--ink);
-      }
-      [data-slide="14"] .op-row {
+      [data-slide="14"] .card-head {
         display: flex;
         align-items: center;
-        gap: 10px;
-        padding: 8px 10px;
-        border-radius: 9px;
-        background: var(--soft);
-        border: 1px solid var(--line);
+        gap: 12px;
+        min-width: 0;
       }
-      [data-slide="14"] .op-tag {
-        flex: 0 0 auto;
-        width: 64px;
-        height: 34px;
-        border-radius: 7px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        color: #fff;
-        font-family: 'Inter', monospace;
-        font-weight: 700;
-        font-size: 15px;
-      }
-      [data-slide="14"] .op-tag.se { background: #0B6AE9; }
-      [data-slide="14"] .op-tag.mr { background: #5A8DEE; }
-      [data-slide="14"] .op-tag.li { background: #9AB8F5; color: #0F1A38; }
-      [data-slide="14"] .op-txt {
-        font-size: 14.5px;
-        line-height: 1.38;
-        color: #35415C;
-      }
-      [data-slide="14"] .op-txt b { color: var(--ink); font-weight: 600; }
-      [data-slide="14"] .speed-list {
-        margin: 0;
-        padding: 0;
-        list-style: none;
-        display: flex;
-        flex-direction: column;
-        gap: 9px;
-      }
-      [data-slide="14"] .speed-list li {
-        position: relative;
-        padding-left: 18px;
-        font-size: 15px;
-        line-height: 1.48;
-        color: #35415C;
-      }
-      [data-slide="14"] .speed-list li::before {
-        content: '';
-        position: absolute;
-        left: 3px;
-        top: 8px;
-        width: 7px;
-        height: 7px;
-        border-radius: 50%;
-        background: var(--green);
-      }
-      [data-slide="14"] .speed-list b { color: var(--ink); font-weight: 600; }
-      [data-slide="14"] .big-metric {
-        display: flex;
-        align-items: baseline;
-        gap: 10px;
-        padding: 4px 0 2px;
-      }
-      [data-slide="14"] .big-metric .num {
-        font-family: var(--serif);
-        font-weight: 700;
-        font-size: 48px;
-        line-height: 1;
-        color: var(--green);
-      }
-      [data-slide="14"] .big-metric .lab {
-        font-size: 15px;
-        line-height: 1.35;
-        color: var(--gray);
-      }
-      [data-slide="14"] .ladder {
-        display: flex;
-        flex-direction: column;
-        gap: 4px;
-      }
-      [data-slide="14"] .lad-row {
-        display: flex;
-        align-items: center;
-        gap: 8px;
-      }
-      [data-slide="14"] .lad-step {
+      [data-slide="14"] .head-mark {
         flex: 0 0 auto;
         display: inline-flex;
         align-items: center;
         justify-content: center;
-        height: 26px;
-        padding: 0 8px;
-        border-radius: 6px;
-        background: var(--blue-soft);
-        border: 1px solid var(--blue-line);
-        color: var(--blue);
-        font-family: 'Inter', monospace;
+        height: 30px;
+        padding: 0 11px;
+        border-radius: 8px;
+        background: var(--blue);
+        color: #fff;
+        font-size: 13px;
         font-weight: 600;
-        font-size: 12.5px;
+        letter-spacing: .04em;
+        line-height: 1;
         white-space: nowrap;
       }
-      [data-slide="14"] .lad-step.hot { background: var(--amber-soft); border-color: #E9C892; color: var(--amber); }
-      [data-slide="14"] .lad-arrow { color: var(--gray-2); font-size: 14px; }
-      [data-slide="14"] .ladder-note {
-        margin-top: 4px;
-        font-size: 13.5px;
-        line-height: 1.42;
+      [data-slide="14"] .head-mark.red { background: var(--red); }
+      [data-slide="14"] .head-mark.ink { background: var(--ink); }
+      [data-slide="14"] .card-title {
+        font-family: var(--serif);
+        font-weight: 700;
+        font-size: 22px;
+        line-height: 1.15;
+        color: var(--ink);
+        white-space: nowrap;
+      }
+      [data-slide="14"] .head-note {
+        margin-left: auto;
+        font-size: 12.5px;
+        line-height: 1.3;
+        color: var(--gray);
+        white-space: nowrap;
+      }
+      [data-slide="14"] .head-note b { color: var(--blue); font-weight: 600; }
+      [data-slide="14"] .pct-wrap {
+        display: flex;
+        flex-direction: column;
+        gap: 11px;
+        padding: 13px 14px 12px;
+        border-radius: 14px;
+        border: 1.5px solid var(--blue-line);
+        background: linear-gradient(160deg, #F4F8FF, #FFFFFF);
+      }
+      [data-slide="14"] .pct-top {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 12px;
+      }
+      [data-slide="14"] .pct-big {
+        display: flex;
+        align-items: baseline;
+        gap: 8px;
+        white-space: nowrap;
+      }
+      [data-slide="14"] .pct-big b {
+        font-family: 'Inter', var(--sans);
+        font-weight: 700;
+        font-size: 42px;
+        line-height: .95;
+        letter-spacing: -.03em;
+        color: var(--blue);
+      }
+      [data-slide="14"] .pct-big span {
+        font-family: var(--serif);
+        font-weight: 700;
+        font-size: 21px;
+        color: var(--ink);
+      }
+      [data-slide="14"] .pct-meta {
+        font-size: 12.5px;
+        line-height: 1.3;
+        color: var(--gray);
+        text-align: right;
+      }
+      [data-slide="14"] .pct-meta b { color: var(--ink); font-weight: 600; }
+      [data-slide="14"] .wf-grid {
+        display: grid;
+        grid-template-columns: repeat(10, 43px);
+        grid-template-rows: repeat(10, 43px);
+        gap: 5px;
+        align-self: center;
+      }
+      [data-slide="14"] .wf-cell {
+        width: 43px;
+        height: 43px;
+        border-radius: 7px;
+      }
+      [data-slide="14"] .wf-cell.on {
+        background: linear-gradient(145deg, #0B6AE9, #3A8EFF);
+        box-shadow: inset 0 -3px 0 rgba(0, 0, 0, .12), 0 3px 8px rgba(11, 106, 233, .18);
+      }
+      [data-slide="14"] .wf-cell.off {
+        background: #E9EDF4;
+        box-shadow: inset 0 0 0 1px rgba(138, 147, 166, .12);
+      }
+      [data-slide="14"] .grid-legend {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        font-size: 12px;
         color: var(--gray);
       }
-      [data-slide="14"] .ladder-note b { color: var(--ink); font-weight: 600; }
-      [data-slide="14"] .ctx-legend {
+      [data-slide="14"] .grid-legend span {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        white-space: nowrap;
+      }
+      [data-slide="14"] .grid-legend i {
+        display: inline-block;
+        width: 12px;
+        height: 12px;
+        border-radius: 3px;
+      }
+      [data-slide="14"] .lg-on { background: var(--blue); }
+      [data-slide="14"] .lg-off { background: #DCE2EC; }
+      [data-slide="14"] .grid-legend .ratio { color: var(--gray-2); }
+      [data-slide="14"] .funnel {
+        display: grid;
+        grid-template-columns: 1fr 34px 1fr 34px 1.15fr;
+        align-items: center;
+        gap: 6px;
+        padding-top: 2px;
+      }
+      [data-slide="14"] .funnel-node {
+        padding: 9px 10px;
+        border-radius: 10px;
+        background: var(--soft);
+        border: 1px solid var(--line);
+        text-align: center;
+      }
+      [data-slide="14"] .funnel-node b {
+        display: block;
+        font-family: 'Inter', var(--sans);
+        font-weight: 700;
+        font-size: 20px;
+        line-height: 1;
+        color: var(--ink);
+      }
+      [data-slide="14"] .funnel-node span {
+        display: block;
+        margin-top: 4px;
+        font-size: 11px;
+        color: var(--gray);
+        line-height: 1.2;
+        white-space: nowrap;
+      }
+      [data-slide="14"] .funnel-node.hot {
+        background: var(--blue-soft);
+        border-color: var(--blue-line);
+      }
+      [data-slide="14"] .funnel-node.hot b { color: var(--blue); }
+      [data-slide="14"] .f-arrow {
+        text-align: center;
+        font-family: 'Inter', var(--sans);
+        font-weight: 700;
+        font-size: 18px;
+        color: #9AA6BA;
+      }
+      [data-slide="14"] .grid-foot {
         margin-top: auto;
-        padding-top: 8px;
-        border-top: 1px dashed var(--line);
-        font-size: 13px;
+        font-size: 12px;
+        line-height: 1.35;
+        color: var(--gray);
+        padding: 8px 11px;
+        border-radius: 9px;
+        background: #F7F9FD;
+        border: 1px solid var(--line);
+      }
+      [data-slide="14"] .grid-foot b { color: var(--ink); font-weight: 600; }
+
+      /* right column */
+      [data-slide="14"] .right-col {
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+        min-height: 0;
+      }
+      [data-slide="14"] .protect-card {
+        flex: 0 0 auto;
+        padding: 15px 20px 16px;
+        display: flex;
+        flex-direction: column;
+        gap: 11px;
+      }
+      [data-slide="14"] .protect-flow {
+        display: grid;
+        grid-template-columns: 1fr 40px 1fr;
+        gap: 8px;
+        align-items: stretch;
+      }
+      [data-slide="14"] .assay-box {
+        padding: 11px 14px;
+        border-radius: 12px;
+        border: 1.5px solid #CBE7D9;
+        background: linear-gradient(120deg, #F4FCF8, #FFFFFF 72%);
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        min-width: 0;
+      }
+      [data-slide="14"] .assay-icon {
+        flex: 0 0 46px;
+        width: 46px;
+        height: 46px;
+        border-radius: 11px;
+        background: #fff;
+        border: 1px solid #BFE3D1;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 21px;
+        font-weight: 700;
+        color: var(--green);
+        line-height: 1;
+      }
+      [data-slide="14"] .assay-text {
+        min-width: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 3px;
+      }
+      [data-slide="14"] .assay-text b {
+        font-family: var(--serif);
+        font-weight: 700;
+        font-size: 19px;
+        line-height: 1.12;
+        color: var(--ink);
+        white-space: nowrap;
+      }
+      [data-slide="14"] .assay-text span {
+        font-size: 12px;
+        line-height: 1.3;
+        color: var(--gray);
+        white-space: nowrap;
+      }
+      [data-slide="14"] .protect-arrow {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-family: 'Inter', var(--sans);
+        font-weight: 700;
+        font-size: 20px;
+        color: #9AA6BA;
+      }
+      [data-slide="14"] .acr-row {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: nowrap;
+      }
+      [data-slide="14"] .acr-row .lead {
+        font-size: 12.5px;
+        color: var(--gray);
+        white-space: nowrap;
+      }
+      [data-slide="14"] .acr-row .pill {
+        font-size: 12px;
+        padding: 5px 10px;
+      }
+      [data-slide="14"] .acr-row .verdict {
+        margin-left: auto;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 12.5px;
+        font-weight: 600;
+        color: var(--green);
+        white-space: nowrap;
+      }
+      [data-slide="14"] .novel-card {
+        flex: 1 1 auto;
+        min-height: 0;
+        padding: 15px 20px 14px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        gap: 11px;
+        overflow: hidden;
+      }
+      [data-slide="14"] .novel-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+      }
+      [data-slide="14"] .novel-fact {
+        padding: 11px 13px;
+        border-radius: 11px;
+        background: var(--soft);
+        border: 1px solid var(--line);
+      }
+      [data-slide="14"] .novel-fact .k {
+        font-size: 11px;
+        font-weight: 600;
+        letter-spacing: .08em;
+        color: var(--gray-2);
+        line-height: 1.2;
+      }
+      [data-slide="14"] .novel-fact b {
+        display: block;
+        margin-top: 5px;
+        font-family: var(--serif);
+        font-weight: 700;
+        font-size: 20px;
+        line-height: 1.15;
+        color: var(--ink);
+      }
+      [data-slide="14"] .novel-fact span {
+        display: block;
+        margin-top: 4px;
+        font-size: 12px;
         line-height: 1.35;
         color: var(--gray);
       }
+      [data-slide="14"] .novel-fact.warn {
+        background: #FFF7F5;
+        border-color: #F0CFC9;
+      }
+      [data-slide="14"] .novel-fact.warn b { color: var(--red); }
+      [data-slide="14"] .frag-box {
+        padding: 11px 13px 10px;
+        border-radius: 11px;
+        border: 1px solid var(--blue-line);
+        background: linear-gradient(120deg, #F5F9FF, #FFFFFF);
+        display: flex;
+        flex-direction: column;
+        gap: 9px;
+      }
+      [data-slide="14"] .frag-head {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 10px;
+      }
+      [data-slide="14"] .frag-head b {
+        font-family: var(--serif);
+        font-weight: 700;
+        font-size: 17px;
+        color: var(--ink);
+        line-height: 1.15;
+      }
+      [data-slide="14"] .frag-head span {
+        font-size: 11.5px;
+        color: var(--gray);
+        white-space: nowrap;
+      }
+      [data-slide="14"] .frag-row {
+        display: grid;
+        grid-template-columns: 78px minmax(0, 1fr) 68px;
+        gap: 8px;
+        align-items: center;
+      }
+      [data-slide="14"] .frag-name {
+        font-family: 'Inter', var(--sans);
+        font-weight: 600;
+        font-size: 13px;
+        color: var(--ink);
+        white-space: nowrap;
+      }
+      [data-slide="14"] .frag-dots {
+        display: flex;
+        align-items: center;
+        gap: 2px;
+        min-width: 0;
+        overflow: hidden;
+      }
+      [data-slide="14"] .frag-dot {
+        flex: 1 1 0;
+        max-width: 8px;
+        height: 16px;
+        border-radius: 2px;
+        display: block;
+      }
+      [data-slide="14"] .frag-row b {
+        font-family: 'Inter', var(--sans);
+        font-weight: 700;
+        font-size: 13px;
+        color: var(--blue);
+        text-align: right;
+        white-space: nowrap;
+      }
+      [data-slide="14"] .rule-compare {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+      }
+      [data-slide="14"] .rule-box {
+        padding: 10px 12px;
+        border-radius: 11px;
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        min-width: 0;
+      }
+      [data-slide="14"] .rule-box.old {
+        background: #FFF7F5;
+        border: 1px solid #F0CFC9;
+      }
+      [data-slide="14"] .rule-box.new {
+        background: #F4FCF8;
+        border: 1px solid #CBE7D9;
+      }
+      [data-slide="14"] .rule-box .rk {
+        font-size: 10.5px;
+        font-weight: 600;
+        letter-spacing: .08em;
+        line-height: 1.2;
+      }
+      [data-slide="14"] .rule-box.old .rk { color: var(--red); }
+      [data-slide="14"] .rule-box.new .rk { color: var(--green); }
+      [data-slide="14"] .rule-box b {
+        font-family: var(--serif);
+        font-weight: 700;
+        font-size: 16px;
+        line-height: 1.2;
+        color: var(--ink);
+      }
+      [data-slide="14"] .rule-box span {
+        font-size: 11.5px;
+        line-height: 1.35;
+        color: var(--gray);
+      }
+      [data-slide="14"] .novel-note {
+        margin-top: 0;
+        padding: 9px 12px;
+        border-radius: 10px;
+        background: var(--amber-soft);
+        border: 1px solid #F0D6A8;
+        font-size: 12.5px;
+        line-height: 1.4;
+        color: #6E470F;
+      }
+      [data-slide="14"] .novel-note b { color: #9A5B00; font-weight: 600; }
     `,
     html: `
       <div class="slide-inner">
         <div class="slide-head">
-          <div class="eyebrow">PART 02 · 拆解 3 · 三代架构对比</div>
-          <h1 class="slide-title">三代架构拆开看：<span class="hl">29+3</span> 与 <span class="hl-amber">9+9+9+5</span></h1>
+          <div class="eyebrow">主线 · PART 02 · Result 3 · 抗 CRISPR</div>
+          <h1 class="slide-title">84 个候选约 <span class="hl">17% 有效</span>：EvoAcr1/2 序列很新，却真能保护细菌</h1>
           <div class="premise">
-            Evo 1.0 / 1.5 是 StripedHyena 1；Evo 2.0 换 StripedHyena 2：把一种 Hyena 卷积拆成三种尺度，再加少量注意力。
+            Result 3 给模型抗 CRISPR 相关上下文，让它生成一批候选：<b>84 个候选里约 17% 真能拦住 Cas9</b>，并挑出 <b>EvoAcr1–5</b>；最反直觉的是 EvoAcr1/2 与已知蛋白对不上号。
           </div>
         </div>
 
         <div class="content">
-          <div class="arch-grid">
-            <div class="arch-card v1" data-anim="rise" style="--d:.05s">
-              <div class="ac-head">
-                <div class="ac-name">Evo 1.0 / 1.5</div>
-                <div class="ac-meta">32 层 · 7B</div>
+          <div class="card grid-card">
+            <div class="card-head">
+              <span class="head-mark">Result 3</span>
+              <div class="card-title">84 个候选 → 约 17% 有效</div>
+            </div>
+
+            <div class="pct-wrap" data-shared-id="shared-17pct">
+              <div class="pct-top">
+                <div class="pct-big"><b>17%</b><span>抗 CRISPR 有效率</span></div>
+                <div class="pct-meta">实测对象：<b>84 个 AI 候选蛋白</b><br>约 14 个能拦住 Cas9</div>
               </div>
-              <div class="ac-sub">StripedHyena 1：29 层 Hyena + 3 层注意力</div>
-              <div class="bars">${evo1}</div>
-              <div class="ac-legend">
-                <span><i style="background:#17A2B8"></i>Hyena ×29</span>
-                <span><i style="background:#E8730C"></i>注意力 ×3</span>
-              </div>
-              <div class="ac-facts">
-                注意力在<b>第 9 / 17 / 25 层</b>（从 1 开始数）：8 Hyena → Attn → 7 Hyena → Attn → 7 Hyena → Attn → 7 Hyena。Evo 1.5 沿用同一架构，只继续加数据。
+              <div class="wf-grid">${cells}</div>
+              <div class="grid-legend">
+                <span><i class="lg-on"></i>有效：能拦住 Cas9（17 格示意）</span>
+                <span><i class="lg-off"></i>无效候选</span>
               </div>
             </div>
 
-            <div class="arch-card v2" data-anim="rise" style="--d:.15s">
-              <div class="ac-head">
-                <div class="ac-name">Evo 2.0 · 7B</div>
-                <div class="ac-meta">32 层</div>
+            <div class="funnel">
+              <div class="funnel-node">
+                <b>84</b>
+                <span>AI 候选蛋白</span>
               </div>
-              <div class="ac-sub">StripedHyena 2：9 SE + 9 MR + 9 LI + 5 注意力</div>
-              <div class="bars">${evo2_7b}</div>
-              <div class="ac-legend">
-                <span><i style="background:#0B6AE9"></i>SE ×9</span>
-                <span><i style="background:#5A8DEE"></i>MR ×9</span>
-                <span><i style="background:#9AB8F5"></i>LI ×9</span>
-                <span><i style="background:#E8730C"></i>注意力 ×5</span>
+              <div class="f-arrow">→</div>
+              <div class="funnel-node hot">
+                <b>约 17%</b>
+                <span>真能拦住 Cas9</span>
               </div>
-              <div class="ac-facts">
-                注意力在<b>第 4 / 11 / 18 / 25 / 32 层</b>；其余为三种卷积，SE 内核 7、MR 内核 128、LI 长隐式。
+              <div class="f-arrow">→</div>
+              <div class="funnel-node hot">
+                <b>EvoAcr1–5</b>
+                <span>挑出 5 个最好用的</span>
               </div>
             </div>
 
-            <div class="arch-card v3" data-anim="rise" style="--d:.25s">
-              <div class="ac-head">
-                <div class="ac-name">Evo 2.0 · 40B</div>
-                <div class="ac-meta">50 层</div>
-              </div>
-              <div class="ac-sub">同为 StripedHyena 2，层数按规模放大</div>
-              <div class="bars">${evo2_40b}</div>
-              <div class="ac-legend">
-                <span><i style="background:#0B6AE9"></i>SE ×14</span>
-                <span><i style="background:#5A8DEE"></i>MR ×14</span>
-                <span><i style="background:#9AB8F5"></i>LI ×14</span>
-                <span><i style="background:#E8730C"></i>注意力 ×8</span>
-              </div>
-              <div class="ac-facts">
-                注意力在<b>第 4 / 11 / 18 / 25 / 32 / 36 / 43 / 50 层</b>；7B/40B 的层组合随模型规模扩展。
-              </div>
+            <div class="grid-foot">
+              <b>不是指哪打哪：</b>约 83% 的候选在活菌里没有效果；有效候选是“提高赔率后再筛出来”的少数。
             </div>
           </div>
 
-          <div class="arch-bottom">
-            <div class="ab-card" data-anim="rise" style="--d:.3s">
-              <div class="ab-title">StripedHyena 2 改了什么？</div>
-              <div class="op-row">
-                <span class="op-tag se">SE</span>
-                <div class="op-txt"><b>短显式卷积</b>：内核长度 7，抓很近的局部模式。</div>
+          <div class="right-col">
+            <div class="card protect-card">
+              <div class="card-head">
+                <span class="head-mark ink">保护实验</span>
+                <div class="card-title">EvoAcr1–5：两种场景下都能保护细菌</div>
+                <div class="head-note">液体培养 + 噬菌体挑战</div>
               </div>
-              <div class="op-row">
-                <span class="op-tag mr">MR</span>
-                <div class="op-txt"><b>中等正则化卷积</b>：内核长度 128，抓中等距离模式。</div>
+              <div class="protect-flow">
+                <div class="assay-box">
+                  <div class="assay-icon">液</div>
+                  <div class="assay-text">
+                    <b>液体培养保护</b>
+                    <span>Cas9 被抑制，细菌正常生长 ✔</span>
+                  </div>
+                </div>
+                <div class="protect-arrow">+</div>
+                <div class="assay-box">
+                  <div class="assay-icon">噬</div>
+                  <div class="assay-text">
+                    <b>噬菌体挑战保护</b>
+                    <span>面对噬菌体感染仍能存活 ✔</span>
+                  </div>
+                </div>
               </div>
-              <div class="op-row">
-                <span class="op-tag li">LI</span>
-                <div class="op-txt"><b>长隐式卷积</b>：负责更长距离关系；再加少量注意力做内容匹配。</div>
+              <div class="acr-row">
+                <span class="lead">最优候选：</span>
+                ${acrChips}
+                <span class="verdict">两种场景均有效 ✔</span>
               </div>
-              <div class="ctx-legend">三种都是输入依赖卷积；不是把 Hyena 换掉，而是把它按距离尺度拆开分工。</div>
             </div>
 
-            <div class="ab-card" data-anim="rise" style="--d:.38s">
-              <div class="ab-title">为什么吞吐更高、scaling 更好？</div>
-              <div class="big-metric">
-                <span class="num">~3×</span>
-                <span class="lab">40B、100 万上下文<br>吞吐最高提升（Evo 2 论文）</span>
+            <div class="card novel-card">
+              <div class="card-head">
+                <span class="head-mark red">最反直觉</span>
+                <div class="card-title">EvoAcr1 / EvoAcr2：查无此物，却照样管用</div>
+                <div class="head-note">序列与结构都对不上已知蛋白</div>
               </div>
-              <ul class="speed-list">
-                <li>卷积层占多数，注意力的平方开销只落在少数层上。</li>
-                <li>配套系统论文：40B 端到端比优化 Transformer 快 <b>1.2–2.9×</b>，比上一代混合架构快 <b>1.1–1.4×</b>。</li>
-                <li>块状卷积内核 + 上下文并行 + 推理缓存；同样 400B token 下 7B loss 低于 Transformer 和 StripedHyena 1。</li>
-              </ul>
-            </div>
+              <div class="novel-grid">
+                <div class="novel-fact">
+                  <div class="k">序列比对</div>
+                  <b>无显著同一性</b>
+                  <span>与已知蛋白库比对，序列层面找不到近亲。</span>
+                </div>
+                <div class="novel-fact">
+                  <div class="k">结构比对</div>
+                  <b>无强结构匹配</b>
+                  <span>AlphaFold 预测结构置信度低、比对不上天然结构，按旧规矩可能被扔掉。</span>
+                </div>
+              </div>
 
-            <div class="ab-card" data-anim="rise" style="--d:.46s">
-              <div class="ab-title">100 万上下文怎么扩？</div>
-              <div class="ladder">
-                <div class="lad-row"><span class="lad-step">8K 预训练</span><span class="lad-arrow">→</span><span class="lad-step">32.8K</span><span class="lad-arrow">→</span><span class="lad-step">65.5K</span></div>
-                <div class="lad-row"><span class="lad-step">131.1K</span><span class="lad-arrow">→</span><span class="lad-step">262.1K</span><span class="lad-arrow">→</span><span class="lad-step">524.3K</span></div>
-                <div class="lad-row"><span class="lad-step hot">1048.6K · 1M</span></div>
+              <div class="frag-box">
+                <div class="frag-head">
+                  <b>但它的片段并非凭空出现</b>
+                  <span>片段分别对应多个天然蛋白</span>
+                </div>
+                ${fragRow(28, 'EvoAcr1', '#0B6AE9')}
+                ${fragRow(31, 'EvoAcr2', '#0E8F9C')}
               </div>
-              <div class="ladder-note">
-                7B：每阶段 50B token，共 300B；40B：131.1K → 262.1K → 1048.6K，每阶段 200B，共 600B。
+
+              <div class="rule-compare">
+                <div class="rule-box old">
+                  <span class="rk">旧规矩 · 先看 3D 结构</span>
+                  <b>AlphaFold 判“折叠不起来”</b>
+                  <span>按传统流程，EvoAcr1/2 会被直接扔进垃圾桶。</span>
+                </div>
+                <div class="rule-box new">
+                  <span class="rk">活菌实测 · 直接看功能</span>
+                  <b>Cas9 真被按住 ✔</b>
+                  <span>序列和结构都对不上号，活菌里却照样保护细胞。</span>
+                </div>
               </div>
-              <div class="ladder-note">
-                方法：位置插值 + 提高 RoPE 基频（每翻倍 ×10）；数据改为更多完整基因组和更长序列。
+
+              <div class="novel-note">
+                <b>结论：</b>序列新、结构陌生，不等于没用。EvoAcr1/2 塞进活细菌后仍能保护细胞，这是 Result 3 最打破“先看 3D 结构”惯例的一点。
               </div>
-              <div class="ctx-legend">验证：needle-in-a-haystack 在 1,048,576 bp 背景下找回 100 bp 目标。</div>
             </div>
           </div>
         </div>
       </div>
-    </div>
-  `
-});
+    `
+  });
 })();

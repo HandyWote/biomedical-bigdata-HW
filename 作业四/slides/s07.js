@@ -1,688 +1,325 @@
 /* ============================================================
-   Slide 07 · Hyena 如何砍掉 L×L 大表（对比与 96 倍实测）
+   Slide 07 · 支线 · 背景补充：为什么按单碱基 token
    ============================================================ */
-(() => {
-  /* 4×4 权重热力矩阵（承接第 6 页 W，简化到两位小数便于辨认） */
-  const W = [
-    [0.23, 0.43, 0.14, 0.21],
-    [0.44, 0.38, 0.02, 0.16],
-    [0.08, 0.19, 0.56, 0.17],
-    [0.07, 0.28, 0.49, 0.16]
-  ];
-  const HEAT = W.map(row => row.map(v => {
-    const a = (0.14 + Math.min(1, v / 0.56) * 0.72).toFixed(2);
-    return `<span class="hcell" style="background:rgba(11,106,233,${a});color:${a >= 0.55 ? '#fff' : 'var(--ink)'}">${v.toFixed(2)}</span>`;
-  }).join('')).join('');
-
-  /* 32 层堆叠条：29 青 + 3 橙（第 9 / 17 / 25 层） */
-  const LAYERS = Array.from({ length: 32 }, (_, i) => {
-    const n = i + 1;
-    const hot = (n === 9 || n === 17 || n === 25) ? ' hot' : '';
-    return `<span class="mlayer${hot}"></span>`;
-  }).join('');
-
-  const TABLE = [
-    {
-      k: '核心中间矩阵',
-      t: '<span class="mark bad">✕</span><span>必须算出 <b>L×L 稠密矩阵</b></span>',
-      h: '<span class="mark good">✓</span><span><b>没有</b> L×L 稠密矩阵</span>',
-      cls: 'big'
-    },
-    {
-      k: '关键运算',
-      t: '<span class="mark bad">✕</span><span>L² 个点积 + exp + softmax 归一化</span>',
-      h: '<span class="mark good">✓</span><span>逐元素门控 O(L) + FFT 长卷积 O(L log L)</span>'
-    },
-    {
-      k: '总复杂度',
-      t: '<span class="mark bad">✕</span><span class="formula red">O(L<sup>2</sup>D)</span>',
-      h: '<span class="mark good">✓</span><span class="formula cyan">O(NDL(log L + D))</span><span class="tiny">N 为阶数，Evo 取 2</span>'
-    },
-    {
-      k: '长度翻倍增幅',
-      t: '<span class="grow-badge red"><i class="mini-bars"><b></b><b></b><b></b><b></b></i>约 4×</span>',
-      h: '<span class="grow-badge cyan"><i class="mini-bars two"><b></b><b></b></i>约 2.1×</span>',
-      cls: 'grow'
+DECK.define({
+  id: 7,
+  section: '支线 · 背景补充 · 为什么按单碱基 token',
+  title: '为什么按单碱基 token：不用密码子，也不用 BPE',
+  steps: 0,
+  css: `
+    [data-slide="7"] .content {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
     }
-  ].map(r => `
-    <div class="tr${r.cls ? ' ' + r.cls : ''}">
-      <div class="td dim">${r.k}</div>
-      <div class="td old">${r.t}</div>
-      <div class="td new">${r.h}</div>
-    </div>`).join('');
+    [data-slide="7"] .tok-grid {
+      flex: 1 1 auto;
+      min-height: 0;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 18px;
+    }
+    [data-slide="7"] .tok-card {
+      position: relative;
+      min-height: 0;
+      padding: 24px 26px 22px;
+      border-radius: 16px;
+      border: 1px solid var(--line);
+      background: #fff;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      overflow: hidden;
+      border-top: 6px solid var(--tc, var(--blue));
+    }
+    [data-slide="7"] .tok-card.base  { --tc: #0B6AE9; }
+    [data-slide="7"] .tok-card.codon { --tc: #B86A05; }
+    [data-slide="7"] .tok-card.kmer  { --tc: #0E8F9C; }
+    [data-slide="7"] .tk-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    [data-slide="7"] .tk-name {
+      font-family: var(--serif);
+      font-weight: 700;
+      font-size: 34px;
+      line-height: 1.05;
+      color: var(--ink);
+    }
+    [data-slide="7"] .tk-len {
+      display: inline-flex;
+      align-items: center;
+      padding: 8px 14px;
+      border-radius: 999px;
+      background: var(--tc);
+      color: #fff;
+      font-size: 17px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    [data-slide="7"] .tk-tokens {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      min-height: 46px;
+    }
+    [data-slide="7"] .tk-chip {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      height: 42px;
+      padding: 0 14px;
+      border-radius: 10px;
+      background: var(--soft);
+      border: 1.5px solid var(--line);
+      font-family: 'Inter', monospace;
+      font-weight: 700;
+      font-size: 20px;
+      color: var(--ink);
+      letter-spacing: .02em;
+    }
+    [data-slide="7"] .tk-chip.blue { background: var(--blue-soft); border-color: var(--blue-line); color: var(--blue); }
+    [data-slide="7"] .tk-chip.amber { background: var(--amber-soft); border-color: #E9C892; color: var(--amber); }
+    [data-slide="7"] .tk-chip.cyan { background: var(--cyan-soft); border-color: #BFE7EA; color: var(--cyan); }
+    [data-slide="7"] .tk-arrow {
+      color: var(--gray-2);
+      font-size: 18px;
+      font-weight: 600;
+    }
+    [data-slide="7"] .tk-list {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+    [data-slide="7"] .tk-list li {
+      position: relative;
+      padding-left: 24px;
+      font-size: 18px;
+      line-height: 1.55;
+      color: #35415C;
+    }
+    [data-slide="7"] .tk-list li::before {
+      content: '';
+      position: absolute;
+      left: 3px;
+      top: 11px;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--tc);
+    }
+    [data-slide="7"] .tk-list b { color: var(--ink); font-weight: 600; }
+    [data-slide="7"] .tk-foot {
+      margin-top: auto;
+      padding: 10px 14px;
+      border-radius: 10px;
+      background: var(--soft);
+      border: 1px solid var(--line);
+      font-size: 16px;
+      font-weight: 600;
+      line-height: 1.35;
+      color: var(--tc);
+    }
+    [data-slide="7"] .tok-bottom {
+      flex: 0 0 206px;
+      min-height: 0;
+      display: grid;
+      grid-template-columns: 1.25fr 1fr;
+      gap: 18px;
+    }
+    [data-slide="7"] .cost-card {
+      padding: 15px 22px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 22px;
+      align-items: center;
+    }
+    [data-slide="7"] .cost-title {
+      font-family: var(--serif);
+      font-weight: 700;
+      font-size: 21px;
+      line-height: 1.15;
+      color: var(--ink);
+      margin-bottom: 8px;
+      white-space: nowrap;
+    }
+    [data-slide="7"] .bar-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-top: 7px;
+    }
+    [data-slide="7"] .bar-lab {
+      flex: 0 0 86px;
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--gray);
+      white-space: nowrap;
+    }
+    [data-slide="7"] .bar-track {
+      flex: 1 1 auto;
+      height: 20px;
+      border-radius: 6px;
+      background: #EEF2F8;
+      border: 1px solid var(--line);
+      overflow: hidden;
+    }
+    [data-slide="7"] .bar-fill {
+      height: 100%;
+      border-radius: 5px;
+    }
+    [data-slide="7"] .bar-fill.full { width: 100%; background: linear-gradient(90deg, #0B6AE9, #5FA0FF); }
+    [data-slide="7"] .bar-fill.short { width: 33.3%; background: linear-gradient(90deg, #B86A05, #E8A84C); }
+    [data-slide="7"] .cost-note {
+      font-size: 15px;
+      line-height: 1.45;
+      color: #35415C;
+    }
+    [data-slide="7"] .cost-note b { color: var(--ink); font-weight: 600; }
+    [data-slide="7"] .cost-big {
+      font-family: var(--serif);
+      font-weight: 700;
+      font-size: 38px;
+      line-height: 1;
+      color: var(--amber);
+      margin-bottom: 6px;
+    }
+    [data-slide="7"] .cost-big span { color: var(--gray-2); font-size: 22px; margin: 0 8px; }
+    [data-slide="7"] .concl-card {
+      padding: 22px 26px;
+      border-radius: 16px;
+      background: linear-gradient(135deg, #0F1A38 0%, #1B2B74 100%);
+      color: #fff;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 10px;
+      box-shadow: 0 10px 24px rgba(15, 26, 56, .18);
+    }
+    [data-slide="7"] .concl-kicker {
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: .14em;
+      color: #8DB7FF;
+    }
+    [data-slide="7"] .concl-text {
+      font-size: 20px;
+      line-height: 1.55;
+      font-weight: 500;
+      color: #EAF1FE;
+    }
+    [data-slide="7"] .concl-text b { color: #FFD36A; font-weight: 700; }
+  `,
+  html: `
+    <div class="slide-inner">
+      <div class="slide-head">
+        <div class="eyebrow">支线 · 背景补充 · 为什么按单碱基 Token</div>
+        <h1 class="slide-title">DNA 不按密码子，也不按 BPE：Evo 用<span class="hl">单碱基硬读</span></h1>
+        <div class="premise">
+          Evo 使用 <b>CharLevelTokenizer</b>：词表 512，实际字符以 A/T/C/G/N 为主，不是 BPE；单碱基序列比密码子长约 <b>3 倍</b>，注意力开销约 <b>9 倍</b>。
+        </div>
+      </div>
 
-  DECK.define({
-    id: 7,
-    section: 'PART 01 · Hyena 砍掉 L×L 大表',
-    title: 'Hyena 如何砍掉 L×L 大表：三步轻量化，实测 96 倍算力差距',
-    steps: 0,
-    css: `
-      [data-slide="7"] .content {
-        display: flex;
-        flex-direction: column;
-        gap: 14px;
-      }
+      <div class="content">
+        <div class="tok-grid">
+          <div class="tok-card base" data-anim="rise" style="--d:.05s">
+            <div class="tk-head">
+              <div class="tk-name">单碱基</div>
+              <span class="tk-len">1 bp / token</span>
+            </div>
+            <div class="tk-tokens">
+              <span class="tk-chip blue">A</span>
+              <span class="tk-chip blue">T</span>
+              <span class="tk-chip blue">G</span>
+              <span class="tk-chip blue">C</span>
+              <span class="tk-chip blue">N</span>
+            </div>
+            <ul class="tk-list">
+              <li>词表 512，实际字符以 <b>A/T/C/G/N</b> 为主；逐碱基读取。</li>
+              <li>保留<b>单碱基分辨率</b>，编码区、非编码区、调控序列都能覆盖。</li>
+              <li>不依赖人工标注边界；代价是序列最长，算力压力大。</li>
+            </ul>
+            <div class="tk-foot">Evo 的选择：通用性与单碱基精度优先</div>
+          </div>
 
-      /* ---------- 1. top deconstruction ---------- */
-      [data-slide="7"] .decon {
-        flex: 0 0 198px;
-        padding: 14px 22px;
-        display: flex;
-        align-items: center;
-        gap: 18px;
-        overflow: hidden;
-      }
-      [data-slide="7"] .decon-left {
-        flex: 0 0 auto;
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        gap: 5px;
-      }
-      [data-slide="7"] .dlabel {
-        font-size: 13.5px;
-        font-weight: 600;
-        color: var(--red);
-        letter-spacing: .02em;
-        line-height: 1.1;
-      }
-      [data-slide="7"] .heat-wrap {
-        padding: 4px;
-        border-radius: 10px;
-        background: #fff;
-        border: 1.5px solid var(--blue-line);
-        box-shadow: 0 4px 12px rgba(11, 106, 233, .12);
-      }
-      [data-slide="7"] .heat-grid {
-        display: grid;
-        grid-template-columns: repeat(4, 34px);
-        grid-template-rows: repeat(4, 26px);
-        gap: 2px;
-      }
-      [data-slide="7"] .hcell {
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        border-radius: 4px;
-        font-family: 'Inter', var(--sans);
-        font-size: 11px;
-        font-weight: 600;
-        letter-spacing: -.02em;
-      }
-      [data-slide="7"] .dsub {
-        font-size: 12px;
-        color: var(--gray);
-        line-height: 1.1;
-      }
-      [data-slide="7"] .arc {
-        position: relative;
-        flex: 0 0 106px;
-        height: 122px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-      }
-      [data-slide="7"] .arc svg {
-        position: absolute;
-        inset: 0;
-        width: 100%;
-        height: 100%;
-      }
-      [data-slide="7"] .arc-txt {
-        position: relative;
-        margin-top: 14px;
-        text-align: center;
-        font-size: 12.5px;
-        line-height: 1.3;
-        color: var(--blue);
-        font-weight: 600;
-      }
-      [data-slide="7"] .arc-txt b {
-        display: block;
-        font-family: var(--serif);
-        font-size: 19px;
-        color: var(--ink);
-      }
-      [data-slide="7"] .hyena-pipe {
-        flex: 1 1 auto;
-        min-width: 0;
-        display: flex;
-        align-items: stretch;
-        gap: 10px;
-      }
-      [data-slide="7"] .pipe-title {
-        flex: 0 0 92px;
-        display: flex;
-        flex-direction: column;
-        justify-content: center;
-        gap: 4px;
-        padding-right: 6px;
-      }
-      [data-slide="7"] .pipe-title .t1 {
-        font-family: var(--serif);
-        font-size: 20px;
-        font-weight: 700;
-        line-height: 1.15;
-        color: var(--ink);
-      }
-      [data-slide="7"] .pipe-title .t2 {
-        font-size: 12px;
-        line-height: 1.3;
-        color: var(--gray);
-      }
-      [data-slide="7"] .hstep {
-        position: relative;
-        flex: 1 1 0;
-        min-width: 0;
-        padding: 10px 12px 9px;
-        border-radius: 12px;
-        display: flex;
-        flex-direction: column;
-        justify-content: center;
-        gap: 4px;
-        border: 1.5px solid var(--sc-line, var(--blue-line));
-        background: var(--sc-bg, var(--blue-soft));
-      }
-      [data-slide="7"] .hstep .no {
-        align-self: flex-start;
-        display: inline-flex;
-        align-items: center;
-        height: 21px;
-        padding: 0 8px;
-        border-radius: 6px;
-        background: var(--sc, var(--blue));
-        color: #fff;
-        font-family: 'Inter', var(--sans);
-        font-size: 11px;
-        font-weight: 600;
-        letter-spacing: .04em;
-      }
-      [data-slide="7"] .hstep .name {
-        font-size: 18.5px;
-        font-weight: 600;
-        line-height: 1.2;
-        color: var(--ink);
-        white-space: nowrap;
-      }
-      [data-slide="7"] .hstep .op {
-        font-family: 'Inter', var(--sans);
-        font-size: 16px;
-        font-weight: 700;
-        color: var(--sc);
-        white-space: nowrap;
-      }
-      [data-slide="7"] .hstep .desc {
-        font-size: 12.5px;
-        line-height: 1.3;
-        color: var(--gray);
-      }
-      [data-slide="7"] .hstep.c1 { --sc: #0B6AE9; --sc-bg: #EAF1FE; --sc-line: #C9DBFC; }
-      [data-slide="7"] .hstep.c2 { --sc: #0E8F9C; --sc-bg: #E6F6F7; --sc-line: #BFE6EA; }
-      [data-slide="7"] .hstep.c3 { --sc: #0E8F62; --sc-bg: #E6F5EE; --sc-line: #BFE3D1; }
-      [data-slide="7"] .harrow {
-        flex: 0 0 26px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        color: var(--cyan);
-        font-family: 'Inter', var(--sans);
-        font-size: 22px;
-        font-weight: 700;
-      }
+          <div class="tok-card codon" data-anim="rise" style="--d:.15s">
+            <div class="tk-head">
+              <div class="tk-name">密码子</div>
+              <span class="tk-len">3 bp / token</span>
+            </div>
+            <div class="tk-tokens">
+              <span class="tk-chip amber">ATG</span>
+              <span class="tk-chip amber">GCA</span>
+              <span class="tk-chip amber">TAA</span>
+              <span class="tk-arrow">…</span>
+            </div>
+            <ul class="tk-list">
+              <li>只覆盖<b>编码区</b>；启动子、增强子、非编码 RNA 不按三联体读。</li>
+              <li>阅读框会变：<b>移码、重叠基因</b>都会让密码子边界失效。</li>
+              <li>增强子长度从几 bp 到几十 bp、位置不固定，序列简并，难成固定词表。</li>
+            </ul>
+            <div class="tk-foot">只能做编码区，覆盖不了全基因组</div>
+          </div>
 
-      /* ---------- 2. comparison table ---------- */
-      [data-slide="7"] .cmp {
-        flex: 1 1 auto;
-        min-height: 0;
-        padding: 10px 18px 12px;
-        display: flex;
-        flex-direction: column;
-        gap: 4px;
-        overflow: hidden;
-      }
-      [data-slide="7"] .cmp-head,
-      [data-slide="7"] .tr {
-        display: grid;
-        grid-template-columns: 200px 1fr 1fr;
-        gap: 10px;
-        align-items: stretch;
-      }
-      [data-slide="7"] .cmp-head {
-        flex: 0 0 34px;
-        align-items: center;
-        font-size: 14px;
-        font-weight: 600;
-        letter-spacing: .02em;
-        color: var(--gray);
-      }
-      [data-slide="7"] .cmp-head .ch {
-        height: 100%;
-        display: flex;
-        align-items: center;
-        gap: 8px;
-        padding: 0 14px;
-        border-radius: 8px;
-      }
-      [data-slide="7"] .cmp-head .ch.old {
-        background: var(--red-soft);
-        color: var(--red);
-      }
-      [data-slide="7"] .cmp-head .ch.new {
-        background: var(--cyan-soft);
-        color: var(--cyan);
-      }
-      [data-slide="7"] .cmp-head .ch .dot {
-        width: 9px;
-        height: 9px;
-        border-radius: 50%;
-        background: currentColor;
-      }
-      [data-slide="7"] .tr {
-        flex: 1 1 0;
-        min-height: 0;
-      }
-      [data-slide="7"] .td {
-        display: flex;
-        align-items: center;
-        gap: 9px;
-        padding: 0 14px;
-        border-radius: 9px;
-        font-size: 16px;
-        line-height: 1.25;
-        color: #35415C;
-        min-width: 0;
-      }
-      [data-slide="7"] .td.dim {
-        background: var(--soft);
-        border: 1px solid var(--line);
-        font-weight: 600;
-        color: var(--ink);
-        font-size: 15.5px;
-      }
-      [data-slide="7"] .td.old {
-        background: #FFF7F5;
-        border: 1px solid rgba(188, 51, 37, .22);
-      }
-      [data-slide="7"] .td.new {
-        background: #F4FBFB;
-        border: 1px solid rgba(14, 143, 156, .26);
-      }
-      [data-slide="7"] .td b { color: var(--ink); font-weight: 600; }
-      [data-slide="7"] .mark {
-        flex: 0 0 auto;
-        width: 24px;
-        height: 24px;
-        border-radius: 50%;
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        font-size: 14px;
-        font-weight: 700;
-        color: #fff;
-      }
-      [data-slide="7"] .mark.bad { background: var(--red); }
-      [data-slide="7"] .mark.good { background: var(--cyan); }
-      [data-slide="7"] .formula {
-        font-family: 'Inter', var(--sans);
-        font-size: 19px;
-        font-weight: 700;
-        letter-spacing: -.01em;
-      }
-      [data-slide="7"] .formula.red { color: var(--red); }
-      [data-slide="7"] .formula.cyan { color: var(--cyan); }
-      [data-slide="7"] .tiny {
-        font-size: 12px;
-        color: var(--gray);
-        white-space: nowrap;
-      }
-      [data-slide="7"] .grow-badge {
-        display: inline-flex;
-        align-items: center;
-        gap: 10px;
-        height: 34px;
-        padding: 0 14px 0 10px;
-        border-radius: 8px;
-        font-family: 'Inter', var(--sans);
-        font-size: 19px;
-        font-weight: 700;
-      }
-      [data-slide="7"] .grow-badge.red {
-        background: rgba(188, 51, 37, .1);
-        color: var(--red);
-      }
-      [data-slide="7"] .grow-badge.cyan {
-        background: rgba(14, 143, 156, .1);
-        color: var(--cyan);
-      }
-      [data-slide="7"] .mini-bars {
-        display: inline-flex;
-        align-items: flex-end;
-        gap: 2px;
-        height: 18px;
-      }
-      [data-slide="7"] .mini-bars b {
-        display: block;
-        width: 5px;
-        height: 100%;
-        border-radius: 1px;
-        background: currentColor;
-      }
-      [data-slide="7"] .mini-bars b:nth-child(1) { height: 35%; }
-      [data-slide="7"] .mini-bars b:nth-child(2) { height: 50%; }
-      [data-slide="7"] .mini-bars b:nth-child(3) { height: 70%; }
-      [data-slide="7"] .mini-bars.two b:nth-child(1) { height: 55%; }
-      [data-slide="7"] .mini-bars.two b:nth-child(2) { height: 78%; }
-
-      /* ---------- 3. bottom measured bars ---------- */
-      [data-slide="7"] .bottom {
-        flex: 0 0 238px;
-        display: grid;
-        grid-template-columns: 1fr 348px;
-        gap: 14px;
-      }
-      [data-slide="7"] .bar-card {
-        padding: 12px 20px 14px;
-        display: flex;
-        flex-direction: column;
-        gap: 8px;
-        overflow: hidden;
-      }
-      [data-slide="7"] .bar-head {
-        display: flex;
-        align-items: center;
-        gap: 12px;
-      }
-      [data-slide="7"] .bar-thumb {
-        flex: 0 0 56px;
-        width: 56px;
-        height: 38px;
-        border-radius: 7px;
-        border: 1px solid var(--line);
-        background-image: url('assets/images/p05-compute.jpg');
-      }
-      [data-slide="7"] .bar-title {
-        font-family: var(--serif);
-        font-size: 21px;
-        font-weight: 700;
-        line-height: 1.15;
-        color: var(--ink);
-      }
-      [data-slide="7"] .bar-title span {
-        font-family: var(--sans);
-        font-size: 13px;
-        font-weight: 600;
-        color: var(--gray);
-        letter-spacing: .02em;
-        margin-left: 8px;
-      }
-      [data-slide="7"] .bars {
-        flex: 1 1 auto;
-        display: flex;
-        flex-direction: column;
-        justify-content: center;
-        gap: 12px;
-        min-height: 0;
-      }
-      [data-slide="7"] .brow {
-        display: grid;
-        grid-template-columns: 116px 1fr 152px;
-        align-items: center;
-        gap: 12px;
-      }
-      [data-slide="7"] .bname {
-        display: flex;
-        flex-direction: column;
-        gap: 1px;
-        font-size: 16px;
-        font-weight: 600;
-        line-height: 1.15;
-        color: var(--ink);
-      }
-      [data-slide="7"] .bname small {
-        font-size: 11.5px;
-        font-weight: 400;
-        color: var(--gray);
-      }
-      [data-slide="7"] .btrack {
-        position: relative;
-        height: 30px;
-        border-radius: 8px;
-        background: #EEF2F8;
-        border: 1px solid var(--line);
-        overflow: hidden;
-      }
-      [data-slide="7"] .bfill {
-        height: 100%;
-        border-radius: 7px;
-      }
-      [data-slide="7"] .bfill.red {
-        width: 100%;
-        background: linear-gradient(90deg, #D8483A 0%, var(--red) 70%, #9E281C 100%);
-      }
-      [data-slide="7"] .bfill.cyan {
-        width: 1.05%;
-        min-width: 20px;
-        background: linear-gradient(90deg, #18B6C4, var(--cyan));
-        box-shadow: 0 0 0 1.5px rgba(14, 143, 156, .35);
-      }
-      [data-slide="7"] .bval {
-        font-family: 'Inter', var(--sans);
-        font-size: 20px;
-        font-weight: 700;
-        white-space: nowrap;
-        line-height: 1;
-      }
-      [data-slide="7"] .bval.red { color: var(--red); }
-      [data-slide="7"] .bval.cyan { color: var(--cyan); }
-      [data-slide="7"] .bval small {
-        font-family: var(--sans);
-        font-size: 12px;
-        font-weight: 400;
-        color: var(--gray);
-        margin-left: 4px;
-      }
-      [data-slide="7"] .badge96 {
-        display: flex;
-        align-items: center;
-        gap: 12px;
-        align-self: flex-start;
-        padding: 6px 16px 6px 14px;
-        border-radius: 12px;
-        background: linear-gradient(135deg, #0F1A38, #16307A);
-        color: #fff;
-        box-shadow: 0 8px 20px rgba(15, 26, 56, .22);
-      }
-      [data-slide="7"] .badge96 .n {
-        font-family: var(--serif);
-        font-size: 40px;
-        font-weight: 700;
-        line-height: .95;
-        color: #7FE3EC;
-        white-space: nowrap;
-      }
-      [data-slide="7"] .badge96 .n sup {
-        font-size: 55%;
-        color: #fff;
-      }
-      [data-slide="7"] .badge96 .tx {
-        font-size: 15.5px;
-        font-weight: 600;
-        line-height: 1.25;
-        letter-spacing: .02em;
-      }
-      [data-slide="7"] .badge96 .tx small {
-        display: block;
-        font-size: 11.5px;
-        font-weight: 400;
-        color: #9DB9FF;
-      }
-
-      [data-slide="7"] .khook {
-        padding: 12px 16px;
-        display: flex;
-        flex-direction: column;
-        justify-content: center;
-        gap: 9px;
-        overflow: hidden;
-      }
-      [data-slide="7"] .khook-top {
-        display: flex;
-        align-items: baseline;
-        justify-content: space-between;
-        gap: 8px;
-      }
-      [data-slide="7"] .khook-title {
-        font-family: var(--serif);
-        font-size: 19px;
-        font-weight: 700;
-        color: var(--ink);
-        line-height: 1.15;
-      }
-      [data-slide="7"] .khook-top span {
-        font-size: 11px;
-        font-weight: 600;
-        letter-spacing: .1em;
-        color: var(--gray-2);
-      }
-      [data-slide="7"] .mlayers {
-        display: flex;
-        align-items: stretch;
-        gap: 2px;
-        height: 46px;
-        padding: 5px 6px;
-        border-radius: 9px;
-        background: #F7F9FC;
-        border: 1px solid var(--line);
-      }
-      [data-slide="7"] .mlayer {
-        flex: 1 1 0;
-        min-width: 0;
-        border-radius: 2px;
-        background: linear-gradient(180deg, #4CC7D1, #0E8F9C);
-      }
-      [data-slide="7"] .mlayer.hot {
-        background: linear-gradient(180deg, #FFC165, #F97316 60%, #E85D04);
-        box-shadow: 0 0 0 1px #E85D04;
-      }
-      [data-slide="7"] .khook-eq {
-        font-size: 16.5px;
-        font-weight: 600;
-        color: var(--ink);
-        line-height: 1.2;
-        white-space: nowrap;
-      }
-      [data-slide="7"] .khook-eq b { color: var(--cyan); font-weight: 700; }
-      [data-slide="7"] .khook-eq b.hot { color: #E8730C; }
-      [data-slide="7"] .khook-sub {
-        font-size: 12.5px;
-        color: var(--gray);
-        line-height: 1.35;
-      }
-    `,
-    html: `
-      <div class="slide-inner">
-        <div class="slide-head">
-          <div class="eyebrow">PART 01 · 新模型破局：Hyena 砍掉 L×L 大表</div>
-          <h1 class="slide-title">Hyena 三步砍掉 <span class="hl-red">L×L 大表</span>：不建表，实测 <span class="hl">96 倍算力差距</span></h1>
-          <div class="premise">
-            承接第 6 页：L = 4 时 Transformer 必须建出 4×4 稠密权重表 —— Hyena 不建表，只用两道长度 4 的门夹一次 FFT 长卷积
+          <div class="tok-card kmer" data-anim="rise" style="--d:.25s">
+            <div class="tk-head">
+              <div class="tk-name">k-mer / BPE</div>
+              <span class="tk-len">多 bp / token</span>
+            </div>
+            <div class="tk-tokens">
+              <span class="tk-chip cyan">ATGCA</span>
+              <span class="tk-chip cyan">GCTAG</span>
+              <span class="tk-chip cyan">TTACG</span>
+              <span class="tk-arrow">…</span>
+            </div>
+            <ul class="tk-list">
+              <li>把连续多个碱基打包，<b>能缩短序列</b>。</li>
+              <li>但会牺牲<b>单碱基分辨率、非编码区覆盖和跨物种通用性</b>。</li>
+              <li>一个碱基突变会影响整个 token，难以保持单字母精度。</li>
+            </ul>
+            <div class="tk-foot">能压缩长度，但牺牲精度和通用性</div>
           </div>
         </div>
 
-        <div class="content">
-          <!-- 1. 顶部解构：4×4 稠密矩阵 → 三步轻量化管线 -->
-          <div class="card decon">
-            <div class="decon-left">
-              <div class="dlabel">Transformer 必须建表</div>
-              <div class="heat-wrap" data-shared-id="shared-4x4-heatmap">
-                <div class="heat-grid">${HEAT}</div>
+        <div class="tok-bottom">
+          <div class="card cost-card" data-anim="rise" style="--d:.35s">
+            <div>
+              <div class="cost-title">算力账：密码子省长度</div>
+              <div class="bar-row">
+                <span class="bar-lab">单碱基 L</span>
+                <div class="bar-track"><div class="bar-fill full" data-anim="growX" style="--d:.45s"></div></div>
               </div>
-              <div class="dsub">4×4 权重矩阵 W · 稠密 L×L</div>
+              <div class="bar-row">
+                <span class="bar-lab">密码子 L/3</span>
+                <div class="bar-track"><div class="bar-fill short" data-anim="growX" style="--d:.55s"></div></div>
+              </div>
+              <div class="cost-note" style="margin-top:12px">
+                单碱基序列约为 3 倍长，注意力开销约 <b>9 倍</b>；换来全基因组覆盖。
+              </div>
             </div>
-
-            <div class="arc">
-              <svg viewBox="0 0 106 122" fill="none" aria-hidden="true">
-                <path d="M8 106 C 14 44, 54 18, 96 26" stroke="#0E8F9C" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="6 7" data-anim="draw" pathLength="1"/>
-                <path d="M86 18 L99 27 L84 34" stroke="#0E8F9C" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
-              </svg>
-              <div class="arc-txt">解构<b>不建表</b></div>
-            </div>
-
-            <div class="hyena-pipe">
-              <div class="pipe-title">
-                <span class="t1">Hyena<br>三步管线</span>
-                <span class="t2">同样处理长度 4 的序列</span>
-              </div>
-              <div class="hstep c1" data-anim="rise" style="--d:.15s">
-                <span class="no">STEP 1 · 进场</span>
-                <span class="name">长度 4 进场门控</span>
-                <span class="op">O(L)</span>
-                <span class="desc">逐个元素相乘 · 1 组开关向量</span>
-              </div>
-              <div class="harrow">→</div>
-              <div class="hstep c2" data-anim="rise" style="--d:.3s">
-                <span class="no">STEP 2 · 混合</span>
-                <span class="name">FFT 声学长卷积</span>
-                <span class="op">O(L log L)</span>
-                <span class="desc">按相对距离混响历史信号</span>
-              </div>
-              <div class="harrow">→</div>
-              <div class="hstep c3" data-anim="rise" style="--d:.45s">
-                <span class="no">STEP 3 · 出场</span>
-                <span class="name">长度 4 出场门控</span>
-                <span class="op">O(L)</span>
-                <span class="desc">另一组开关逐个相乘收尾</span>
+            <div>
+              <div class="cost-big">3× <span>→</span> 9×</div>
+              <div class="cost-note">
+                <b>长度与开销：</b>单碱基序列比密码子长约 3 倍，注意力开销约 9 倍；算力压力交给 StripedHyena。
               </div>
             </div>
           </div>
 
-          <!-- 2. 结构化对比表 -->
-          <div class="card cmp">
-            <div class="cmp-head">
-              <div>对比维度</div>
-              <div class="ch old"><span class="dot"></span>Transformer · 标准自注意力</div>
-              <div class="ch new"><span class="dot"></span>Hyena · 二阶门控长卷积</div>
-            </div>
-            ${TABLE}
-          </div>
-
-          <!-- 3. 底部实测条形图 + 32 层回扣 -->
-          <div class="bottom">
-            <div class="card bar-card">
-              <div class="bar-head">
-                <div class="bar-thumb img-cover"></div>
-                <div class="bar-title">实测算力账单<span>L = 2048 · D = 512 · 单次乘法次数</span></div>
-              </div>
-              <div class="bars">
-                <div class="brow">
-                  <div class="bname">Transformer<small>标准注意力 L×L</small></div>
-                  <div class="btrack"><div class="bfill red" data-anim="growX" style="--d:.1s"></div></div>
-                  <div class="bval red">约 21 亿次<small>乘法</small></div>
-                </div>
-                <div class="brow">
-                  <div class="bname">Hyena<small>FFT 长卷积</small></div>
-                  <div class="btrack"><div class="bfill cyan" data-anim="growX" style="--d:.25s"></div></div>
-                  <div class="bval cyan">约 2200 万次<small>乘法</small></div>
-                </div>
-              </div>
-              <div class="badge96" data-anim="pop" style="--d:.55s">
-                <span class="n">96<sup>×</sup></span>
-                <span class="tx">倍算力差距<small>21 亿 ÷ 2200 万 ≈ 96</small></span>
-              </div>
-            </div>
-
-            <div class="card khook">
-              <div class="khook-top">
-                <span class="khook-title">回到 32 层分工</span>
-                <span>29 + 3</span>
-              </div>
-              <div class="mlayers" data-shared-id="shared-32-layers" aria-label="32 层堆叠：29 层 Hyena + 3 层注意力">${LAYERS}</div>
-              <div class="khook-eq">32 层 = <b>29 Hyena</b> + <b class="hot">3 Attention</b></div>
-              <div class="khook-sub">第 9 / 17 / 25 层保留注意力，其余 29 层全走 Hyena 长卷积。</div>
+          <div class="concl-card" data-anim="rise" style="--d:.45s">
+            <div class="concl-kicker">结论</div>
+            <div class="concl-text">
+              单碱基 token 不是技术不发达，而是工程取舍：<b>保留全基因组覆盖、单碱基精度、不依赖人工标注边界</b>；代价是序列更长。
             </div>
           </div>
         </div>
       </div>
-    `
-  });
-})();
+    </div>
+  `
+});
