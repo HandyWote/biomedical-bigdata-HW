@@ -228,9 +228,11 @@ DECK.define({
       background: #6EA8FF;
     }
     [data-slide="20"] .closing-pill em {
-      font-family: var(--serif);
-      font-style: italic;
+      font-family: var(--sans);
+      font-style: normal;
+      font-weight: 500;
       color: #fff;
+      letter-spacing: .01em;
     }
   `,
   html: `

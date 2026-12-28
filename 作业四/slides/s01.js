@@ -137,10 +137,11 @@ DECK.define({
       flex: 0 0 auto;
     }
     [data-slide="1"] .paper-pill em {
-      font-family: var(--serif);
-      font-style: italic;
+      font-family: var(--sans);
+      font-style: normal;
       color: #fff;
-      font-weight: 400;
+      font-weight: 500;
+      letter-spacing: .01em;
     }
     [data-slide="1"] .paper-pill .sep { color: rgba(255,255,255,.4); }
     [data-slide="1"] .paper-pill .venue { color: #8DB7FF; font-weight: 600; }
@@ -188,11 +189,12 @@ DECK.define({
       border-radius: 0 10px 10px 0;
     }
     [data-slide="1"] .cover-voices .voice > .q {
-      font-family: var(--serif);
-      font-style: italic;
-      font-size: 20px;
-      line-height: 1.45;
+      font-family: var(--sans);
+      font-style: normal;
+      font-size: 19px;
+      line-height: 1.5;
       color: #F2F6FF;
+      font-weight: 400;
     }
     [data-slide="1"] .voice .who {
       margin-top: 10px;
