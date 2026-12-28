@@ -1,122 +1,77 @@
 /* ============================================================
-   Slide 19 · 拆解 8【实用与隐患】：离一键造新药还早，能绕开 DNA 安检的“幽灵蛋白”才吓人
+   Slide 19 · 支线 · 我们的判断：验证瓶颈
    ============================================================ */
 (() => {
-  const SKULL = `
-    <circle cx="0" cy="-3" r="9" fill="#fff" stroke="#BC3325" stroke-width="2.6"/>
-    <circle cx="-3.3" cy="-4" r="1.9" fill="#BC3325"/>
-    <circle cx="3.3" cy="-4" r="1.9" fill="#BC3325"/>
-    <rect x="-2.6" y="2.5" width="5.2" height="4" rx="1" fill="#BC3325"/>
-  `;
+  const STEP_ICON = (n) => {
+    const icons = {
+      1: '<path d="M8 28c4-12 8-18 24-18M20 10l12 0 0 12" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>',
+      2: '<path d="M12 18h24M12 26h14M28 12l8 8-8 8" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>',
+      3: '<circle cx="18" cy="20" r="7" fill="none" stroke="currentColor" stroke-width="2.6"/><circle cx="31" cy="28" r="4.5" fill="none" stroke="currentColor" stroke-width="2.6"/>',
+      4: '<path d="M10 30l6-10 6 6 10-14" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M10 12h28" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" opacity=".45"/>'
+    };
+    return `<svg viewBox="0 0 48 48" aria-hidden="true">${icons[n] || ''}</svg>`;
+  };
+
+  const STEPS = [
+    { n: 1, t: '化学合成 DNA', d: '把虚拟字母变成真实 DNA 链，按长度付费' },
+    { n: 2, t: '导入 / 转菌', d: '把合成片段塞进大肠杆菌等宿主' },
+    { n: 3, t: '养大', d: '培养细胞、等待生长，再挑克隆' },
+    { n: 4, t: '逐一测活', d: '看目标功能在活细胞里是否真的管用' }
+  ];
 
   DECK.define({
     id: 19,
-    section: 'PART 02 · 拆解 8',
-    title: '离一键造新药还早，但能绕开 DNA 安检的“幽灵蛋白”真吓人',
+    section: '支线 · 我们的判断 02 · 验证瓶颈',
+    title: '真正卡住落地的是验证：没有高效的生物编译器',
     steps: 0,
     css: `
       [data-slide="19"] {
         background: linear-gradient(180deg, #FFFFFF 0%, #F8FAFE 100%);
       }
-      [data-slide="19"] .slide-title .hl-red { color: var(--red); }
-      [data-slide="19"] .premise { border-left-color: var(--red); background: #FDF4F2; color: #4B3532; }
+      [data-slide="19"] .eyebrow { color: var(--amber); }
+      [data-slide="19"] .eyebrow::before { background: var(--amber); }
+      [data-slide="19"] .slide-title .hl-amber { color: var(--amber); }
+      [data-slide="19"] .premise {
+        border-left-color: var(--amber);
+        background: var(--amber-soft);
+        color: #4A3A20;
+      }
+      [data-slide="19"] .premise b { color: #6E4300; }
       [data-slide="19"] .content {
         display: flex;
         flex-direction: column;
-        gap: 14px;
+        gap: 16px;
         min-height: 0;
       }
 
-      /* ---------- top row ---------- */
-      [data-slide="19"] .top-row {
-        flex: 0 0 auto;
-        height: 46px;
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 20px;
-      }
-      [data-slide="19"] .topic-chip {
-        display: inline-flex;
-        align-items: center;
-        gap: 12px;
-        height: 46px;
-        padding: 0 18px 0 9px;
-        border-radius: 12px;
-        border: 1.5px solid #F0C4BD;
-        background: linear-gradient(90deg, #FBEBE8, #FFF8F6);
-        color: var(--ink);
-        box-shadow: var(--shadow-sm);
-        white-space: nowrap;
-      }
-      [data-slide="19"] .topic-no {
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        width: 38px;
-        height: 30px;
-        border-radius: 8px;
-        background: var(--red);
-        color: #fff;
-        font-family: var(--serif);
-        font-weight: 700;
-        font-size: 19px;
-        line-height: 1;
-      }
-      [data-slide="19"] .topic-name {
-        font-family: var(--serif);
-        font-weight: 700;
-        font-size: 21px;
-        line-height: 1;
-        letter-spacing: .01em;
-        white-space: nowrap;
-      }
-      [data-slide="19"] .topic-sub {
-        padding-left: 12px;
-        border-left: 1px solid #EFC3BC;
-        font-size: 14px;
-        font-weight: 600;
-        color: var(--red);
-        line-height: 1;
-        white-space: nowrap;
-      }
-      [data-slide="19"] .top-note {
-        font-size: 14px;
-        line-height: 1.35;
-        color: var(--gray);
-        white-space: nowrap;
-      }
-      [data-slide="19"] .top-note b { color: var(--ink); font-weight: 600; }
-
-      /* ---------- main grid ---------- */
-      [data-slide="19"] .main-grid {
+      /* ---------- top two cards ---------- */
+      [data-slide="19"] .top-grid {
         flex: 1 1 auto;
         min-height: 0;
         display: grid;
-        grid-template-columns: minmax(0, .86fr) minmax(0, 1.14fr);
+        grid-template-columns: minmax(0, .96fr) minmax(0, 1.04fr);
         gap: 18px;
       }
-      [data-slide="19"] .p-card {
-        position: relative;
+      [data-slide="19"] .b-card {
         min-width: 0;
         min-height: 0;
-        border: 1px solid var(--line);
+        padding: 17px 20px 16px;
         border-radius: 16px;
         background: #fff;
+        border: 1px solid var(--line);
         box-shadow: var(--shadow-sm);
-        padding: 16px 22px 16px;
         display: flex;
         flex-direction: column;
         overflow: hidden;
       }
-      [data-slide="19"] .p-head {
+      [data-slide="19"] .b-head {
         flex: 0 0 auto;
         display: flex;
         align-items: center;
         gap: 10px;
-        height: 30px;
+        min-height: 30px;
       }
-      [data-slide="19"] .p-kicker {
+      [data-slide="19"] .b-kicker {
         display: inline-flex;
         align-items: center;
         height: 24px;
@@ -128,536 +83,524 @@
         line-height: 1;
         white-space: nowrap;
       }
-      [data-slide="19"] .p-kicker.blue { background: var(--blue-soft); color: var(--blue); }
-      [data-slide="19"] .p-kicker.red { background: var(--red-soft); color: var(--red); }
-      [data-slide="19"] .p-title {
+      [data-slide="19"] .b-kicker.amber { background: var(--amber-soft); color: var(--amber); }
+      [data-slide="19"] .b-kicker.blue { background: var(--blue-soft); color: var(--blue); }
+      [data-slide="19"] .b-title {
         font-family: var(--serif);
         font-weight: 700;
-        font-size: 23px;
+        font-size: 24px;
         line-height: 1;
         color: var(--ink);
         white-space: nowrap;
       }
-      [data-slide="19"] .p-head .pill { margin-left: auto; font-size: 13px; padding: 5px 11px; }
+      [data-slide="19"] .b-head .pill { margin-left: auto; font-size: 12.5px; padding: 5px 11px; }
 
-      /* ---------- left: positioning quadrant ---------- */
-      [data-slide="19"] .quad-body {
+      /* left: annotation scarcity */
+      [data-slide="19"] .anno-visual {
+        flex: 0 0 auto;
+        margin-top: 14px;
+        padding: 12px 14px 10px;
+        border-radius: 13px;
+        background: #F8FAFD;
+        border: 1px solid var(--line);
+      }
+      [data-slide="19"] .anno-visual svg { width: 100%; height: auto; display: block; }
+      [data-slide="19"] .av-label { font-family: var(--sans); font-size: 13px; font-weight: 600; fill: var(--gray); }
+      [data-slide="19"] .av-small { font-family: var(--sans); font-size: 12px; fill: var(--gray); }
+      [data-slide="19"] .av-blue { font-family: var(--sans); font-size: 12.5px; font-weight: 700; fill: var(--blue); }
+      [data-slide="19"] .av-red { font-family: var(--sans); font-size: 12.5px; font-weight: 700; fill: var(--red); }
+      [data-slide="19"] .reason-list {
         flex: 1 1 auto;
         min-height: 0;
-        margin-top: 12px;
-        display: grid;
-        grid-template-columns: 26px minmax(0, 1fr);
-        grid-template-rows: minmax(0, 1fr) 24px;
-      }
-      [data-slide="19"] .quad-y {
-        writing-mode: vertical-rl;
-        transform: rotate(180deg);
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        font-size: 13px;
-        font-weight: 600;
-        letter-spacing: .06em;
-        color: var(--gray);
-        white-space: nowrap;
-      }
-      [data-slide="19"] .quad-x {
-        grid-column: 2;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        padding-top: 4px;
-        font-size: 13px;
-        font-weight: 600;
-        letter-spacing: .06em;
-        color: var(--gray);
-        white-space: nowrap;
-      }
-      [data-slide="19"] .quad-plot {
-        position: relative;
-        min-width: 0;
-        min-height: 0;
-        border-left: 2px solid #A9B4C9;
-        border-bottom: 2px solid #A9B4C9;
-        border-radius: 0 0 0 4px;
-        background:
-          linear-gradient(90deg, transparent calc(50% - .5px), #EDF0F6 calc(50% - .5px), #EDF0F6 calc(50% + .5px), transparent calc(50% + .5px)),
-          linear-gradient(0deg, transparent calc(50% - .5px), #EDF0F6 calc(50% - .5px), #EDF0F6 calc(50% + .5px), transparent calc(50% + .5px)),
-          linear-gradient(180deg, #FCFDFF, #F8FAFE);
-      }
-      [data-slide="19"] .quad-plot::before,
-      [data-slide="19"] .quad-plot::after {
-        content: '';
-        position: absolute;
-        background: #C9D2E3;
-      }
-      [data-slide="19"] .quad-plot::before {
-        left: 50%;
-        top: 0;
-        bottom: 0;
-        width: 1px;
-        display: none;
-      }
-      [data-slide="19"] .q-axis-h {
-        position: absolute;
-        color: var(--gray-2);
-        font-size: 11px;
-        font-weight: 600;
-        letter-spacing: .04em;
-        line-height: 1;
-        pointer-events: none;
-      }
-      [data-slide="19"] .q-axis-h.lo { left: 8px; bottom: 8px; }
-      [data-slide="19"] .q-axis-h.hi { right: 8px; top: 8px; }
-      [data-slide="19"] .zone-usable {
-        position: absolute;
-        left: 3%;
-        top: 40%;
-        width: 60%;
-        height: 56%;
-        border-radius: 14px;
-        border: 1.5px dashed #9FC2F8;
-        background: linear-gradient(155deg, rgba(234, 241, 254, .82), rgba(244, 248, 255, .55));
-      }
-      [data-slide="19"] .zone-tag {
-        position: absolute;
-        left: 10px;
-        top: 9px;
-        display: inline-flex;
-        align-items: center;
-        gap: 5px;
-        font-size: 12px;
-        font-weight: 700;
-        letter-spacing: .04em;
-        color: var(--blue);
-        line-height: 1;
-        white-space: nowrap;
-      }
-      [data-slide="19"] .zone-usable .stage-tag {
-        position: absolute;
-        right: 9px;
-        top: 8px;
-        display: inline-flex;
-        align-items: center;
-        height: 24px;
-        padding: 0 10px;
-        border-radius: 7px;
-        background: var(--amber-soft);
-        border: 1px solid #EAC58C;
-        color: var(--amber);
-        font-size: 12px;
-        font-weight: 700;
-        line-height: 1;
-        white-space: nowrap;
-      }
-      [data-slide="19"] .zone-future {
-        position: absolute;
-        right: 3%;
-        top: 5%;
-        width: 44%;
-        height: 34%;
-        border-radius: 14px;
-        border: 2px dashed #E0A79F;
-        background: linear-gradient(160deg, rgba(253, 240, 237, .78), rgba(255, 250, 249, .5));
+        margin-top: 13px;
         display: flex;
         flex-direction: column;
-        justify-content: center;
-        gap: 6px;
-        padding: 10px 12px 10px 14px;
+        gap: 9px;
       }
-      [data-slide="19"] .zone-future .f-tag {
-        position: absolute;
-        left: 12px;
-        top: -10px;
-        padding: 3px 9px;
-        border-radius: 6px;
-        background: var(--red);
-        color: #fff;
-        font-size: 11px;
-        font-weight: 700;
-        letter-spacing: .06em;
-        line-height: 1.2;
-      }
-      [data-slide="19"] .zone-future b {
-        font-family: var(--serif);
-        font-weight: 700;
-        font-size: 20px;
-        line-height: 1.15;
-        color: #A02A1E;
-        white-space: nowrap;
-      }
-      [data-slide="19"] .zone-future small {
-        font-size: 12px;
-        line-height: 1.4;
-        color: #8C534B;
-      }
-      [data-slide="19"] .q-point {
-        position: absolute;
+      [data-slide="19"] .reason {
         display: flex;
+        align-items: flex-start;
+        gap: 10px;
+        padding: 10px 12px;
+        border-radius: 11px;
+        background: var(--soft);
+        border: 1px solid var(--line);
+        font-size: 14.5px;
+        line-height: 1.45;
+        color: #35415C;
+      }
+      [data-slide="19"] .reason b { color: var(--ink); font-weight: 600; }
+      [data-slide="19"] .reason .rno {
+        flex: 0 0 auto;
+        width: 23px;
+        height: 23px;
+        border-radius: 7px;
+        background: var(--amber);
+        color: #fff;
+        display: inline-flex;
         align-items: center;
-        gap: 8px;
-        white-space: nowrap;
-      }
-      [data-slide="19"] .q-point .dot {
-        flex: 0 0 15px;
-        width: 15px;
-        height: 15px;
-        border-radius: 50%;
-        background: var(--blue);
-        border: 3px solid #fff;
-        box-shadow: 0 0 0 2.5px rgba(11, 106, 233, .35), 0 4px 10px rgba(11, 106, 233, .3);
-      }
-      [data-slide="19"] .q-point.cas9 { left: 7%; top: 50%; }
-      [data-slide="19"] .q-lab b {
-        display: block;
-        font-size: 16px;
+        justify-content: center;
+        font-family: var(--serif);
+        font-size: 14px;
         font-weight: 700;
-        line-height: 1.25;
-        color: var(--ink);
+        line-height: 1;
       }
-      [data-slide="19"] .q-lab small {
-        display: block;
-        margin-top: 1px;
-        font-size: 12px;
-        line-height: 1.3;
-        color: var(--gray);
+      [data-slide="19"] .disc-note {
+        flex: 0 0 auto;
+        margin-top: 12px;
+        padding: 9px 12px;
+        border-radius: 10px;
+        background: var(--amber-soft);
+        border: 1px dashed #E4C48F;
+        font-size: 13px;
+        line-height: 1.42;
+        color: #6A4A1F;
       }
-      [data-slide="19"] .q-syn {
-        position: absolute;
-        left: 16%;
-        top: 74%;
+      [data-slide="19"] .disc-note b { color: #7A4A06; font-weight: 600; }
+
+      /* right: wet lab pipeline */
+      [data-slide="19"] .lab-body {
+        flex: 1 1 auto;
+        min-height: 0;
+        margin-top: 13px;
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 232px;
+        gap: 14px;
+      }
+      [data-slide="19"] .pipeline {
+        min-width: 0;
+        min-height: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+      [data-slide="19"] .pipe-step {
+        flex: 1 1 0;
+        min-height: 0;
         display: flex;
         align-items: center;
         gap: 11px;
-        height: 64px;
-        padding: 0 14px 0 10px;
-        border-radius: 12px;
-        border: 1.5px solid #B9D3FB;
-        background: #fff;
-        box-shadow: 0 8px 18px rgba(15, 26, 56, .10);
-        white-space: nowrap;
+        padding: 8px 11px;
+        border-radius: 11px;
+        background: #F8FAFD;
+        border: 1px solid var(--line);
       }
-      [data-slide="19"] .syn-segs {
+      [data-slide="19"] .pipe-step.hot {
+        background: #FFF7F5;
+        border-color: #F0C8BF;
+      }
+      [data-slide="19"] .step-ico {
+        flex: 0 0 38px;
+        width: 38px;
+        height: 38px;
+        border-radius: 10px;
+        background: var(--blue-soft);
+        color: var(--blue);
         display: flex;
-        align-items: stretch;
-        gap: 3px;
-        height: 40px;
+        align-items: center;
+        justify-content: center;
       }
-      [data-slide="19"] .syn-segs i {
-        width: 8px;
-        border-radius: 3px;
-        display: block;
+      [data-slide="19"] .pipe-step.hot .step-ico {
+        background: var(--red-soft);
+        color: var(--red);
       }
-      [data-slide="19"] .syn-segs i:nth-child(1) { background: #0B6AE9; }
-      [data-slide="19"] .syn-segs i:nth-child(2) { background: #0E8F9C; }
-      [data-slide="19"] .syn-segs i:nth-child(3) { background: #0E8F62; }
-      [data-slide="19"] .syn-segs i:nth-child(4) { background: #B86A05; }
-      [data-slide="19"] .syn-segs i:nth-child(5) { background: #BC3325; }
-      [data-slide="19"] .syn-segs i:nth-child(6) { background: #6B5BD2; }
-      [data-slide="19"] .syn-txt b {
-        display: block;
+      [data-slide="19"] .step-ico svg { width: 23px; height: 23px; display: block; }
+      [data-slide="19"] .step-txt { min-width: 0; }
+      [data-slide="19"] .step-no {
+        display: inline-block;
+        margin-right: 6px;
+        font-family: 'Inter', monospace;
+        font-size: 12px;
+        font-weight: 700;
+        color: var(--blue);
+      }
+      [data-slide="19"] .pipe-step.hot .step-no { color: var(--red); }
+      [data-slide="19"] .step-name {
+        display: inline;
         font-size: 16px;
         font-weight: 700;
         line-height: 1.25;
         color: var(--ink);
       }
-      [data-slide="19"] .syn-txt b em {
-        font-style: normal;
-        color: var(--blue);
-      }
-      [data-slide="19"] .syn-txt small {
-        display: block;
-        margin-top: 2px;
-        font-size: 12px;
-        line-height: 1.3;
+      [data-slide="19"] .step-desc {
+        margin-top: 3px;
+        font-size: 12.5px;
+        line-height: 1.35;
         color: var(--gray);
       }
-      [data-slide="19"] .quad-foot {
+      [data-slide="19"] .lab-photo {
+        position: relative;
+        min-height: 0;
+        border-radius: 13px;
+        overflow: hidden;
+        border: 1px solid var(--line);
+        background-image: url('assets/images/p15-lab-robot.jpg');
+        background-color: #DCE3EF;
+      }
+      [data-slide="19"] .lab-photo::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(180deg, rgba(15, 26, 56, .04) 25%, rgba(15, 26, 56, .78) 100%);
+      }
+      [data-slide="19"] .lab-photo .ph-tag {
+        position: absolute;
+        left: 10px;
+        top: 10px;
+        z-index: 1;
+        padding: 5px 9px;
+        border-radius: 7px;
+        background: rgba(15, 26, 56, .72);
+        color: #fff;
+        font-size: 11px;
+        font-weight: 600;
+        line-height: 1;
+      }
+      [data-slide="19"] .lab-photo .ph-cap {
+        position: absolute;
+        left: 11px;
+        right: 11px;
+        bottom: 10px;
+        z-index: 1;
+        color: #fff;
+        font-size: 12px;
+        line-height: 1.4;
+      }
+      [data-slide="19"] .lab-photo .ph-cap b {
+        display: block;
+        margin-bottom: 2px;
+        font-size: 13px;
+        font-weight: 600;
+      }
+      [data-slide="19"] .lab-photo .ph-cap small {
+        font-size: 10px;
+        color: rgba(255, 255, 255, .72);
+      }
+      [data-slide="19"] .lab-foot {
         flex: 0 0 auto;
-        margin-top: 10px;
+        margin-top: 11px;
         padding: 9px 12px;
         border-radius: 10px;
         background: var(--soft);
         border: 1px solid var(--line);
         font-size: 13px;
-        line-height: 1.45;
+        line-height: 1.42;
         color: var(--gray);
       }
-      [data-slide="19"] .quad-foot b { color: var(--ink); font-weight: 600; }
+      [data-slide="19"] .lab-foot b { color: var(--ink); font-weight: 600; }
 
-      /* ---------- right: DNA synthesis security radar ---------- */
-      [data-slide="19"] .radar-stage {
-        position: relative;
-        flex: 1 1 auto;
-        min-height: 0;
-        margin-top: 10px;
-      }
-      [data-slide="19"] .radar-stage svg {
-        display: block;
-        width: 100%;
-        height: 100%;
-      }
-      [data-slide="19"] .radar-photo {
-        position: absolute;
-        right: 0;
-        top: 0;
-        width: 188px;
-        height: 82px;
-        border-radius: 10px;
-        border: 2px solid #fff;
-        background-image: url('assets/images/p16-biosecurity.jpg');
-        box-shadow: 0 6px 16px rgba(15, 26, 56, .18);
+      /* ---------- bottom: time gap ---------- */
+      [data-slide="19"] .gap-card {
+        flex: 0 0 232px;
+        padding: 15px 22px 16px;
+        border-radius: 16px;
+        background: #fff;
+        border: 1px solid var(--line);
+        box-shadow: var(--shadow-sm);
+        display: flex;
+        flex-direction: column;
         overflow: hidden;
       }
-      [data-slide="19"] .radar-photo::after {
+      [data-slide="19"] .gap-head {
+        flex: 0 0 auto;
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        height: 32px;
+      }
+      [data-slide="19"] .gap-title {
+        font-family: var(--serif);
+        font-weight: 700;
+        font-size: 24px;
+        line-height: 1;
+        color: var(--ink);
+        white-space: nowrap;
+      }
+      [data-slide="19"] .gap-title span {
+        margin-left: 8px;
+        font-family: var(--sans);
+        font-size: 13px;
+        font-weight: 600;
+        color: var(--gray);
+      }
+      [data-slide="19"] .harsh {
+        margin-left: auto;
+        display: inline-flex;
+        align-items: center;
+        height: 34px;
+        padding: 0 16px;
+        border-radius: 8px;
+        background: linear-gradient(100deg, #D9482F, #B02A1D);
+        color: #fff;
+        font-size: 17px;
+        font-weight: 700;
+        white-space: nowrap;
+        box-shadow: 0 7px 16px rgba(188, 51, 37, .24);
+        transform: rotate(-1deg);
+      }
+      [data-slide="19"] .gap-rows {
+        flex: 1 1 auto;
+        min-height: 0;
+        margin-top: 9px;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+      [data-slide="19"] .gap-row {
+        display: flex;
+        align-items: stretch;
+        gap: 14px;
+        min-height: 0;
+      }
+      [data-slide="19"] .gap-row.small { flex: 0 0 38px; }
+      [data-slide="19"] .gap-row.big { flex: 1 1 auto; }
+      [data-slide="19"] .gap-lab {
+        flex: 0 0 300px;
+        display: flex;
+        align-items: center;
+        gap: 11px;
+        min-width: 0;
+      }
+      [data-slide="19"] .gap-dot {
+        flex: 0 0 10px;
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+      }
+      [data-slide="19"] .gap-dot.blue { background: var(--blue); }
+      [data-slide="19"] .gap-dot.red { background: var(--red); }
+      [data-slide="19"] .gap-name {
+        font-size: 16.5px;
+        font-weight: 700;
+        line-height: 1.2;
+        color: var(--ink);
+        white-space: nowrap;
+      }
+      [data-slide="19"] .gap-name small {
+        margin-left: 6px;
+        font-size: 12px;
+        font-weight: 500;
+        color: var(--gray);
+      }
+      [data-slide="19"] .gap-sub {
+        margin-top: 3px;
+        font-size: 12px;
+        line-height: 1.3;
+        color: var(--gray);
+        white-space: nowrap;
+      }
+      [data-slide="19"] .gap-track {
+        position: relative;
+        flex: 1 1 auto;
+        min-width: 0;
+        border-radius: 12px;
+        background: #F3F5FA;
+        border: 1px dashed #D3DAE8;
+        display: flex;
+        align-items: center;
+      }
+      [data-slide="19"] .gap-bar.ai {
+        width: 74px;
+        height: 24px;
+        margin-left: 6px;
+        border-radius: 8px;
+        background: linear-gradient(90deg, #0B6AE9, #3E8FF2);
+        box-shadow: 0 4px 10px rgba(11, 106, 233, .26);
+      }
+      [data-slide="19"] .gap-tag {
+        flex: 0 0 auto;
+        margin-left: 12px;
+        font-size: 18px;
+        font-weight: 700;
+        line-height: 1;
+        white-space: nowrap;
+      }
+      [data-slide="19"] .gap-tag.blue { color: var(--blue); }
+      [data-slide="19"] .gap-tag small {
+        margin-left: 6px;
+        font-size: 12.5px;
+        font-weight: 500;
+        color: var(--gray);
+      }
+      [data-slide="19"] .gap-bar.bio {
+        position: relative;
+        width: 100%;
+        height: 100%;
+        border-radius: 12px;
+        background: linear-gradient(90deg, #D9482F 0%, #BC3325 52%, #8E241A 100%);
+        color: #fff;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        padding: 0 20px;
+        box-shadow: 0 10px 22px rgba(188, 51, 37, .24), inset 0 1px 0 rgba(255, 255, 255, .2);
+        overflow: hidden;
+      }
+      [data-slide="19"] .gap-bar.bio::before {
         content: '';
         position: absolute;
         inset: 0;
-        background: linear-gradient(180deg, rgba(15, 26, 56, .08) 0%, rgba(15, 26, 56, .12) 45%, rgba(15, 26, 56, .78) 100%);
+        background: repeating-linear-gradient(90deg, rgba(255, 255, 255, .07) 0 2px, transparent 2px 46px);
+        pointer-events: none;
       }
-      [data-slide="19"] .radar-photo .ph-tag {
-        position: absolute;
-        left: 7px;
-        top: 6px;
+      [data-slide="19"] .bio-step {
+        position: relative;
         z-index: 1;
-        font-size: 10.5px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 18px;
         font-weight: 600;
-        line-height: 1;
-        color: #fff;
-        padding: 4px 7px;
-        border-radius: 5px;
-        background: rgba(15, 26, 56, .72);
+        white-space: nowrap;
       }
-      [data-slide="19"] .radar-photo .ph-cap {
-        position: absolute;
-        left: 7px;
-        right: 7px;
-        bottom: 5px;
+      [data-slide="19"] .bio-step i { font-style: normal; opacity: .8; font-weight: 400; }
+      [data-slide="19"] .bio-time {
+        position: relative;
         z-index: 1;
-        font-size: 10px;
-        line-height: 1.2;
-        color: rgba(255, 255, 255, .88);
+        padding: 6px 13px;
+        border-radius: 8px;
+        background: rgba(15, 26, 56, .3);
+        border: 1px solid rgba(255, 255, 255, .28);
+        font-family: var(--serif);
+        font-size: 23px;
+        font-weight: 700;
+        line-height: 1;
+        white-space: nowrap;
       }
-
-      /* SVG animation: scan beam sweeps left/right; ghost passes through once;
-         natural (static / print) state = ghost on the right, gate light green */
-      [data-slide="19"] .beam {
-        animation: s17-scan 2.2s ease-in-out infinite alternate;
-      }
-      @keyframes s17-scan {
-        from { transform: translateX(0px); }
-        to   { transform: translateX(136px); }
-      }
-      [data-slide="19"] .lamp-halo {
-        transform-box: fill-box;
-        transform-origin: center;
-        animation: s17-lamp 1.9s ease-in-out infinite;
-      }
-      @keyframes s17-lamp {
-        0%, 100% { opacity: .35; transform: scale(1); }
-        50% { opacity: .75; transform: scale(1.28); }
-      }
-      [data-slide="19"].is-active .ghost-move {
-        animation: s17-pass 3.5s cubic-bezier(.38, 0, .22, 1) both;
+      [data-slide="19"].is-active .gap-bar.bio {
+        animation: s19-stretch 2.5s cubic-bezier(.22, .8, .24, 1) both;
         animation-delay: .35s;
       }
-      @keyframes s17-pass {
-        0%   { transform: translateX(-535px); opacity: 0; }
-        7%   { opacity: 1; }
-        92%  { opacity: 1; }
-        100% { transform: translateX(0px); opacity: 1; }
+      @keyframes s19-stretch {
+        from { clip-path: inset(0 100% 0 0 round 12px); }
+        to   { clip-path: inset(0 0 0 0 round 12px); }
       }
     `,
     html: `
       <div class="slide-inner">
         <div class="slide-head">
-          <div class="eyebrow">PART 02 · 拆解 8 · 实用与隐患</div>
-          <h1 class="slide-title">离“一键造新药”还早，但能绕开 DNA 安检的<span class="hl-red">“幽灵蛋白”</span>真吓人</h1>
-          <div class="premise">上页说瓶颈是缺“生物编译器” —— <b>那它现在能用在哪、又藏着什么隐患？</b>离“一键造新药”还早；而序列全新的“幽灵蛋白”能绕开 DNA 安检，才是真正值得警惕的。</div>
+          <div class="eyebrow">支线 · 我们的判断 02 · 验证瓶颈</div>
+          <h1 class="slide-title">真正卡住落地的是验证：缺一台高效的<span class="hl-amber">“生物编译器”</span></h1>
+          <div class="premise">
+            论文 <b>Discussion 也承认：生成之后仍需要 in silico 筛选 + 实验验证</b>。AI 写序列只要几分钟，把它变成活细胞里可测的功能却要数周至数月。
+          </div>
         </div>
 
         <div class="content">
-          <div class="top-row">
-            <div class="topic-chip" data-shared-id="shared-topic-8">
-              <span class="topic-no">08</span>
-              <span class="topic-name">实用与隐患</span>
-              <span class="topic-sub">离一键造新药还早 · 安检绕得过去</span>
+          <div class="top-grid">
+            <!-- LEFT: annotation scarcity -->
+            <div class="b-card" data-anim="rise" style="--d:.06s">
+              <div class="b-head">
+                <span class="b-kicker amber">瓶颈 1 · 功能标注稀缺</span>
+                <span class="b-title">能用的“标准答案”太少</span>
+                <span class="pill pill-amber">专家 + 湿实验都贵</span>
+              </div>
+
+              <div class="anno-visual">
+                <svg viewBox="0 0 660 176" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+                  <text x="4" y="18" class="av-label">自然界微生物基因：绝大多数功能未知</text>
+                  <rect x="4" y="30" width="652" height="54" rx="12" fill="#EEF1F6" stroke="#D8DEEA" stroke-width="1.5"/>
+                  <rect x="4" y="30" width="72" height="54" rx="12" fill="#0B6AE9"/>
+                  <path d="M 76 30 H 656 V 84 H 76 Z" fill="none"/>
+                  <path d="M 110 57 H 640" stroke="#C6CEDD" stroke-width="2" stroke-dasharray="2 10" stroke-linecap="round"/>
+                  <text x="40" y="64" text-anchor="middle" fill="#fff" font-size="13" font-weight="700">少数</text>
+                  <text x="360" y="63" text-anchor="middle" font-size="15" font-weight="600" fill="#5E687C">人类自己也没研究明白“它是干嘛的”</text>
+                  <path d="M 40 90 L 40 112" stroke="#0B6AE9" stroke-width="1.5" stroke-dasharray="3 3"/>
+                  <text x="4" y="132" class="av-blue">已有可靠功能标注（需专家解读 + 湿实验验证）</text>
+                  <text x="4" y="158" class="av-red">→ 缺少足够的“序列 ↔ 功能”对照，筛选与训练都缺监督信号</text>
+                </svg>
+              </div>
+
+              <div class="reason-list">
+                <div class="reason">
+                  <span class="rno">1</span>
+                  <div><b>功能标签靠人 + 实验堆出来：</b>精确标注依赖专家解读与湿实验验证，成本高、速度慢，覆盖不了海量未知序列。</div>
+                </div>
+                <div class="reason">
+                  <span class="rno">2</span>
+                  <div><b>没有现成的“序列 ↔ 功能”词典：</b>绝大多数微生物基因连人类都没研究明白，很难直接做语义对齐或大规模监督。</div>
+                </div>
+                <div class="reason">
+                  <span class="rno">3</span>
+                  <div><b>生成后仍要筛：</b>模型吐出几万条候选，只能先用脚本做 in silico 粗筛，再挑少量送进湿实验。</div>
+                </div>
+              </div>
+
+              <div class="disc-note">
+                <b>论文 Discussion：</b>方法产出之后仍需要 in silico 筛选与实验验证；这说明瓶颈在验证侧，而不在生成侧。
+              </div>
             </div>
-            <div class="top-note">它已证明：AI 能造出<b>功能跟天然蛋白一样、序列却全新的蛋白</b></div>
+
+            <!-- RIGHT: wet lab pipeline -->
+            <div class="b-card" data-anim="rise" style="--d:.14s">
+              <div class="b-head">
+                <span class="b-kicker blue">瓶颈 2 · 湿实验慢、贵</span>
+                <span class="b-title">合成 → 转菌 → 养大 → 测活</span>
+                <span class="pill pill-red">每一步都要真钱真时间</span>
+              </div>
+
+              <div class="lab-body">
+                <div class="pipeline">
+                  ${STEPS.map((s, i) => `
+                    <div class="pipe-step${i === 3 ? ' hot' : ''}" data-anim="left" style="--d:${0.18 + i * 0.08}s">
+                      <span class="step-ico">${STEP_ICON(s.n)}</span>
+                      <div class="step-txt">
+                        <span class="step-no">0${s.n}</span><span class="step-name">${s.t}</span>
+                        <div class="step-desc">${s.d}</div>
+                      </div>
+                    </div>
+                  `).join('')}
+                </div>
+                <div class="lab-photo" data-anim="fade" style="--d:.34s">
+                  <span class="ph-tag">实拍 · 自动化设备</span>
+                  <div class="ph-cap">
+                    <b>合成与移液，全靠真机器真耗材</b>
+                    <small>图源：Wikimedia Commons</small>
+                  </div>
+                </div>
+              </div>
+
+              <div class="lab-foot">
+                <b>论文里的现实流程：</b>模型吐出几万条序列 → 人类写脚本粗筛 → 花钱合成真实 DNA → 放进大肠杆菌养着测活。
+              </div>
+            </div>
           </div>
 
-          <div class="main-grid">
-            <!-- LEFT: practical positioning quadrant -->
-            <div class="p-card">
-              <div class="p-head">
-                <span class="p-kicker blue">先说实话</span>
-                <span class="p-title">实用定位象限图</span>
-                <span class="pill pill-amber">已落地：工具零件 + 酶库</span>
-              </div>
-              <div class="quad-body">
-                <div class="quad-y">生物复杂度 ↑</div>
-                <div class="quad-plot">
-                  <span class="q-axis-h lo">低 · 好落地</span>
-                  <span class="q-axis-h hi">高 · 难落地</span>
-
-                  <div class="zone-usable" data-anim="fade" style="--d:.1s">
-                    <span class="zone-tag">▣ 当前可用区 · 现在真用得上</span>
-                    <span class="stage-tag">粗糙内燃机阶段</span>
-                  </div>
-
-                  <div class="zone-future" data-anim="fade" style="--d:.3s">
-                    <span class="f-tag">虚线框外 · 还早</span>
-                    <b>人类复杂新药</b>
-                    <small>“一键造新药”明天就用上？<br>目前基本没什么用。</small>
-                  </div>
-
-                  <div class="q-point cas9" data-anim="pop" style="--d:.25s">
-                    <span class="dot"></span>
-                    <div class="q-lab">
-                      <b>Cas9 工具零件</b>
-                      <small>更小巧的“刹车片” · 基因编辑辅助</small>
-                    </div>
-                  </div>
-
-                  <div class="q-syn" data-shared-id="shared-kpi-chimera">
-                    <div class="syn-segs"><i></i><i></i><i></i><i></i><i></i><i></i></div>
-                    <div class="syn-txt">
-                      <b><em>SynGenome</em> 酶库</b>
-                      <small>工程菌 / 药厂酶零件 · 1200 亿字母开源</small>
-                    </div>
-                  </div>
-                </div>
-                <div class="quad-x">商业落地成熟度 →</div>
-              </div>
-              <div class="quad-foot">
-                现阶段真正用得上：<b>帮科研人员造更顺手的基因编辑辅助工具</b>，或给化工厂 / 药厂用的工程菌<b>扩充工业酶零件库</b>。
-              </div>
+          <!-- BOTTOM: time & cost gap -->
+          <div class="gap-card" data-anim="rise" style="--d:.24s">
+            <div class="gap-head">
+              <div class="gap-title">时间与成本鸿沟<span>同一批候选序列 · 同一把尺</span></div>
+              <div class="harsh">卡住落地的是验证，不是生成器</div>
             </div>
-
-            <!-- RIGHT: DNA synthesis security gate radar -->
-            <div class="p-card">
-              <div class="p-head">
-                <span class="p-kicker red">另一面 · 隐患很真实</span>
-                <span class="p-title">DNA 合成安检雷达</span>
-                <span class="pill pill-red">只认已知序列 · 会失明</span>
-              </div>
-              <div class="radar-stage">
-                <div class="radar-photo">
-                  <span class="ph-tag">基因合成实验室</span>
-                  <span class="ph-cap">图源：Wikimedia Commons</span>
+            <div class="gap-rows">
+              <div class="gap-row small">
+                <div class="gap-lab">
+                  <span class="gap-dot blue"></span>
+                  <div>
+                    <div class="gap-name">AI 生成 1 万条序列<small>显卡上接龙输出</small></div>
+                  </div>
                 </div>
+                <div class="gap-track">
+                  <div class="gap-bar ai" data-anim="growX" style="--d:.1s"></div>
+                  <span class="gap-tag blue" data-anim="fade" style="--d:.35s">GPU 几分钟</span>
+                </div>
+              </div>
 
-                <svg viewBox="0 0 900 540" preserveAspectRatio="xMidYMid meet" role="img" aria-label="幽灵蛋白穿过基因合成公司安检门，黑名单比对不到，门禁亮绿灯误放行">
-                  <defs>
-                    <linearGradient id="s17-gate" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="0" stop-color="#1B2A6B"/>
-                      <stop offset="1" stop-color="#0F1A38"/>
-                    </linearGradient>
-                    <linearGradient id="s17-pillar" x1="0" y1="0" x2="1" y2="0">
-                      <stop offset="0" stop-color="#22337A"/>
-                      <stop offset="1" stop-color="#121A5D"/>
-                    </linearGradient>
-                    <linearGradient id="s17-beam" x1="0" y1="0" x2="1" y2="0">
-                      <stop offset="0" stop-color="#4FD1E8" stop-opacity="0"/>
-                      <stop offset=".5" stop-color="#4FD1E8" stop-opacity=".5"/>
-                      <stop offset="1" stop-color="#4FD1E8" stop-opacity="0"/>
-                    </linearGradient>
-                    <linearGradient id="s17-ghost" x1="0" y1="0" x2="1" y2="1">
-                      <stop offset="0" stop-color="#F7F4FF"/>
-                      <stop offset="1" stop-color="#D8CFF7"/>
-                    </linearGradient>
-                    <linearGradient id="s17-floor" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="0" stop-color="#EDF1F8"/>
-                      <stop offset="1" stop-color="#F8FAFD"/>
-                    </linearGradient>
-                    <filter id="s17-glow" x="-60%" y="-60%" width="220%" height="220%">
-                      <feGaussianBlur stdDeviation="7" result="b"/>
-                      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
-                    </filter>
-                  </defs>
-
-                  <!-- floor -->
-                  <rect x="0" y="468" width="900" height="72" fill="url(#s17-floor)"/>
-                  <line x1="24" y1="468" x2="876" y2="468" stroke="#D3DAE8" stroke-width="2"/>
-                  <text x="450" y="511" text-anchor="middle" font-size="13.5" fill="#5E687C">安检只拿订单去比对“已知毒素 / 病毒序列”的相似度 → 序列全新的蛋白，直接比对不到</text>
-
-                  <!-- top-left mini caption -->
-                  <text x="34" y="44" font-size="12" font-weight="600" fill="#8A93A6" letter-spacing="2">GENE SYNTHESIS · SECURITY CHECK</text>
-
-                  <!-- gate: pillars + beam -->
-                  <rect x="330" y="128" width="34" height="340" rx="8" fill="url(#s17-pillar)"/>
-                  <rect x="536" y="128" width="34" height="340" rx="8" fill="url(#s17-pillar)"/>
-                  <rect x="342" y="152" width="4" height="300" rx="2" fill="#4FD1E8" opacity=".45"/>
-                  <rect x="554" y="152" width="4" height="300" rx="2" fill="#4FD1E8" opacity=".45"/>
-                  <rect x="306" y="84" width="288" height="50" rx="12" fill="url(#s17-gate)"/>
-                  <rect x="306" y="84" width="288" height="50" rx="12" fill="none" stroke="#2C3F8F" stroke-width="1.5"/>
-                  <text x="450" y="115" text-anchor="middle" font-size="17" font-weight="700" fill="#FFFFFF">基因合成公司 · 安检门</text>
-
-                  <!-- blacklist board inside gate -->
-                  <rect x="374" y="148" width="152" height="98" rx="8" fill="#F7F9FC" stroke="#C9D2E3" stroke-width="1.5"/>
-                  <text x="450" y="171" text-anchor="middle" font-size="14.5" font-weight="700" fill="#0F1A38">序列黑名单</text>
-                  <text x="450" y="191" text-anchor="middle" font-size="11.5" font-weight="600" fill="#BC3325">已知毒素 / 病毒序列</text>
-                  <rect x="392" y="201" width="116" height="6" rx="3" fill="#D8DEEA"/>
-                  <rect x="392" y="212" width="92" height="6" rx="3" fill="#D8DEEA"/>
-                  <rect x="392" y="223" width="104" height="6" rx="3" fill="#D8DEEA"/>
-                  <text x="450" y="240" text-anchor="middle" font-size="10.5" fill="#8A93A6">比对方式：序列相似度</text>
-
-                  <!-- scan beam (group animated horizontally) -->
-                  <g transform="translate(372, 0)">
-                    <g class="beam">
-                      <rect x="0" y="140" width="30" height="322" fill="url(#s17-beam)"/>
-                      <rect x="14" y="140" width="2" height="322" fill="#5FD0F0" opacity=".9"/>
-                    </g>
-                  </g>
-
-                  <!-- gate lamp + PASS box -->
-                  <circle class="lamp-halo" cx="553" cy="162" r="15" fill="#0E8F62" opacity=".35"/>
-                  <circle cx="553" cy="162" r="9" fill="#17B57A" stroke="#FFFFFF" stroke-width="2.5"/>
-                  <rect x="596" y="142" width="266" height="60" rx="12" fill="#E6F5EE" stroke="#0E8F62" stroke-width="2"/>
-                  <circle cx="622" cy="172" r="7" fill="#0E8F62"/>
-                  <text x="639" y="180" font-size="25" font-weight="700" fill="#0E8F62">PASS（误放行）</text>
-                  <text x="450" y="286" text-anchor="middle" font-size="11.5" fill="#8A93A6">扫描光束 · 来回巡检</text>
-
-                  <!-- ghost protein: outer position = right of the gate (natural / final state) -->
-                  <g transform="translate(698, 352)">
-                    <g class="ghost-move">
-                      <ellipse cx="0" cy="74" rx="64" ry="9" fill="#0F1A38" opacity=".10"/>
-
-                      <!-- danger tag -->
-                      <rect x="-118" y="-94" width="236" height="34" rx="17" fill="#BC3325"/>
-                      <circle cx="-96" cy="-77" r="9" fill="#fff"/>
-                      <g transform="translate(-96,-77)">
-                        <circle cx="0" cy="-1.5" r="5.2" fill="#fff" stroke="#BC3325" stroke-width="1.6"/>
-                        <circle cx="-1.9" cy="-2.2" r="1.1" fill="#BC3325"/>
-                        <circle cx="1.9" cy="-2.2" r="1.1" fill="#BC3325"/>
-                        <rect x="-1.5" y="1.6" width="3" height="2.2" rx=".6" fill="#BC3325"/>
-                      </g>
-                      <text x="14" y="-71" text-anchor="middle" font-size="14" font-weight="700" fill="#FFFFFF">危险功能 · 毒素 / 靶点漂移</text>
-
-                      <!-- ghost body -->
-                      <path d="M -54,10 C -62,-18 -40,-44 -10,-42 C 12,-56 44,-42 50,-16 C 68,-6 64,24 42,34 C 32,52 2,56 -16,44 C -38,50 -58,36 -54,10 Z"
-                            fill="url(#s17-ghost)" stroke="#7C5CD6" stroke-width="2.5" stroke-dasharray="7 5" opacity=".97"/>
-                      <!-- tangle squiggle -->
-                      <path d="M -32,18 C -22,-6 -8,28 4,8 C 14,-8 22,24 34,6" fill="none" stroke="#7C5CD6" stroke-width="3" stroke-linecap="round" opacity=".55"/>
-                      <!-- skull medallion -->
-                      <circle cx="0" cy="-8" r="20" fill="#FFFFFF" stroke="#BC3325" stroke-width="2.5"/>
-                      <g transform="translate(0,-5)">${SKULL}</g>
-
-                      <!-- name plate -->
-                      <rect x="-90" y="50" width="180" height="56" rx="11" fill="#FFFFFF" stroke="#C9D2E3" stroke-width="1.5"/>
-                      <text x="0" y="72" text-anchor="middle" font-size="18" font-weight="700" fill="#0F1A38">幽灵蛋白</text>
-                      <text x="0" y="92" text-anchor="middle" font-size="13" font-weight="700" fill="#BC3325">氨基酸相似度仅 20%</text>
-                    </g>
-                  </g>
-
-                  <!-- left-side observation note -->
-                  <g>
-                    <rect x="26" y="150" width="226" height="86" rx="11" fill="#FFFFFF" stroke="#F0C4BD" stroke-width="1.5"/>
-                    <text x="42" y="176" font-size="12" font-weight="700" fill="#BC3325" letter-spacing="1">安检为什么会失明</text>
-                    <text x="42" y="198" font-size="12.5" fill="#2B3856">序列全新、跟已知毒素 / 病毒</text>
-                    <text x="42" y="218" font-size="12.5" fill="#2B3856">相似度只有 <tspan font-weight="700" fill="#BC3325">20%</tspan> → 黑名单查无此人</text>
-                  </g>
-                </svg>
+              <div class="gap-row big">
+                <div class="gap-lab">
+                  <span class="gap-dot red"></span>
+                  <div>
+                    <div class="gap-name">生物编译器<small>把虚拟字符变成真蛋白</small></div>
+                    <div class="gap-sub">合成、转菌、养大、测活：每一步都慢、都贵</div>
+                  </div>
+                </div>
+                <div class="gap-track">
+                  <div class="gap-bar bio">
+                    <span class="bio-step">化学合成 DNA <i>→</i> 转菌 <i>→</i> 养大 <i>→</i> 测活</span>
+                    <span class="bio-time">数周至数月 · 烧钱如流水</span>
+                  </div>
+                </div>
               </div>
             </div>
           </div>

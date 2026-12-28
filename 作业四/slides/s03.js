@@ -1,346 +1,348 @@
 /* ============================================================
-   Slide 03 · 序列建模前提：为什么 DNA 不能像英语一样按“密码子”分词
+   Slide 03 · 论文假设：邻近基因就是功能提示
    ============================================================ */
 DECK.define({
   id: 3,
-  section: 'PART 01 · 序列建模前提',
-  title: '为什么 DNA 不能像英语一样按“密码子”分词？',
+  section: 'PART 01 · 论文假设',
+  title: '细菌的基因像流水线紧挨着排：邻居 DNA 就是功能提示',
   steps: 0,
   css: `
     [data-slide="3"] .content {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 24px;
-    }
-
-    [data-slide="3"] .col {
-      min-height: 0;
       display: flex;
       flex-direction: column;
-      gap: 20px;
+      gap: 16px;
     }
-
-    [data-slide="3"] .c-card {
-      flex: 1 1 0;
+    [data-slide="3"] .operon-card {
+      flex: 1 1 auto;
       min-height: 0;
-      padding: 26px 30px;
-      border-radius: 16px;
+      padding: 18px 24px 16px;
       display: flex;
       flex-direction: column;
-      justify-content: center;
-      gap: 20px;
+      gap: 10px;
       overflow: hidden;
     }
-
-    [data-slide="3"] .c-head {
+    [data-slide="3"] .op-head {
       display: flex;
       align-items: center;
-      gap: 12px;
-      min-width: 0;
+      justify-content: space-between;
+      gap: 16px;
     }
-    [data-slide="3"] .c-tag {
-      flex: 0 0 auto;
-      display: inline-flex;
-      align-items: center;
-      height: 46px;
-      padding: 0 22px;
-      border-radius: 999px;
-      font-size: 23px;
-      font-weight: 700;
-      letter-spacing: .03em;
-      line-height: 1;
-      white-space: nowrap;
-    }
-    [data-slide="3"] .c-tag.blue {
-      background: var(--blue-soft);
-      color: var(--blue);
-      border: 1px solid var(--blue-line);
-    }
-    [data-slide="3"] .c-tag.red {
-      background: var(--red-soft);
-      color: var(--red);
-      border: 1px solid #F0CFC9;
-    }
-    [data-slide="3"] .c-title {
+    [data-slide="3"] .op-title {
       font-family: var(--serif);
       font-weight: 700;
-      font-size: 30px;
-      line-height: 1.18;
-      color: var(--ink);
-      min-width: 0;
-    }
-
-    /* ---------- left top: English LLM (white card) ---------- */
-    [data-slide="3"] .en-card {
-      background: #fff;
-      border: 1px solid var(--line);
-      box-shadow: var(--shadow-sm);
-    }
-    [data-slide="3"] .en-tokens {
-      display: flex;
-      align-items: center;
-      gap: 14px;
-      flex-wrap: wrap;
-    }
-    [data-slide="3"] .w-token {
-      display: inline-flex;
-      align-items: center;
-      height: 58px;
-      padding: 0 22px;
-      border-radius: 12px;
-      background: #EEF2FF;
-      border: 1.5px solid #C7D3F8;
-      color: #33417A;
-      font-family: 'Inter', monospace;
-      font-weight: 700;
-      font-size: 24px;
-      letter-spacing: .01em;
-    }
-
-    [data-slide="3"] .bullets {
-      margin: 0;
-      padding: 0;
-      list-style: none;
-      display: flex;
-      flex-direction: column;
-      gap: 18px;
-    }
-    [data-slide="3"] .bullets li {
-      position: relative;
-      padding-left: 29px;
-      font-size: 19px;
-      line-height: 1.62;
-      color: #35415C;
-    }
-    [data-slide="3"] .bullets li::before {
-      content: '';
-      position: absolute;
-      left: 4px;
-      top: 12px;
-      width: 9px;
-      height: 9px;
-      border-radius: 50%;
-      background: var(--bullet, var(--blue));
-    }
-    [data-slide="3"] .bullets b { color: var(--ink); font-weight: 600; }
-
-    /* ---------- left bottom: DNA (pink card) ---------- */
-    [data-slide="3"] .dna-card {
-      background: #FFF1F2;
-      border: 1px solid #F0CDD0;
-    }
-    [data-slide="3"] .dna-card .bullets { --bullet: var(--red); }
-    [data-slide="3"] .dna-card .bullets li { color: #5C3530; }
-    [data-slide="3"] .dna-card .bullets b { color: #3A1E1B; }
-    [data-slide="3"] .dna-card .bullets .hl { color: var(--red); font-weight: 700; }
-
-    /* ---------- right top: conclusion (dark card) ---------- */
-    [data-slide="3"] .dark-card {
-      background: #0F172A;
-      border: 1px solid rgba(255,255,255,.10);
-      color: #fff;
-    }
-    [data-slide="3"] .dark-title {
-      font-family: var(--serif);
-      font-weight: 700;
-      font-size: 28px;
-      line-height: 1.22;
-      color: #fff;
-    }
-    [data-slide="3"] .base-row {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      flex-wrap: wrap;
-    }
-    [data-slide="3"] .base-token {
-      width: 44px;
-      height: 46px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      border-radius: 9px;
-      font-family: 'Inter', monospace;
-      font-weight: 700;
-      font-size: 23px;
-    }
-    [data-slide="3"] .base-token.a { background: #EAF1FE; color: #0B6AE9; }
-    [data-slide="3"] .base-token.t { background: #E6F5EE; color: #0E8F62; }
-    [data-slide="3"] .base-token.g { background: #FDF3E3; color: #B86A05; }
-    [data-slide="3"] .base-token.c { background: #FBEBE8; color: #BC3325; }
-    [data-slide="3"] .base-arrow {
-      margin-left: 8px;
-      font-size: 17px;
-      font-weight: 600;
-      color: #94A3B8;
-      white-space: nowrap;
-    }
-    [data-slide="3"] .dark-note {
-      font-size: 17px;
-      line-height: 1.62;
-      color: #C7D2E8;
-    }
-    [data-slide="3"] .dark-note b { color: #fff; font-weight: 600; }
-
-    /* ---------- right middle: chain reaction (white card) ---------- */
-    [data-slide="3"] .chain-card {
-      background: #fff;
-      border: 1px solid var(--line);
-      box-shadow: var(--shadow-sm);
-    }
-    [data-slide="3"] .chain-flow {
-      display: flex;
-      align-items: stretch;
-      gap: 10px;
-    }
-    [data-slide="3"] .chain-step {
-      flex: 1 1 0;
-      min-width: 0;
-      padding: 14px 16px;
-      border-radius: 12px;
-      display: flex;
-      flex-direction: column;
-      gap: 5px;
-    }
-    [data-slide="3"] .chain-step.s1 { background: #EEF2F8; border: 1px solid #DDE3EE; }
-    [data-slide="3"] .chain-step.s2 { background: #FFF1F2; border: 1px solid #F0CDD0; }
-    [data-slide="3"] .chain-step.s3 { background: var(--blue-soft); border: 1px solid var(--blue-line); }
-    [data-slide="3"] .chain-no {
-      font-size: 14px;
-      font-weight: 700;
-      letter-spacing: .04em;
-      color: var(--cc, var(--blue));
-    }
-    [data-slide="3"] .chain-step.s1 .chain-no { color: #5E687C; }
-    [data-slide="3"] .chain-step.s2 .chain-no { color: var(--red); }
-    [data-slide="3"] .chain-step.s3 .chain-no { color: var(--blue); }
-    [data-slide="3"] .chain-t {
-      font-size: 19px;
-      font-weight: 700;
+      font-size: 25px;
       line-height: 1.2;
       color: var(--ink);
     }
-    [data-slide="3"] .chain-d {
-      font-size: 14px;
-      line-height: 1.35;
-      color: var(--gray);
-    }
-    [data-slide="3"] .chain-arrow {
-      align-self: center;
+    [data-slide="3"] .op-title b { color: var(--green); }
+    [data-slide="3"] .op-tags {
+      display: flex;
+      align-items: center;
+      gap: 8px;
       flex: 0 0 auto;
-      font-size: 22px;
-      font-weight: 700;
-      color: var(--gray-2);
     }
+    [data-slide="3"] .operon-svg {
+      flex: 1 1 auto;
+      min-height: 0;
+      width: 100%;
+      display: block;
+    }
+    [data-slide="3"] .operon-svg text {
+      font-family: var(--sans);
+    }
+    [data-slide="3"] .op-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      padding: 10px 14px;
+      border-radius: 10px;
+      background: var(--soft);
+      border: 1px solid var(--line);
+      font-size: 14.5px;
+      line-height: 1.35;
+      color: #35415C;
+    }
+    [data-slide="3"] .op-foot b { color: var(--ink); font-weight: 600; }
+    [data-slide="3"] .op-foot .src { font-size: 12px; color: var(--gray-2); white-space: nowrap; }
 
-    /* ---------- right bottom: insight (light blue card) ---------- */
-    [data-slide="3"] .insight-card {
-      background: #EFF6FF;
-      border: 1px solid #C9DBFC;
+    [data-slide="3"] .lower {
+      flex: 0 0 284px;
+      min-height: 0;
+      display: grid;
+      grid-template-columns: 1.12fr 1fr;
+      gap: 16px;
     }
-    [data-slide="3"] .insight-k {
-      font-size: 21px;
+    [data-slide="3"] .mech-card {
+      padding: 18px 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      overflow: hidden;
+    }
+    [data-slide="3"] .card-kicker {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      font-size: 12.5px;
       font-weight: 700;
       letter-spacing: .12em;
       text-transform: uppercase;
       color: var(--blue);
     }
-    [data-slide="3"] .insight-text {
-      font-size: 19px;
-      line-height: 1.68;
-      color: #2B3856;
+    [data-slide="3"] .card-kicker::before {
+      content: '';
+      width: 20px;
+      height: 3px;
+      border-radius: 2px;
+      background: var(--blue);
     }
-    [data-slide="3"] .insight-text b { color: var(--ink); font-weight: 600; }
-    [data-slide="3"] .insight-text .hl { color: var(--blue); font-weight: 700; }
+    [data-slide="3"] .mech-title {
+      font-family: var(--serif);
+      font-weight: 700;
+      font-size: 25px;
+      line-height: 1.18;
+      color: var(--ink);
+    }
+    [data-slide="3"] .mech-steps {
+      flex: 1 1 auto;
+      display: grid;
+      grid-template-columns: 1fr 34px 1fr 34px 1fr;
+      align-items: center;
+      gap: 0;
+    }
+    [data-slide="3"] .ms {
+      height: 100%;
+      padding: 12px 12px;
+      border-radius: 12px;
+      background: #F8FAFD;
+      border: 1.5px solid var(--line);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 6px;
+    }
+    [data-slide="3"] .ms.hi {
+      background: var(--green-soft);
+      border-color: #BFE3D1;
+    }
+    [data-slide="3"] .ms .mt {
+      font-size: 15px;
+      font-weight: 700;
+      line-height: 1.25;
+      color: var(--ink);
+    }
+    [data-slide="3"] .ms.hi .mt { color: var(--green); }
+    [data-slide="3"] .ms .md {
+      font-size: 12.5px;
+      line-height: 1.35;
+      color: var(--gray);
+    }
+    [data-slide="3"] .marr {
+      text-align: center;
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--blue);
+    }
+    [data-slide="3"] .ex-card {
+      padding: 18px 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      overflow: hidden;
+    }
+    [data-slide="3"] .ex-list {
+      flex: 1 1 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    [data-slide="3"] .ex-row {
+      flex: 1 1 0;
+      min-height: 0;
+      padding: 10px 14px;
+      border-radius: 12px;
+      background: #F8FAFD;
+      border: 1px solid var(--line);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    [data-slide="3"] .ex-row .left {
+      flex: 0 0 122px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--blue);
+      line-height: 1.25;
+    }
+    [data-slide="3"] .ex-row .pair {
+      flex: 1 1 auto;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+      font-size: 13.5px;
+      color: #35415C;
+    }
+    [data-slide="3"] .ex-row .g {
+      padding: 5px 9px;
+      border-radius: 7px;
+      background: #fff;
+      border: 1px solid var(--line);
+      font-weight: 600;
+      color: var(--ink);
+      white-space: nowrap;
+    }
+    [data-slide="3"] .ex-row .g.hot {
+      background: var(--green-soft);
+      border-color: #BFE3D1;
+      color: var(--green);
+    }
+    [data-slide="3"] .ex-row .ar { color: var(--gray-2); font-weight: 700; }
+    [data-slide="3"] .ex-note {
+      font-size: 12.5px;
+      line-height: 1.35;
+      color: var(--gray-2);
+    }
   `,
   html: `
     <div class="slide-inner">
       <div class="slide-head">
-        <div class="eyebrow">PART 01 · 序列建模前提</div>
-        <h1 class="slide-title">为什么 DNA 不能像英语一样按<span class="hl-amber">“密码子”</span>分词？</h1>
+        <div class="eyebrow">PART 01 · 论文假设</div>
+        <h1 class="slide-title">细菌的基因像流水线紧挨着排：<span class="hl-green">邻居 DNA 就是功能提示</span></h1>
         <div class="premise">
-          DNA 没有天然词边界，功能标注也稀少；密码子只覆盖编码区，增强子等调控序列长度和位置都不固定。
+          论文假设：功能相关的基因在细菌基因组里常相邻排列——给一段已知功能的基因当下文，模型续写出的邻居更可能和它配套干活。
         </div>
       </div>
 
       <div class="content">
-        <!-- 左栏 -->
-        <div class="col">
-          <div class="c-card en-card" data-anim="rise" style="--d:.05s">
-            <div class="c-head">
-              <span class="c-tag blue">英语 LLM</span>
-              <div class="c-title">为什么能打包成“词”？</div>
+        <div class="card operon-card">
+          <div class="op-head">
+            <div class="op-title">操纵子式排布：<b>同一套活的基因，常紧挨着排成流水线</b></div>
+            <div class="op-tags">
+              <span class="pill pill-blue">guilt by association</span>
+              <span class="pill pill-green">semantic design</span>
             </div>
-            <div class="en-tokens" data-anim="rise" style="--d:.1s">
-              <span class="w-token">[protein]</span>
-              <span class="w-token">[design]</span>
-              <span class="w-token">[model]</span>
-            </div>
-            <ul class="bullets">
-              <li>自然语言有<b>稳定空格、标点和词典</b>，可按词或子词切分；一个词常是 1 个 Token。</li>
-              <li>切分规则不依赖“先知道这个句子是什么意思”，直接从文本就能学。</li>
-              <li>词表可控、序列较短，Transformer 上下文能装下整篇文章。</li>
-            </ul>
           </div>
 
-          <div class="c-card dna-card" data-anim="rise" style="--d:.15s">
-            <div class="c-head">
-              <span class="c-tag red">DNA 序列</span>
-              <div class="c-title">为什么不能照搬“密码子”？</div>
-            </div>
-            <ul class="bullets">
-              <li><span class="hl">密码子只覆盖编码区：</span>启动子、增强子、非编码 RNA 等大量区域不按三联体读。</li>
-              <li><span class="hl">长度和位置不固定：</span>增强子从几 bp 到几十 bp 不等，可在启动子前，也可藏在序列内部。</li>
-              <li><span class="hl">阅读框会变：</span>同一段 DNA 可按 3 种阅读框翻译，插入/缺失一个碱基会移码。</li>
-              <li><span class="hl">没有稳定词表：</span>序列高度简并，换掉部分碱基效果可能不变，难以枚举成固定“单词”。</li>
-            </ul>
+          <svg class="operon-svg" viewBox="0 0 1620 300" preserveAspectRatio="xMidYMid meet" role="img" aria-label="细菌基因簇与上下文提示示意">
+            <defs>
+              <linearGradient id="s3-g1" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stop-color="#EAF1FE"/>
+                <stop offset="1" stop-color="#D9E7FF"/>
+              </linearGradient>
+              <linearGradient id="s3-g2" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stop-color="#E6F5EE"/>
+                <stop offset="1" stop-color="#CDEEDD"/>
+              </linearGradient>
+              <marker id="s3-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                <path d="M0 0 L10 5 L0 10 z" fill="#0B6AE9"/>
+              </marker>
+              <marker id="s3-arrow-g" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                <path d="M0 0 L10 5 L0 10 z" fill="#0E8F62"/>
+              </marker>
+            </defs>
+
+            <!-- backbone -->
+            <line x1="70" y1="188" x2="1550" y2="188" stroke="#C7D2E4" stroke-width="8" stroke-linecap="round"/>
+            <text x="70" y="238" font-size="15" fill="#8A93A6">细菌基因组 DNA · 一段连续的碱基序列</text>
+
+            <!-- bracket over gene1 + gene2 -->
+            <path d="M110 96 L110 78 L600 78 L600 96" fill="none" stroke="#0B6AE9" stroke-width="2.5" stroke-dasharray="7 6"/>
+            <rect x="248" y="56" width="214" height="34" rx="17" fill="#EAF1FE" stroke="#C9DBFC"/>
+            <text x="355" y="79" text-anchor="middle" font-size="17" font-weight="600" fill="#0B6AE9">相邻的功能基因 = 上下文</text>
+
+            <!-- gene 1: known upstream -->
+            <rect x="110" y="120" width="220" height="104" rx="14" fill="url(#s3-g1)" stroke="#0B6AE9" stroke-width="2.5"/>
+            <text x="220" y="160" text-anchor="middle" font-size="22" font-weight="700" fill="#0F1A38">已知功能基因</text>
+            <text x="220" y="188" text-anchor="middle" font-size="15" fill="#35415C">上游 · 人类已研究明白</text>
+            <text x="220" y="210" text-anchor="middle" font-size="13" fill="#0B6AE9" font-weight="600">当作“题干”输入模型</text>
+
+            <!-- hint arrow -->
+            <path d="M346 172 L424 172" fill="none" stroke="#0B6AE9" stroke-width="4" marker-end="url(#s3-arrow)"/>
+            <rect x="332" y="212" width="128" height="30" rx="15" fill="#0B6AE9"/>
+            <text x="396" y="233" text-anchor="middle" font-size="14" font-weight="600" fill="#FFFFFF">上下文提示</text>
+
+            <!-- gene 2: target -->
+            <rect x="446" y="108" width="244" height="128" rx="16" fill="url(#s3-g2)" stroke="#0E8F62" stroke-width="3.5"/>
+            <rect x="456" y="118" width="224" height="108" rx="11" fill="none" stroke="#0E8F62" stroke-width="1.5" stroke-dasharray="5 5" opacity=".55"/>
+            <text x="568" y="153" text-anchor="middle" font-size="23" font-weight="700" fill="#0E8F62">紧邻的下一个基因</text>
+            <text x="568" y="182" text-anchor="middle" font-size="15" fill="#2B5B47">功能配套 · 顺路续写目标</text>
+            <text x="568" y="207" text-anchor="middle" font-size="13" fill="#0E8F62" font-weight="600">问 Evo 1.5：接下来写什么？</text>
+
+            <!-- gene 3 -->
+            <rect x="726" y="138" width="180" height="84" rx="12" fill="#F1F4F9" stroke="#C7D2E4" stroke-width="2"/>
+            <text x="816" y="174" text-anchor="middle" font-size="18" font-weight="600" fill="#7C879B">下游基因</text>
+            <text x="816" y="198" text-anchor="middle" font-size="13" fill="#9AA3B5">同一套代谢/防御流水线</text>
+
+            <!-- gene 4 -->
+            <rect x="942" y="138" width="200" height="84" rx="12" fill="#F1F4F9" stroke="#C7D2E4" stroke-width="2"/>
+            <text x="1042" y="174" text-anchor="middle" font-size="18" font-weight="600" fill="#7C879B">再下一个基因</text>
+            <text x="1042" y="198" text-anchor="middle" font-size="13" fill="#9AA3B5">紧挨着，功能继续配套</text>
+
+            <!-- gene 5 -->
+            <rect x="1178" y="138" width="170" height="84" rx="12" fill="#F1F4F9" stroke="#C7D2E4" stroke-width="2"/>
+            <text x="1263" y="174" text-anchor="middle" font-size="18" font-weight="600" fill="#7C879B">末端基因</text>
+            <text x="1263" y="198" text-anchor="middle" font-size="13" fill="#9AA3B5">操纵子边界</text>
+
+            <!-- continuation arrow -->
+            <path d="M1382 180 L1490 180" fill="none" stroke="#8A93A6" stroke-width="2.5" stroke-dasharray="6 6" marker-end="url(#s3-arrow)"/>
+            <text x="1438" y="160" text-anchor="middle" font-size="14" fill="#8A93A6">基因组继续</text>
+
+            <!-- bottom labels under genes -->
+            <text x="220" y="272" text-anchor="middle" font-size="14" fill="#5E687C">已知 DNA 片段</text>
+            <text x="568" y="272" text-anchor="middle" font-size="14" fill="#0E8F62" font-weight="600">Evo 1.5 续写出新基因</text>
+          </svg>
+
+          <div class="op-foot">
+            <span><b>逻辑：</b>同一个“活”的基因往往和邻居功能相关——前一个造毒药，紧挨着的下一个往往就是解药；所以邻居序列能当作功能提示。</span>
+            <span class="src">依据：论文第 1 部分 · 新基因制造流程</span>
           </div>
         </div>
 
-        <!-- 右栏 -->
-        <div class="col">
-          <div class="c-card dark-card" data-anim="rise" style="--d:.1s">
-            <div class="dark-title">Evo 的实际选择：单碱基字符级 Token</div>
-            <div class="base-row">
-              <span class="base-token a">A</span>
-              <span class="base-token t">T</span>
-              <span class="base-token g">G</span>
-              <span class="base-token c">C</span>
-              <span class="base-token g">G</span>
-              <span class="base-token a">A</span>
-              <span class="base-token t">T</span>
-              <span class="base-arrow">→ 不是 BPE</span>
-            </div>
-            <div class="dark-note">
-              <b>Evo 用的是 CharLevelTokenizer：</b>词表 512，实际字符以 A/T/C/G/N 为主；不是把词或密码子打包，而是逐碱基硬读。
-            </div>
-          </div>
-
-          <div class="c-card chain-card" data-anim="rise" style="--d:.2s">
-            <div class="c-title">为什么不能随便打包？</div>
-            <div class="chain-flow">
-              <div class="chain-step s1" data-anim="rise" style="--d:.25s">
-                <span class="chain-no">① 单碱基 Token</span>
-                <span class="chain-t">没有压缩</span>
+        <div class="lower">
+          <div class="card mech-card">
+            <div class="card-kicker">Hypothesis · 机制</div>
+            <div class="mech-title">上下文如何缩小生成范围</div>
+            <div class="mech-steps">
+              <div class="ms">
+                <div class="mt">已知功能基因</div>
+                <div class="md">一段研究明白的 DNA，作为题干</div>
               </div>
-              <span class="chain-arrow">→</span>
-              <div class="chain-step s2" data-anim="rise" style="--d:.35s">
-                <span class="chain-no">② 序列长度 ×3</span>
-                <span class="chain-t">比密码子长 3 倍</span>
+              <div class="marr">→</div>
+              <div class="ms">
+                <div class="mt">作为上下文输入</div>
+                <div class="md">让模型看到“前一个基因在干什么”</div>
               </div>
-              <span class="chain-arrow">→</span>
-              <div class="chain-step s3" data-anim="rise" style="--d:.45s">
-                <span class="chain-no">③ 注意力 O(L²)</span>
-                <span class="chain-t">长度 3 倍 ≈ 开销 9 倍</span>
+              <div class="marr">→</div>
+              <div class="ms hi">
+                <div class="mt">续写配套邻居</div>
+                <div class="md">更可能写出功能相关的全新基因</div>
               </div>
             </div>
           </div>
 
-          <div class="c-card insight-card" data-anim="rise" style="--d:.3s">
-            <span class="insight-k">核心启示</span>
-            <div class="insight-text">
-              不是“碱基技术不够发达”，而是<b>没有稳定词边界 + 功能标注稀缺 + 生成需要单碱基精度</b>。Evo 先用单碱基保通用性，再用 <span class="hl">StripedHyena</span> 解决长序列算力。
+          <div class="card ex-card">
+            <div class="card-kicker">论文里的两个典型例子</div>
+            <div class="ex-list">
+              <div class="ex-row">
+                <div class="left">毒素-抗毒素系统</div>
+                <div class="pair">
+                  <span class="g hot">毒素 EvoRelE1</span>
+                  <span class="ar">→</span>
+                  <span class="g">紧邻抗毒素 EvoAT</span>
+                </div>
+              </div>
+              <div class="ex-row">
+                <div class="left">抗 CRISPR 系统</div>
+                <div class="pair">
+                  <span class="g hot">Cas9 抑制蛋白邻近基因</span>
+                  <span class="ar">→</span>
+                  <span class="g">抗 CRISPR 候选</span>
+                </div>
+              </div>
             </div>
+            <div class="ex-note">论文把这种“借邻居功能写下一段”的方法称为 semantic design；它成立的前提是细菌基因组里功能相关基因确实常相邻。</div>
           </div>
         </div>
       </div>

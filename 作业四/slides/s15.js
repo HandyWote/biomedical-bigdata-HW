@@ -1,42 +1,42 @@
 /* ============================================================
-   Slide 15 · 拆解 6【别过度神化】：拼出“十几个蛋白的混血儿”主要为自证没抄袭
+   Slide 15 · 支线 · 我们的判断：概率真相
+   17% 和 50% 仍是提高赔率后的抽奖
    ============================================================ */
 (() => {
-  const SEGMENTS = [
-    { aa: 'MKAV', fx: '-190px', fy: '-110px', fr: '-18deg' },
-    { aa: 'LQST', fx: '-140px', fy: '105px', fr: '14deg' },
-    { aa: 'VGEK', fx: '-95px', fy: '-135px', fr: '-12deg' },
-    { aa: 'PTHR', fx: '-55px', fy: '125px', fr: '20deg' },
-    { aa: 'DNFL', fx: '-20px', fy: '-95px', fr: '-8deg' },
-    { aa: 'SYIM', fx: '20px', fy: '135px', fr: '16deg' },
-    { aa: 'WQCG', fx: '55px', fy: '-125px', fr: '-15deg' },
-    { aa: 'EDKR', fx: '95px', fy: '110px', fr: '12deg' },
-    { aa: 'TVAL', fx: '135px', fy: '-105px', fr: '-20deg' },
-    { aa: 'HNPY', fx: '160px', fy: '95px', fr: '18deg' },
-    { aa: 'FISW', fx: '185px', fy: '-125px', fr: '-14deg' },
-    { aa: 'CGTM', fx: '205px', fy: '110px', fr: '10deg' }
-  ];
-  const segmentsHtml = SEGMENTS.map((s, i) => (
-    `<div class="chain-seg" style="--i:${i};--fx:${s.fx};--fy:${s.fy};--fr:${s.fr}">` +
-      `<span class="seg-no">片段 ${String(i + 1).padStart(2, '0')}</span>` +
-      `<span class="seg-aa">${s.aa}</span>` +
-    `</div>`
-  )).join('');
+  const leftCells = Array.from({ length: 100 }, (_, i) =>
+    `<span class="wf-cell ${i < 17 ? 'eff' : 'waste'}"></span>`
+  ).join('');
+
+  const rightCells = Array.from({ length: 100 }, (_, i) => {
+    const cls = i === 39 ? 'gold' : (i < 50 ? 'eff-cyan' : 'waste');
+    return `<span class="wf-cell ${cls}"></span>`;
+  }).join('');
 
   DECK.define({
     id: 15,
-    section: 'PART 02 · 拆解 6',
-    title: '别过度神化：混血儿溯源主要是一份防过拟合测试报告',
+    section: 'PART 02 · 支线 · 我们的判断：概率真相',
+    title: '17% 和 50% 仍是提高赔率后的抽奖',
     steps: 0,
     css: `
       [data-slide="15"] {
-        background: linear-gradient(180deg, #FFFFFF 0%, #F7FAFE 100%);
+        background: linear-gradient(180deg, #FFFFFF 0%, #FFFCF7 100%);
+      }
+      [data-slide="15"] .eyebrow {
+        color: var(--amber);
+      }
+      [data-slide="15"] .eyebrow::before {
+        background: var(--amber);
       }
       [data-slide="15"] .slide-title .hl {
-        color: var(--blue);
+        color: var(--amber);
       }
       [data-slide="15"] .premise {
-        border-left-color: var(--blue);
+        border-left-color: var(--amber);
+        background: var(--amber-soft);
+        color: #4A3A20;
+      }
+      [data-slide="15"] .premise b {
+        color: #6E4300;
       }
       [data-slide="15"] .content {
         display: flex;
@@ -59,24 +59,24 @@
         height: 46px;
         padding: 0 18px 0 9px;
         border-radius: 12px;
-        border: 1.5px solid #C9DBFC;
-        background: linear-gradient(90deg, #EAF1FE, #F7FAFF);
+        border: 1.5px solid #F0D4A8;
+        background: linear-gradient(90deg, #FDF3E3, #FFFBF4);
         color: var(--ink);
         box-shadow: var(--shadow-sm);
         white-space: nowrap;
       }
-      [data-slide="15"] .topic-no {
+      [data-slide="15"] .topic-kicker {
         display: inline-flex;
         align-items: center;
         justify-content: center;
-        width: 38px;
         height: 30px;
+        padding: 0 10px;
         border-radius: 8px;
-        background: var(--blue);
+        background: var(--amber);
         color: #fff;
-        font-family: var(--serif);
-        font-weight: 700;
-        font-size: 19px;
+        font-size: 12px;
+        font-weight: 600;
+        letter-spacing: .04em;
         line-height: 1;
       }
       [data-slide="15"] .topic-name {
@@ -88,587 +88,449 @@
       }
       [data-slide="15"] .topic-sub {
         padding-left: 12px;
-        border-left: 1px solid #BCD4FB;
+        border-left: 1px solid #E7C692;
         font-size: 14px;
         font-weight: 600;
-        color: var(--blue);
+        color: var(--amber);
         line-height: 1;
       }
-      [data-slide="15"] .top-note {
+      [data-slide="15"] .legend {
+        display: flex;
+        align-items: center;
+        gap: 18px;
         font-size: 14px;
-        line-height: 1.35;
         color: var(--gray);
         white-space: nowrap;
       }
-      [data-slide="15"] .top-note b {
-        color: var(--ink);
-        font-weight: 600;
+      [data-slide="15"] .legend span {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
       }
-      [data-slide="15"] .cmp-grid {
+      [data-slide="15"] .legend i {
+        display: inline-block;
+        width: 14px;
+        height: 14px;
+        border-radius: 4px;
+      }
+      [data-slide="15"] .legend .lg-eff { background: var(--blue); }
+      [data-slide="15"] .legend .lg-cyan { background: var(--cyan); }
+      [data-slide="15"] .legend .lg-waste { background: #DCE2EC; }
+      [data-slide="15"] .legend .lg-gold { background: #F2B24C; box-shadow: 0 0 0 2px #FFF3DC; }
+      [data-slide="15"] .wf-row {
         flex: 1 1 auto;
         min-height: 0;
         display: grid;
-        grid-template-columns: minmax(0, 1fr) 458px;
-        gap: 24px;
+        grid-template-columns: 1fr 1fr;
+        gap: 26px;
       }
-      [data-slide="15"] .left-stack {
-        min-width: 0;
+      [data-slide="15"] .wf-panel {
+        position: relative;
         min-height: 0;
+        padding: 18px 22px 16px;
+        border: 1px solid var(--line);
+        border-radius: 18px;
+        background: #fff;
+        box-shadow: var(--shadow);
         display: flex;
         flex-direction: column;
-        gap: 16px;
+        overflow: hidden;
       }
-      [data-slide="15"] .layer-card {
-        position: relative;
-        border: 1px solid var(--line);
-        border-radius: 16px;
-        background: #fff;
-        box-shadow: var(--shadow-sm);
+      [data-slide="15"] .wf-panel::before {
+        content: '';
+        position: absolute;
+        left: 0;
+        top: 0;
+        right: 0;
+        height: 4px;
+        background: var(--blue);
       }
-      [data-slide="15"] .llm-card {
+      [data-slide="15"] .wf-panel.right::before {
+        background: var(--cyan);
+      }
+      [data-slide="15"] .panel-top {
         flex: 0 0 auto;
-        padding: 15px 22px 17px;
-      }
-      [data-slide="15"] .layer-head {
         display: flex;
         align-items: center;
-        gap: 10px;
+        gap: 16px;
         min-width: 0;
       }
-      [data-slide="15"] .layer-tag {
+      [data-slide="15"] .kpi-badge {
         flex: 0 0 auto;
-        display: inline-flex;
+        width: 118px;
+        height: 72px;
+        border-radius: 15px;
+        display: flex;
+        flex-direction: column;
         align-items: center;
-        padding: 5px 10px;
-        border-radius: 7px;
-        font-size: 12px;
-        font-weight: 600;
-        letter-spacing: .05em;
+        justify-content: center;
+        color: #fff;
+        background: linear-gradient(135deg, #0B6AE9, #2F8BFF);
+        box-shadow: 0 10px 22px rgba(11, 106, 233, .24);
+      }
+      [data-slide="15"] .kpi-badge.b50 {
+        background: linear-gradient(135deg, #0E8F9C, #25B6B8);
+        box-shadow: 0 10px 22px rgba(14, 143, 156, .24);
+      }
+      [data-slide="15"] .kpi-badge .num {
+        font-family: 'Inter', var(--sans);
+        font-weight: 700;
+        font-size: 32px;
         line-height: 1;
+        letter-spacing: -.02em;
       }
-      [data-slide="15"] .llm-tag {
-        background: var(--soft);
-        color: var(--gray);
-        border: 1px solid var(--line);
+      [data-slide="15"] .kpi-badge .lbl {
+        margin-top: 5px;
+        font-size: 11.5px;
+        font-weight: 600;
+        letter-spacing: .03em;
+        line-height: 1;
+        opacity: .92;
       }
-      [data-slide="15"] .evo-tag {
-        background: var(--blue-soft);
-        color: var(--blue);
-        border: 1px solid var(--blue-line);
+      [data-slide="15"] .panel-meta {
+        min-width: 0;
       }
-      [data-slide="15"] .layer-title {
+      [data-slide="15"] .panel-name {
         font-family: var(--serif);
         font-weight: 700;
-        font-size: 21px;
+        font-size: 23px;
         line-height: 1.15;
         color: var(--ink);
         white-space: nowrap;
       }
-      [data-slide="15"] .prop-pill {
-        margin-left: auto;
-        flex: 0 0 auto;
-        padding: 5px 11px;
-        border-radius: 999px;
-        background: var(--blue-soft);
-        border: 1px solid var(--blue-line);
-        color: var(--blue);
-        font-size: 13px;
-        font-weight: 600;
-        line-height: 1.2;
-        white-space: nowrap;
-      }
-      [data-slide="15"] .llm-flow {
-        margin-top: 14px;
-        display: flex;
-        align-items: center;
-        gap: 8px;
-        min-width: 0;
-      }
-      [data-slide="15"] .word-block {
-        flex: 0 0 auto;
-        padding: 9px 12px;
-        border-radius: 10px;
-        border: 1.5px solid var(--line);
-        background: var(--soft);
-        font-family: 'Inter', var(--sans);
-        font-size: 15px;
-        font-weight: 600;
-        color: var(--ink);
-        line-height: 1.25;
-        white-space: nowrap;
-      }
-      [data-slide="15"] .word-block.wa {
-        background: #F2F7FF;
-        border-color: #C9DBFC;
-        color: #1B4F9E;
-      }
-      [data-slide="15"] .word-block.wb {
-        background: #F0FBFA;
-        border-color: #CBE7E3;
-        color: #0B6D77;
-      }
-      [data-slide="15"] .word-block.wc {
-        background: #FFF9EE;
-        border-color: #F0D4A8;
-        color: #8A5200;
-      }
-      [data-slide="15"] .plus {
-        flex: 0 0 auto;
-        font-family: 'Inter', var(--sans);
-        font-size: 17px;
-        font-weight: 600;
-        color: var(--gray-2);
-      }
-      [data-slide="15"] .llm-arrow {
-        flex: 0 0 auto;
-        padding: 0 2px;
-        font-family: 'Inter', var(--sans);
-        font-size: 19px;
-        font-weight: 700;
-        color: var(--blue);
-      }
-      [data-slide="15"] .result-block {
-        flex: 1 1 auto;
-        min-width: 0;
-        padding: 9px 14px;
-        border-radius: 10px;
-        background: linear-gradient(135deg, #0F1A38, #1B2B74);
-        color: #fff;
-        font-size: 15px;
-        font-weight: 600;
-        line-height: 1.25;
-        white-space: nowrap;
-      }
-      [data-slide="15"] .result-block small {
-        display: block;
-        margin-top: 3px;
-        font-size: 11px;
-        font-weight: 400;
-        color: #9DB9FF;
-        letter-spacing: .02em;
-      }
-      [data-slide="15"] .evo-card {
-        flex: 1 1 auto;
-        min-height: 0;
-        padding: 15px 22px 16px;
-        display: flex;
-        flex-direction: column;
-        overflow: hidden;
-      }
-      [data-slide="15"] .layer-hint {
-        margin-left: auto;
+      [data-slide="15"] .panel-sub {
+        margin-top: 5px;
         font-size: 13px;
         line-height: 1.3;
-        color: var(--gray-2);
+        color: var(--gray);
         white-space: nowrap;
       }
-      [data-slide="15"] .layer-hint b {
-        color: var(--blue);
-        font-weight: 600;
-      }
-      [data-slide="15"] .chimera-chain {
-        position: relative;
-        flex: 1 1 auto;
-        min-height: 132px;
-        max-height: 290px;
-        margin-top: 14px;
-        padding: 13px;
+      [data-slide="15"] .panel-stats {
+        margin-left: auto;
         display: flex;
-        align-items: stretch;
-        gap: 4px;
-        border-radius: 14px;
-        border: 1.5px solid var(--blue-line);
-        background: linear-gradient(180deg, #F7FAFF, #EDF3FE);
-        box-shadow: inset 0 1px 0 #fff;
+        align-items: center;
+        gap: 15px;
       }
-      [data-slide="15"] .chain-seg {
-        position: relative;
-        flex: 1 1 0;
-        min-width: 0;
-        border-radius: 9px;
+      [data-slide="15"] .stat {
         display: flex;
         flex-direction: column;
-        align-items: center;
-        justify-content: center;
-        gap: 4px;
-        color: #fff;
-        box-shadow: inset 0 -3px 0 rgba(0, 0, 0, .14), 0 3px 8px rgba(15, 26, 56, .12);
-        overflow: hidden;
-      }
-      [data-slide="15"] .chain-seg::after {
-        content: '';
-        position: absolute;
-        right: -1px;
-        top: 50%;
-        width: 7px;
-        height: 14px;
-        margin-top: -7px;
-        border-radius: 7px 0 0 7px;
-        background: #F4F8FF;
-        opacity: .9;
-      }
-      [data-slide="15"] .chain-seg:last-child::after {
-        display: none;
-      }
-      [data-slide="15"] .chain-seg:nth-child(1) { background: linear-gradient(160deg, #0B6AE9, #358BFF); }
-      [data-slide="15"] .chain-seg:nth-child(2) { background: linear-gradient(160deg, #0E8F9C, #22AEAF); }
-      [data-slide="15"] .chain-seg:nth-child(3) { background: linear-gradient(160deg, #0E8F62, #37AB7E); }
-      [data-slide="15"] .chain-seg:nth-child(4) { background: linear-gradient(160deg, #B86A05, #DB8C1F); }
-      [data-slide="15"] .chain-seg:nth-child(5) { background: linear-gradient(160deg, #6F45C9, #9068E2); }
-      [data-slide="15"] .chain-seg:nth-child(6) { background: linear-gradient(160deg, #BC3325, #D85749); }
-      [data-slide="15"] .chain-seg:nth-child(7) { background: linear-gradient(160deg, #2F78D6, #5A9BF0); }
-      [data-slide="15"] .chain-seg:nth-child(8) { background: linear-gradient(160deg, #0F8C86, #2FB8AE); }
-      [data-slide="15"] .chain-seg:nth-child(9) { background: linear-gradient(160deg, #5C8F2E, #82B451); }
-      [data-slide="15"] .chain-seg:nth-child(10) { background: linear-gradient(160deg, #C26A2E, #E08B4D); }
-      [data-slide="15"] .chain-seg:nth-child(11) { background: linear-gradient(160deg, #5244AD, #7669CE); }
-      [data-slide="15"] .chain-seg:nth-child(12) { background: linear-gradient(160deg, #A33B78, #C45E99); }
-      [data-slide="15"].is-active .chain-seg {
-        animation: s13-assemble .62s cubic-bezier(.2, .85, .25, 1.1) both;
-        animation-delay: calc(260ms + var(--i, 0) * 95ms);
-      }
-      [data-slide="15"] .seg-no {
-        font-family: 'Inter', var(--sans);
-        font-size: 11px;
-        font-weight: 700;
-        letter-spacing: .03em;
-        line-height: 1;
-        opacity: .86;
+        align-items: flex-end;
+        line-height: 1.15;
         white-space: nowrap;
       }
-      [data-slide="15"] .seg-aa {
-        font-family: 'DejaVu Sans Mono', 'Consolas', monospace;
-        font-size: 14px;
-        font-weight: 600;
-        letter-spacing: .02em;
-        line-height: 1;
-        color: rgba(255, 255, 255, .96);
+      [data-slide="15"] .stat b {
+        font-family: 'Inter', var(--sans);
+        font-weight: 700;
+        font-size: 21px;
+        color: var(--ink);
       }
-      [data-slide="15"] .evo-facts {
-        flex: 0 0 auto;
+      [data-slide="15"] .stat b.blue { color: var(--blue); }
+      [data-slide="15"] .stat b.cyan { color: var(--cyan); }
+      [data-slide="15"] .stat span {
+        margin-top: 4px;
+        font-size: 11.5px;
+        color: var(--gray-2);
+      }
+      [data-slide="15"] .wf-body {
+        flex: 1 1 auto;
+        min-height: 0;
         margin-top: 14px;
-        display: grid;
-        grid-template-columns: 1fr 1fr;
-        gap: 10px;
+        display: flex;
+        align-items: stretch;
+        gap: 16px;
       }
-      [data-slide="15"] .fact {
+      [data-slide="15"] .wf-shared-wrap {
+        flex: 0 0 auto;
+        align-self: flex-start;
+        padding: 10px;
+        border-radius: 14px;
+        border: 1.5px solid var(--blue-line);
+        background: linear-gradient(160deg, #F4F8FF, #FFFFFF);
+      }
+      [data-slide="15"] .wf-grid-wrap {
+        flex: 0 0 auto;
+        align-self: flex-start;
+        padding: 10px;
+        border-radius: 14px;
+        border: 1.5px solid #CBE7E3;
+        background: linear-gradient(160deg, #F2FBFA, #FFFFFF);
+      }
+      [data-slide="15"] .wf-grid {
+        display: grid;
+        grid-template-columns: repeat(10, 44px);
+        grid-template-rows: repeat(10, 44px);
+        gap: 5px;
+      }
+      [data-slide="15"] .wf-cell {
+        width: 44px;
+        height: 44px;
+        border-radius: 7px;
+      }
+      [data-slide="15"] .wf-cell.eff {
+        background: linear-gradient(145deg, #0B6AE9, #3A8EFF);
+        box-shadow: inset 0 -3px 0 rgba(0, 0, 0, .12), 0 3px 8px rgba(11, 106, 233, .16);
+      }
+      [data-slide="15"] .wf-cell.eff-cyan {
+        background: linear-gradient(145deg, #0E8F9C, #25B6B8);
+        box-shadow: inset 0 -3px 0 rgba(0, 0, 0, .12), 0 3px 8px rgba(14, 143, 156, .16);
+      }
+      [data-slide="15"] .wf-cell.waste {
+        background: #E9EDF4;
+        box-shadow: inset 0 0 0 1px rgba(138, 147, 166, .12);
+      }
+      [data-slide="15"] .wf-cell.gold {
+        background: linear-gradient(145deg, #E09612, #FFD36A);
+        box-shadow: inset 0 -3px 0 rgba(120, 70, 0, .18), 0 0 14px rgba(242, 178, 76, .65);
+        position: relative;
+        z-index: 2;
+      }
+      [data-slide="15"] .grid-cap {
         display: flex;
         align-items: center;
-        gap: 10px;
-        min-height: 58px;
-        padding: 10px 13px;
-        border-radius: 10px;
-        background: var(--soft);
-        border: 1px solid var(--line);
-        font-size: 14px;
-        line-height: 1.4;
+        justify-content: space-between;
+        gap: 8px;
+        margin-top: 8px;
+        font-size: 11px;
+        color: var(--gray);
+        white-space: nowrap;
+      }
+      [data-slide="15"] .grid-cap b { color: var(--blue); font-weight: 600; }
+      [data-slide="15"] .grid-cap.cyan b { color: var(--cyan); }
+      [data-slide="15"] .wf-side {
+        flex: 1 1 auto;
+        min-width: 0;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        gap: 12px;
+        padding-top: 2px;
+      }
+      [data-slide="15"] .side-quote {
+        padding: 12px 14px;
+        border-radius: 12px;
+        border: 1px dashed #C9DBFC;
+        background: #F7FAFF;
+        font-size: 12.5px;
+        line-height: 1.45;
         color: #35415C;
       }
-      [data-slide="15"] .fact .ico {
-        flex: 0 0 auto;
-        width: 30px;
-        height: 30px;
-        border-radius: 8px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        background: #fff;
+      [data-slide="15"] .side-quote b { color: var(--ink); font-weight: 600; }
+      [data-slide="15"] .side-stat {
+        padding: 14px 15px 13px;
+        border-radius: 14px;
+        background: var(--soft);
         border: 1px solid var(--line);
-        color: var(--blue);
-        font-size: 15px;
-        font-weight: 700;
       }
-      [data-slide="15"] .fact b {
+      [data-slide="15"] .big-waste {
+        font-family: 'Inter', var(--sans);
+        font-weight: 700;
+        font-size: 48px;
+        line-height: 1;
+        letter-spacing: -.03em;
+        color: #7C879B;
+      }
+      [data-slide="15"] .big-waste small {
+        margin-left: 2px;
+        font-size: 20px;
+        font-weight: 600;
+        letter-spacing: 0;
+      }
+      [data-slide="15"] .side-stat p {
+        margin: 8px 0 0;
+        font-size: 13px;
+        line-height: 1.45;
+        color: var(--gray);
+      }
+      [data-slide="15"] .side-stat p b {
         color: var(--ink);
         font-weight: 600;
       }
-      [data-slide="15"] .evo-note {
-        flex: 0 0 auto;
-        margin-top: 12px;
-        display: flex;
-        align-items: center;
-        gap: 9px;
+      [data-slide="15"] .evo-callout {
+        position: relative;
+        padding: 13px 14px 12px 16px;
+        border-radius: 12px;
+        background: linear-gradient(180deg, #FFF9EC, #FDF3E3);
+        border: 1.5px solid #ECC98A;
+        box-shadow: 0 8px 18px rgba(184, 106, 5, .10);
+      }
+      [data-slide="15"] .evo-callout::before {
+        content: '';
+        position: absolute;
+        left: -9px;
+        top: 28px;
+        width: 16px;
+        height: 16px;
+        background: #FFF9EC;
+        border-left: 1.5px solid #ECC98A;
+        border-bottom: 1.5px solid #ECC98A;
+        transform: rotate(45deg);
+      }
+      [data-slide="15"] .evo-line {
         font-size: 14px;
-        line-height: 1.4;
-        color: var(--gray);
-      }
-      [data-slide="15"] .evo-note .pill {
-        flex: 0 0 auto;
-        font-size: 13px;
-      }
-      [data-slide="15"] .evo-conclusion {
-        flex: 0 0 auto;
-        margin-top: auto;
-        padding: 12px 16px;
-        border-radius: 10px;
-        background: linear-gradient(90deg, #0F1A38, #1B2B74);
-        color: #fff;
-        font-size: 15px;
-        line-height: 1.45;
-        display: flex;
-        align-items: center;
-        gap: 10px;
-      }
-      [data-slide="15"] .evo-conclusion .tag {
-        flex: 0 0 auto;
-        padding: 4px 9px;
-        border-radius: 6px;
-        background: rgba(141, 183, 255, .22);
-        border: 1px solid rgba(141, 183, 255, .4);
-        color: #9DC2FF;
-        font-size: 12px;
         font-weight: 600;
-        letter-spacing: .04em;
-        line-height: 1.2;
+        line-height: 1.3;
+        color: #7A4A06;
         white-space: nowrap;
       }
-      [data-slide="15"] .evo-conclusion b {
-        color: #FFD36A;
-        font-weight: 600;
-      }
-      [data-slide="15"] .side-col {
-        position: relative;
-        min-height: 0;
-        display: flex;
-        flex-direction: column;
-        gap: 14px;
-      }
-      [data-slide="15"] .figure-card {
-        position: relative;
-        flex: 1 1 auto;
-        min-height: 240px;
-        border-radius: 16px;
-        overflow: hidden;
-        border: 1px solid var(--line);
-        box-shadow: var(--shadow-sm);
-        background: #0F1A38;
-      }
-      [data-slide="15"] .figure-img {
-        position: absolute;
-        inset: 0;
-        background-image: url('assets/images/p14-protein-chimera.jpg');
-        background-size: cover;
-        background-position: center;
-        filter: saturate(.95) contrast(1.03);
-      }
-      [data-slide="15"] .figure-tint {
-        position: absolute;
-        inset: 0;
-        background:
-          linear-gradient(180deg, rgba(15, 26, 56, .08) 0%, rgba(15, 26, 56, .04) 45%, rgba(15, 26, 56, .78) 100%);
-      }
-      [data-slide="15"] .figure-tag {
-        position: absolute;
-        left: 14px;
-        top: 14px;
-        padding: 5px 10px;
-        border-radius: 999px;
-        background: rgba(255, 255, 255, .18);
-        border: 1px solid rgba(255, 255, 255, .36);
-        backdrop-filter: blur(4px);
-        color: #fff;
-        font-size: 12px;
-        font-weight: 600;
-        letter-spacing: .04em;
-        line-height: 1.2;
-      }
-      [data-slide="15"] .figure-cap {
-        position: absolute;
-        left: 16px;
-        right: 16px;
-        bottom: 12px;
-        display: flex;
-        align-items: flex-end;
-        justify-content: space-between;
-        gap: 10px;
-        color: #fff;
-        font-size: 13px;
-        line-height: 1.35;
-      }
-      [data-slide="15"] .figure-cap b {
-        font-weight: 600;
-      }
-      [data-slide="15"] .figure-cap span {
-        color: rgba(255, 255, 255, .72);
-        font-size: 12px;
-        white-space: nowrap;
-      }
-      [data-slide="15"] .physics-box {
-        flex: 0 0 auto;
-        padding: 15px 18px 16px;
-        border-radius: 14px;
-        border: 1.5px solid #EBC98E;
-        background: linear-gradient(135deg, #FFF9EE, #FDF3E3);
-        box-shadow: 0 8px 18px rgba(184, 106, 5, .08);
-      }
-      [data-slide="15"] .physics-kicker {
-        font-size: 12px;
-        font-weight: 600;
-        letter-spacing: .12em;
-        text-transform: uppercase;
-        color: var(--amber);
-        line-height: 1;
-      }
-      [data-slide="15"] .physics-text {
-        margin-top: 9px;
-        font-size: 19px;
-        line-height: 1.5;
-        font-weight: 600;
-        color: #5A3A08;
-      }
-      [data-slide="15"] .physics-text b {
+      [data-slide="15"] .evo-line b {
         font-family: 'Inter', var(--sans);
+        font-size: 16px;
         font-weight: 700;
         color: #9A5600;
+        letter-spacing: .01em;
       }
-      [data-slide="15"] .physics-text .ok {
-        color: var(--green);
+      [data-slide="15"] .evo-callout p {
+        margin: 7px 0 0;
+        font-size: 12.5px;
+        line-height: 1.45;
+        color: #7B5C2A;
+        font-weight: 400;
+      }
+      [data-slide="15"] .judge-note {
+        padding: 12px 14px;
+        border-radius: 12px;
+        background: #fff;
+        border: 1px solid var(--line);
+        font-size: 12.5px;
+        line-height: 1.45;
+        color: var(--gray);
+      }
+      [data-slide="15"] .judge-note b { color: var(--ink); font-weight: 600; }
+      [data-slide="15"] .takeaway {
+        flex: 0 0 auto;
+        min-height: 52px;
+        padding: 10px 22px;
+        border-radius: 12px;
+        background: linear-gradient(90deg, #0F1A38, #1B2B74);
+        color: #fff;
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        font-size: 19px;
+        font-weight: 600;
+        line-height: 1.35;
+        letter-spacing: .01em;
+        box-shadow: 0 10px 22px rgba(15, 26, 56, .16);
+      }
+      [data-slide="15"] .takeaway .mark {
+        flex: 0 0 auto;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 28px;
+        height: 28px;
+        border-radius: 8px;
+        background: var(--amber);
+        color: #fff;
+        font-size: 17px;
         font-weight: 700;
-        white-space: nowrap;
       }
-      [data-slide="15"] .stamp {
-        position: absolute;
-        right: 10px;
-        bottom: 148px;
-        z-index: 5;
-        padding: 10px 18px 11px;
-        border: 4px double rgba(18, 26, 93, .78);
-        border-radius: 10px;
-        background: rgba(255, 255, 255, .80);
-        color: rgba(18, 26, 93, .88);
-        font-family: var(--serif);
+      [data-slide="15"] .takeaway b {
+        color: #FFD36A;
         font-weight: 700;
-        font-size: 23px;
-        line-height: 1.25;
-        letter-spacing: .02em;
-        text-align: center;
-        white-space: nowrap;
-        transform: rotate(-5deg);
-        opacity: .86;
-        box-shadow: 0 4px 14px rgba(15, 26, 56, .14);
-        backdrop-filter: blur(2px);
-        pointer-events: none;
-      }
-      [data-slide="15"].is-active .stamp {
-        animation: s13-stamp .6s cubic-bezier(.2, .85, .25, 1.15) 2.05s both;
-      }
-      @keyframes s13-assemble {
-        0% {
-          opacity: 0;
-          transform: translate(var(--fx, 0px), var(--fy, 0px)) rotate(var(--fr, 0deg)) scale(.82);
-        }
-        65% {
-          opacity: 1;
-          transform: translate(0, 0) rotate(0deg) scale(1.05);
-        }
-        100% {
-          opacity: 1;
-          transform: translate(0, 0) rotate(0deg) scale(1);
-        }
-      }
-      @keyframes s13-stamp {
-        0% { opacity: 0; transform: scale(2.2) rotate(-12deg); }
-        70% { opacity: .94; transform: scale(.96) rotate(-5deg); }
-        100% { opacity: .86; transform: scale(1) rotate(-5deg); }
       }
     `,
     html: `
       <div class="slide-inner">
         <div class="slide-head">
-          <div class="eyebrow">PART 02 · 拆解 6 · 别过度神化</div>
-          <h1 class="slide-title">拼出“十几个蛋白的混血儿”，主要只是为了<span class="hl">自证没抄袭</span></h1>
+          <div class="eyebrow">支线 · PART 02 · 我们的判断：概率真相</div>
+          <h1 class="slide-title">17% 和 50% 的成功率，本质还是<span class="hl">“提高赔率后的抽奖”</span></h1>
           <div class="premise">
-            拆解 3 说 Evo 一路从 8K 扩容到 1M Token —— <b>那 AI 造出来的东西，是不是把天然基因背了一遍、改两个字母交差？</b>团队去查“祖籍”：片段拼自 <b>10+ 天然蛋白</b>，连密码子偏好都打破了。
+            Result 3 的 <b>84 个候选约 17% 有效</b>、Result 2 的解毒候选 <b>约 50% 救活</b> —— 这不是“指哪打哪”：另外 83% / 50% 是废品，<b>EvoAT2 是盲抽碰上的彩蛋</b>。
           </div>
         </div>
 
         <div class="content">
           <div class="top-row">
-            <div class="topic-chip" data-shared-id="shared-topic-6">
-              <span class="topic-no">06</span>
-              <span class="topic-name">别过度神化</span>
-              <span class="topic-sub">混血溯源 · 防过拟合自证</span>
+            <div class="topic-chip">
+              <span class="topic-kicker">支线 · 我们的判断</span>
+              <span class="topic-name">别被概率骗了</span>
+              <span class="topic-sub">成功率 ≠ 必中 · 更非必更优</span>
             </div>
-            <div class="top-note">
-              回应质疑：<b>“AI 是不是把天然基因背了一遍、改两个字母交差？”</b>
+            <div class="legend">
+              <span><i class="lg-eff"></i>抗 CRISPR 有效 17 格</span>
+              <span><i class="lg-cyan"></i>配对解毒有效 50 格</span>
+              <span><i class="lg-waste"></i>灰色废品</span>
+              <span><i class="lg-gold"></i>EvoAT2 彩蛋</span>
             </div>
           </div>
 
-          <div class="cmp-grid">
-            <div class="left-stack">
-              <div class="layer-card llm-card">
-                <div class="layer-head">
-                  <span class="layer-tag llm-tag">上层 · 类比</span>
-                  <div class="layer-title">LLM 文本造句</div>
-                  <span class="prop-pill">性质：防背诵 / 防过拟合检查</span>
+          <div class="wf-row">
+            <div class="wf-panel left">
+              <div class="panel-top">
+                <div class="kpi-badge b17">
+                  <span class="num">17%</span>
+                  <span class="lbl">抗 CRISPR 有效</span>
                 </div>
-                <div class="llm-flow">
-                  <span class="word-block wa" data-anim="pop" style="--d:.08s">[原子词汇 A]</span>
-                  <span class="plus">+</span>
-                  <span class="word-block wb" data-anim="pop" style="--d:.16s">[词汇 B]</span>
-                  <span class="plus">+</span>
-                  <span class="word-block wc" data-anim="pop" style="--d:.24s">[词汇 C]</span>
-                  <span class="llm-arrow" data-anim="fade" style="--d:.34s">→</span>
-                  <span class="result-block" data-anim="pop" style="--d:.42s">
-                    地球没出现过的新句子
-                    <small>拆解旧词、再重新拼接，本就是 LLM 的底层常态</small>
-                  </span>
+                <div class="panel-meta">
+                  <div class="panel-name">左阵 · 抗 CRISPR 刹车片</div>
+                  <div class="panel-sub">84 个候选里约 17% 真能拦住 Cas9</div>
+                </div>
+                <div class="panel-stats">
+                  <div class="stat"><b class="blue">17</b><span>格有效</span></div>
+                  <div class="stat"><b>83</b><span>格废品</span></div>
                 </div>
               </div>
-
-              <div class="layer-card evo-card">
-                <div class="layer-head">
-                  <span class="layer-tag evo-tag">下层 · Evo 蛋白</span>
-                  <div class="layer-title">多色蛋白片段拼接</div>
-                  <span class="layer-hint"><b>12 段</b>不同颜色的天然蛋白片段 → 拼成完整蛋白链</span>
+              <div class="wf-body">
+                <div class="wf-shared-wrap" data-shared-id="shared-17pct">
+                  <div class="wf-grid">${leftCells}</div>
+                  <div class="grid-cap"><span><b>17</b> 格有效</span><span>比例示意 · 每 100 格</span></div>
                 </div>
-
-                <div class="chimera-chain" data-shared-id="shared-kpi-chimera">
-                  ${segmentsHtml}
-                </div>
-
-                <div class="evo-facts">
-                  <div class="fact">
-                    <span class="ico">1</span>
-                    <span>单个蛋白的不同片段分别拼自 <b>10+ 种天然蛋白</b>（成分嵌合性）</span>
+                <div class="wf-side">
+                  <div class="side-stat">
+                    <div class="big-waste">83<small>%</small></div>
+                    <p><b>每 100 格里 83 格</b>是塞进细胞毫无用处的废品；有效只是少数。</p>
                   </div>
-                  <div class="fact">
-                    <span class="ico">2</span>
-                    <span>排列更散、信息更随机：<b>打破常规密码子偏好</b>，有的片段在自然界找不到出处</span>
+                  <div class="judge-note">
+                    论文报告的是<b>实测候选的有效比例</b>，不是模型每次都能稳定产出功能蛋白。
                   </div>
-                </div>
-
-                <div class="evo-note">
-                  <span class="pill pill-blue">目的</span>
-                  <span>论文花大篇幅做“混血溯源”，核心是交一份防过拟合测试报告，堵住“原样背数据库”的质疑。</span>
-                </div>
-
-                <div class="evo-conclusion">
-                  <span class="tag">对照本质</span>
-                  <span>LLM 造句是把旧词拆开重组；Evo 拼蛋白也是跨家族片段重组，只是它<b>拼完还能在细胞里折叠干活</b>。</span>
+                  <div class="side-quote">
+                    <b>从近乎零到 17%：</b>模型把中奖赔率拉高了，但没有改变“先抽、再筛”的本质。
+                  </div>
                 </div>
               </div>
             </div>
 
-            <div class="side-col">
-              <div class="figure-card">
-                <div class="figure-img" data-decor></div>
-                <div class="figure-tint" data-decor></div>
-                <div class="figure-tag">蛋白质结构示意</div>
-                <div class="figure-cap">
-                  <b>多色片段拼合后的蛋白</b>
-                  <span>图源：Wikimedia Commons</span>
+            <div class="wf-panel right">
+              <div class="panel-top">
+                <div class="kpi-badge b50">
+                  <span class="num">50%</span>
+                  <span class="lbl">配对解毒有效</span>
+                </div>
+                <div class="panel-meta">
+                  <div class="panel-name">右阵 · 配对解毒</div>
+                  <div class="panel-sub">AI 假毒药逼出的解药约一半能救活细菌</div>
+                </div>
+                <div class="panel-stats">
+                  <div class="stat"><b class="cyan">50</b><span>格有效</span></div>
+                  <div class="stat"><b>50</b><span>格废品</span></div>
                 </div>
               </div>
-
-              <div class="physics-box">
-                <div class="physics-kicker">物理特写 · 为何难得</div>
-                <div class="physics-text">
-                  随机拼 <b>99.9%</b> 会散架，它拼完还能<span class="ok">折叠干活 ✔</span>
+              <div class="wf-body">
+                <div class="wf-grid-wrap">
+                  <div class="wf-grid">${rightCells}</div>
+                  <div class="grid-cap cyan"><span><b>50</b> 格有效</span><span>比例示意 · 每 100 格</span></div>
+                </div>
+                <div class="wf-side">
+                  <div class="evo-callout">
+                    <div class="evo-line"><b>EvoAT2</b>（盲抽碰上的彩蛋）</div>
+                    <p>不是下令“造广谱”造出来的，而是先拉高合格率、再盲抽 + 湿实验筛出的好彩头。</p>
+                  </div>
+                  <div class="side-stat">
+                    <div class="big-waste">50<small>%</small></div>
+                    <p><b>另一半候选是废品</b>；50% 只说明中奖赔率更高，不代表每次产出都带功能。</p>
+                  </div>
+                  <div class="side-quote">
+                    <b>EvoAT2 的广谱是筛选结果：</b>不是模型听懂了“造一个广谱版”，而是先拉高合格率后的盲抽彩蛋。
+                  </div>
                 </div>
               </div>
-
-              <div class="stamp">防过拟合自证 ≠ 超越进化的智能</div>
             </div>
+          </div>
+
+          <div class="takeaway">
+            <span class="mark">!</span>
+            <span>从盲猜近乎为零拉高到 <b>17%–50%</b>，依然是抽奖：<b>并非必中，更非必更优</b></span>
           </div>
         </div>
       </div>

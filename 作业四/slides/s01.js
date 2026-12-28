@@ -1,5 +1,5 @@
 /* ============================================================
-   Slide 01 · 封面
+   Slide 01 · 封面：Evo 1.5（三篇系列论文的中间一篇）
    ============================================================ */
 DECK.define({
   id: 1,
@@ -9,7 +9,7 @@ DECK.define({
   dark: true,
   css: `
     [data-slide="1"] {
-      background: #0A1128;
+      background: #081027;
       color: #fff;
     }
     [data-slide="1"] .cover-bg {
@@ -19,15 +19,16 @@ DECK.define({
       background-size: cover;
       background-position: center right;
       opacity: .30;
-      filter: grayscale(.35) saturate(.85) contrast(1.05);
+      filter: grayscale(.35) saturate(.9) contrast(1.05);
+      background-color: #0A1128;
     }
     [data-slide="1"] .cover-tint {
       position: absolute;
       inset: 0;
       background:
-        linear-gradient(90deg, #0A1128 0%, rgba(10, 17, 40, .96) 40%, rgba(10, 17, 40, .62) 100%),
-        radial-gradient(900px 520px at 86% 18%, rgba(11, 106, 233, .34), transparent 68%),
-        linear-gradient(180deg, rgba(11, 106, 233, .16), transparent 42%);
+        linear-gradient(90deg, #081027 0%, rgba(8, 16, 39, .97) 42%, rgba(8, 16, 39, .62) 100%),
+        radial-gradient(920px 540px at 86% 18%, rgba(11, 106, 233, .34), transparent 68%),
+        linear-gradient(180deg, rgba(11, 106, 233, .16), transparent 44%);
     }
     [data-slide="1"] .cover-grid {
       position: absolute;
@@ -36,12 +37,12 @@ DECK.define({
         linear-gradient(rgba(255, 255, 255, .045) 1px, transparent 1px),
         linear-gradient(90deg, rgba(255, 255, 255, .045) 1px, transparent 1px);
       background-size: 120px 120px;
-      mask-image: linear-gradient(180deg, rgba(0,0,0,.7), transparent 70%);
+      mask-image: linear-gradient(180deg, rgba(0, 0, 0, .7), transparent 72%);
     }
     [data-slide="1"] .cover-inner {
       position: absolute;
       inset: 0;
-      padding: 72px 110px 82px;
+      padding: 58px 110px 186px;
       display: flex;
       flex-direction: column;
     }
@@ -68,60 +69,71 @@ DECK.define({
     }
     [data-slide="1"] .cover-meta {
       text-align: right;
-      font-size: 16px;
+      font-size: 15px;
       line-height: 1.55;
-      color: rgba(255, 255, 255, .72);
+      color: rgba(255, 255, 255, .68);
       font-weight: 400;
     }
     [data-slide="1"] .cover-meta b {
       color: #fff;
       font-weight: 600;
-      font-size: 18px;
+      font-size: 17px;
       letter-spacing: .04em;
     }
     [data-slide="1"] .cover-title {
-      margin-top: 30px;
+      margin-top: 24px;
       font-family: var(--serif);
       font-weight: 700;
-      font-size: 86px;
-      line-height: 1.2;
+      font-size: 82px;
+      line-height: 1.16;
       letter-spacing: -.012em;
       color: #fff;
     }
     [data-slide="1"] .cover-title .l2 {
       display: block;
-      margin-top: 6px;
+      margin-top: 4px;
       background: linear-gradient(90deg, #6EA8FF 0%, #B9D4FF 58%, #ffffff 100%);
       -webkit-background-clip: text;
       background-clip: text;
       color: transparent;
     }
     [data-slide="1"] .cover-sub {
-      margin-top: 20px;
-      font-size: 30px;
-      line-height: 1.4;
+      margin-top: 14px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      font-size: 26px;
+      line-height: 1.35;
       font-weight: 300;
-      letter-spacing: .06em;
+      letter-spacing: .04em;
       color: #C9D5EE;
     }
-    [data-slide="1"] .cover-rule {
-      margin-top: 24px;
-      width: 132px;
-      height: 4px;
-      border-radius: 4px;
-      background: linear-gradient(90deg, #0B6AE9, #6EA8FF);
+    [data-slide="1"] .cover-sub .series-tag {
+      display: inline-flex;
+      align-items: center;
+      height: 34px;
+      padding: 0 14px;
+      border-radius: 999px;
+      background: rgba(11, 106, 233, .22);
+      border: 1px solid rgba(141, 183, 255, .45);
+      color: #B9D4FF;
+      font-family: var(--sans);
+      font-size: 15px;
+      font-weight: 600;
+      letter-spacing: .08em;
+      white-space: nowrap;
     }
     [data-slide="1"] .paper-pill {
-      margin-top: 22px;
+      margin-top: 20px;
       display: inline-flex;
       align-items: center;
       gap: 12px;
       align-self: flex-start;
-      max-width: 1250px;
-      padding: 11px 20px;
+      max-width: 1620px;
+      padding: 12px 22px;
       border-radius: 999px;
-      border: 1px solid rgba(255, 255, 255, .26);
-      background: rgba(255, 255, 255, .075);
+      border: 1px solid rgba(255, 255, 255, .28);
+      background: rgba(255, 255, 255, .085);
       backdrop-filter: blur(6px);
       font-size: 17px;
       line-height: 1.25;
@@ -132,8 +144,8 @@ DECK.define({
       width: 10px;
       height: 10px;
       border-radius: 50%;
-      background: #0B6AE9;
-      box-shadow: 0 0 0 4px rgba(11, 106, 233, .25);
+      background: #2E8BFF;
+      box-shadow: 0 0 0 4px rgba(11, 106, 233, .28);
       flex: 0 0 auto;
     }
     [data-slide="1"] .paper-pill em {
@@ -143,84 +155,133 @@ DECK.define({
       font-weight: 500;
       letter-spacing: .01em;
     }
-    [data-slide="1"] .paper-pill .sep { color: rgba(255,255,255,.4); }
-    [data-slide="1"] .paper-pill .venue { color: #8DB7FF; font-weight: 600; }
-    [data-slide="1"] a.paper-pill { text-decoration: none; cursor: pointer; transition: border-color .25s ease, background .25s ease; }
-    [data-slide="1"] a.paper-pill:hover { border-color: rgba(141, 183, 255, .8); background: rgba(11, 106, 233, .18); }
-    [data-slide="1"] .paper-pill .ext { color: #8DB7FF; font-size: 16px; margin-left: 2px; }
-    /* 首页第二行：原始链接 + 发布团队 + 年度（用户 2026-12-22 要求补全） */
-    [data-slide="1"] .paper-id {
-      margin-top: 14px;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: baseline;
-      gap: 10px 34px;
-      font-size: 17px;
-      line-height: 1.5;
-      color: rgba(255, 255, 255, .74);
-    }
-    [data-slide="1"] .paper-id .k { font-size: 13px; letter-spacing: .16em; text-transform: uppercase; color: #8DB7FF; margin-right: 10px; font-weight: 600; }
-    [data-slide="1"] .paper-id .v { color: #fff; font-weight: 600; }
-    [data-slide="1"] a.paper-link {
-      color: #C9D5EE;
-      font-family: 'Inter', monospace;
-      font-size: 16px;
-      font-weight: 500;
-      text-decoration: underline dotted;
-      text-underline-offset: 4px;
-      text-decoration-color: rgba(141, 183, 255, .6);
-      transition: color .25s ease;
-    }
-    [data-slide="1"] a.paper-link:hover { color: #fff; }
+    [data-slide="1"] .paper-pill .sep { color: rgba(255, 255, 255, .4); }
+    [data-slide="1"] .paper-pill .venue { color: #8DB7FF; font-weight: 600; white-space: nowrap; }
+    [data-slide="1"] .paper-pill .who { color: #C9D5EE; white-space: nowrap; }
 
-    /* 首页第三行：业内评价（来源见 assets/图片来源.md） */
-    [data-slide="1"] .cover-voices {
-      margin-top: 22px;
+    [data-slide="1"] .cover-lead {
+      margin-top: auto;
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 22px;
+      grid-template-columns: .9fr 1.1fr 1.25fr;
+      gap: 14px;
       width: 100%;
     }
-    [data-slide="1"] .cover-voices .voice {
-      position: relative;
-      padding: 18px 22px 16px 24px;
-      border-left: 3px solid #0B6AE9;
-      background: linear-gradient(90deg, rgba(11,106,233,.14), rgba(11,106,233,.03) 70%, transparent);
-      border-radius: 0 10px 10px 0;
+    [data-slide="1"] .lead-item {
+      padding: 11px 16px;
+      border-radius: 11px;
+      border: 1px solid rgba(255, 255, 255, .14);
+      background: rgba(255, 255, 255, .04);
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      min-width: 0;
     }
-    [data-slide="1"] .cover-voices .voice > .q {
-      font-family: var(--sans);
-      font-style: normal;
+    [data-slide="1"] .lead-item .lk {
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: .14em;
+      text-transform: uppercase;
+      color: #8DB7FF;
+    }
+    [data-slide="1"] .lead-item b {
+      font-family: var(--serif);
       font-size: 19px;
-      line-height: 1.5;
-      color: #F2F6FF;
-      font-weight: 400;
+      font-weight: 700;
+      line-height: 1.2;
+      color: #fff;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
-    [data-slide="1"] .voice .who {
-      margin-top: 10px;
-      font-size: 14px;
-      letter-spacing: .02em;
-      color: rgba(201, 213, 238, .78);
-    }
-    [data-slide="1"] .voice .who b { color: #8DB7FF; font-weight: 600; }
-    [data-slide="1"] .voice .src {
-      margin-top: 4px;
+    [data-slide="1"] .lead-item .ld {
       font-size: 12.5px;
-      color: rgba(201, 213, 238, .5);
+      line-height: 1.3;
+      color: rgba(201, 213, 238, .72);
     }
-    [data-slide="1"] .cover-voices .voice:nth-child(2) { border-left-color: #6EA8FF; }
-    [data-slide="1"] .cover-voices .voice:nth-child(3) { border-left-color: #8BE3C2; }
+    [data-slide="1"] .series-row {
+      margin-top: 14px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+      width: 100%;
+    }
+    [data-slide="1"] .series-card {
+      position: relative;
+      padding: 13px 18px 13px 20px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, .16);
+      background: rgba(255, 255, 255, .045);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      overflow: hidden;
+    }
+    [data-slide="1"] .series-card::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 3px;
+      background: rgba(141, 183, 255, .38);
+    }
+    [data-slide="1"] .series-card.active {
+      border-color: rgba(110, 168, 255, .62);
+      background: linear-gradient(100deg, rgba(11, 106, 233, .26), rgba(11, 106, 233, .08));
+      box-shadow: 0 8px 28px rgba(11, 106, 233, .18);
+    }
+    [data-slide="1"] .series-card.active::before { background: #6EA8FF; }
+    [data-slide="1"] .series-card .sc-top {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      font-size: 15px;
+      font-weight: 600;
+      color: #DCE8FF;
+      letter-spacing: .02em;
+    }
+    [data-slide="1"] .series-card .sc-top .yr {
+      font-family: var(--serif);
+      font-size: 22px;
+      font-weight: 700;
+      color: #fff;
+      line-height: 1;
+    }
+    [data-slide="1"] .series-card .sc-venue {
+      font-size: 12.5px;
+      color: #8DB7FF;
+      font-weight: 600;
+      letter-spacing: .04em;
+      white-space: nowrap;
+    }
+    [data-slide="1"] .series-card .sc-desc {
+      font-size: 13.5px;
+      line-height: 1.35;
+      color: rgba(220, 232, 255, .76);
+    }
+    [data-slide="1"] .series-card .here {
+      position: absolute;
+      right: 12px;
+      top: 11px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: #2E8BFF;
+      color: #fff;
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: .08em;
+    }
 
     /* DNA sequence ribbon — shared element */
     [data-slide="1"] .dna-ribbon {
       position: absolute;
       left: 110px;
       right: 110px;
-      bottom: 122px;
-      height: 96px;
+      bottom: 72px;
+      height: 88px;
       border-radius: 14px;
-      border: 1px solid rgba(141, 183, 255, .28);
-      background: linear-gradient(90deg, rgba(11,106,233,.18), rgba(11,106,233,.05) 60%, rgba(255,255,255,.02));
+      border: 1px solid rgba(141, 183, 255, .30);
+      background: linear-gradient(90deg, rgba(11, 106, 233, .20), rgba(11, 106, 233, .06) 60%, rgba(255, 255, 255, .025));
       overflow: hidden;
     }
     [data-slide="1"] .dna-ribbon::before,
@@ -233,8 +294,8 @@ DECK.define({
       z-index: 2;
       pointer-events: none;
     }
-    [data-slide="1"] .dna-ribbon::before { left: 0; background: linear-gradient(90deg, #0A1128, transparent); }
-    [data-slide="1"] .dna-ribbon::after { right: 0; background: linear-gradient(270deg, #0A1128, transparent); }
+    [data-slide="1"] .dna-ribbon::before { left: 0; background: linear-gradient(90deg, #081027, transparent); }
+    [data-slide="1"] .dna-ribbon::after { right: 0; background: linear-gradient(270deg, #081027, transparent); }
     [data-slide="1"] .dna-track {
       position: absolute;
       left: 0;
@@ -261,7 +322,7 @@ DECK.define({
       font-style: normal;
       font-family: 'Inter', monospace;
       font-weight: 600;
-      font-size: 26px;
+      font-size: 24px;
       width: 24px;
       text-align: center;
       color: #DCE8FF;
@@ -280,23 +341,12 @@ DECK.define({
       background: rgba(141, 183, 255, .45);
       vertical-align: middle;
     }
-    [data-slide="1"] .cover-corner {
-      position: absolute;
-      right: 110px;
-      bottom: 250px;
-      display: none;
-      text-align: right;
-      font-size: 13px;
-      letter-spacing: .16em;
-      text-transform: uppercase;
-      color: rgba(255, 255, 255, .38);
-      line-height: 1.9;
-    }
   `,
   html: `
     <div class="cover-bg" data-decor></div>
     <div class="cover-tint" data-decor></div>
     <div class="cover-grid" data-decor></div>
+
     <div class="cover-inner">
       <div class="cover-top">
         <div class="cover-kicker">JOURNAL CLUB · 论文拆解</div>
@@ -310,49 +360,22 @@ DECK.define({
         从“DNA 文字接龙”
         <span class="l2">到“造出全新基因”</span>
       </h1>
-      <div class="cover-sub">AI 工程视角下的原理还原与冷静审视</div>
-      <div class="cover-rule"></div>
 
-      <a class="paper-pill" data-shared-id="shared-subtitle-pill"
-         href="https://www.nature.com/articles/s41586-025-09749-7" target="_blank" rel="noopener"
-         title="打开 Nature 原文">
+      <div class="cover-sub">
+        <span>Evo 1.5 · 三篇系列论文的中间一篇</span>
+      </div>
+
+      <div class="paper-pill" data-shared-id="shared-paper-pill">
         <span class="dot"></span>
         <span><em>Semantic design of functional de novo genes from a genomic language model</em></span>
         <span class="sep">·</span>
-        <span class="venue">Nature · 2025 在线 / 2026 刊出</span>
+        <span class="venue">Nature 649, 749–758 (2026)</span>
         <span class="sep">·</span>
-        <span>Stanford &amp; Arc Institute</span>
-        <span class="ext" aria-hidden="true">↗</span>
-      </a>
-
-      <div class="paper-id">
-        <span><span class="k">DOI</span><a class="paper-link" href="https://doi.org/10.1038/s41586-025-09749-7" target="_blank" rel="noopener">10.1038/s41586-025-09749-7</a></span>
-        <span><span class="k">原文</span><a class="paper-link" href="https://www.nature.com/articles/s41586-025-09749-7" target="_blank" rel="noopener">nature.com/articles/s41586-025-09749-7</a></span>
-        <span><span class="k">团队</span><span class="v">Merchant · King · Nguyen · Hie</span>　斯坦福大学 &amp; Arc 研究所</span>
-        <span><span class="k">发表</span><span class="v">2025-11-19 在线 · 2026-01-15 刊出</span>　Nature 649, 749–758</span></div>
-
-      <div class="cover-voices">
-        <div class="voice">
-          <div class="q">“pioneer a groundbreaking approach”</div>
-          <div class="who"><b>同行评论</b>《Semantic design: Programming functional genes from genomic context》</div>
-          <div class="src">Huang &amp; Lin · Cell Genomics 2026-01 · doi:10.1016/j.xgen.2025.101132</div>
-        </div>
-        <div class="voice">
-          <div class="q">“a transformative paradigm that paves the way for new advancements in synthetic biology”</div>
-          <div class="who"><b>同行评论</b>· 同上文结语（另指出：自回归生成可能产生重复或“看似真实但无功能”的序列）</div>
-          <div class="src">Cell Genomics 2026-01 · 结语段 / 保留意见段</div>
-        </div>
-        <div class="voice">
-          <div class="q">“an ‘existence proof’ that sequence models can meaningfully generalize beyond natural sequences”</div>
-          <div class="who"><b>论文自述</b>· 原文 Discussion（作者自评，非第三方评价）</div>
-          <div class="src">Nature 649, 749–758 · 2025-11-19 在线</div>
-        </div>
+        <span>2025-11-19 在线</span>
+        <span class="sep">·</span>
+        <span class="who">Merchant, King, Nguyen &amp; Hie · Stanford &amp; Arc Institute</span>
       </div>
-    </div>
 
-    <div class="cover-corner">
-      ONE-DIMENSIONAL SEQUENCE<br>
-      TO FUNCTIONAL GENE
     </div>
 
     <div class="dna-ribbon" data-shared-id="shared-dna-ribbon" aria-label="DNA 碱基序列光带">
