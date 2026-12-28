@@ -259,14 +259,13 @@ DECK.define({
         <div class="eyebrow">PART 01 · 序列建模前提</div>
         <h1 class="slide-title">为什么 DNA 不能像英语一样按<span class="hl-amber">“密码子”</span>分词？</h1>
         <div class="premise">
-          DNA 序列里不止有密码子，还有大量<b>长度与位置不固定</b>的调控元件，NLP 分词法难以直接迁移。
+          DNA 没有天然词边界，功能标注也稀少；密码子只覆盖编码区，增强子等调控序列长度和位置都不固定。
         </div>
       </div>
 
       <div class="content">
-        <!-- 左栏：上下两张卡片 -->
+        <!-- 左栏 -->
         <div class="col">
-          <!-- 左上：英语 LLM -->
           <div class="c-card en-card" data-anim="rise" style="--d:.05s">
             <div class="c-head">
               <span class="c-tag blue">英语 LLM</span>
@@ -278,31 +277,30 @@ DECK.define({
               <span class="w-token">[model]</span>
             </div>
             <ul class="bullets">
-              <li>最小单位是 <b>26 个字母</b>，但分词时不是单字母切分，而是按<b>单词 / 子词（Token）</b>打包。</li>
-              <li>自然语言有<b>相对稳定的词典和空格边界</b>，信息密度高、序列长度短。</li>
-              <li>一个词占 <b>1 个 Token</b>，Transformer 上下文窗口能轻松装下整篇文章。</li>
+              <li>自然语言有<b>稳定空格、标点和词典</b>，可按词或子词切分；一个词常是 1 个 Token。</li>
+              <li>切分规则不依赖“先知道这个句子是什么意思”，直接从文本就能学。</li>
+              <li>词表可控、序列较短，Transformer 上下文能装下整篇文章。</li>
             </ul>
           </div>
 
-          <!-- 左下：DNA 序列 -->
           <div class="c-card dna-card" data-anim="rise" style="--d:.15s">
             <div class="c-head">
               <span class="c-tag red">DNA 序列</span>
-              <div class="c-title">硬按“密码子”切会怎样？</div>
+              <div class="c-title">为什么不能照搬“密码子”？</div>
             </div>
             <ul class="bullets">
-              <li><span class="hl">长度不一定是 3 的倍数：</span>DNA 除编码区的密码子外，还有大量非编码调控序列（如增强子），长度从 1bp 到几十 bp 不等。</li>
-              <li><span class="hl">位置不固定：</span>增强子有的在启动子前，有的藏在序列内部。</li>
-              <li><span class="hl">简并性 / 容错高：</span>和密码子类似，替换掉部分碱基后效果不变——组合太难枚举，切块识别极不经济。</li>
+              <li><span class="hl">密码子只覆盖编码区：</span>启动子、增强子、非编码 RNA 等大量区域不按三联体读。</li>
+              <li><span class="hl">长度和位置不固定：</span>增强子从几 bp 到几十 bp 不等，可在启动子前，也可藏在序列内部。</li>
+              <li><span class="hl">阅读框会变：</span>同一段 DNA 可按 3 种阅读框翻译，插入/缺失一个碱基会移码。</li>
+              <li><span class="hl">没有稳定词表：</span>序列高度简并，换掉部分碱基效果可能不变，难以枚举成固定“单词”。</li>
             </ul>
           </div>
         </div>
 
-        <!-- 右栏：上中下三张卡片 -->
+        <!-- 右栏 -->
         <div class="col">
-          <!-- 右上：结论（深色） -->
           <div class="c-card dark-card" data-anim="rise" style="--d:.1s">
-            <div class="dark-title">结论：退回“单碱基 Token”，逼出架构革命</div>
+            <div class="dark-title">Evo 的实际选择：单碱基字符级 Token</div>
             <div class="base-row">
               <span class="base-token a">A</span>
               <span class="base-token t">T</span>
@@ -311,39 +309,37 @@ DECK.define({
               <span class="base-token g">G</span>
               <span class="base-token a">A</span>
               <span class="base-token t">T</span>
-              <span class="base-arrow">→ 错 1 位即移码报废</span>
+              <span class="base-arrow">→ 不是 BPE</span>
             </div>
             <div class="dark-note">
-              <b>本质原因：</b>生物碱基序列处理尚未发展出像 NLP 一样成熟的“词典 / 分词体系”，模型只能用 4 个碱基硬读。
+              <b>Evo 用的是 CharLevelTokenizer：</b>词表 512，实际字符以 A/T/C/G/N 为主；不是把词或密码子打包，而是逐碱基硬读。
             </div>
           </div>
 
-          <!-- 右中：工程连锁反应 -->
           <div class="c-card chain-card" data-anim="rise" style="--d:.2s">
-            <div class="c-title">由此引发的工程连锁反应</div>
+            <div class="c-title">为什么不能随便打包？</div>
             <div class="chain-flow">
               <div class="chain-step s1" data-anim="rise" style="--d:.25s">
                 <span class="chain-no">① 单碱基 Token</span>
-                <span class="chain-t">无法打包压缩</span>
+                <span class="chain-t">没有压缩</span>
               </div>
               <span class="chain-arrow">→</span>
               <div class="chain-step s2" data-anim="rise" style="--d:.35s">
-                <span class="chain-no">② 序列长度 L 暴涨</span>
-                <span class="chain-t">动辄数万~百万字母</span>
+                <span class="chain-no">② 序列长度 ×3</span>
+                <span class="chain-t">比密码子长 3 倍</span>
               </div>
               <span class="chain-arrow">→</span>
               <div class="chain-step s3" data-anim="rise" style="--d:.45s">
-                <span class="chain-no">③ 算力爆炸</span>
-                <span class="chain-t">O(L²) 逼出 Hyena</span>
+                <span class="chain-no">③ 注意力 O(L²)</span>
+                <span class="chain-t">长度 3 倍 ≈ 开销 9 倍</span>
               </div>
             </div>
           </div>
 
-          <!-- 右下：核心启示 -->
           <div class="c-card insight-card" data-anim="rise" style="--d:.3s">
             <span class="insight-k">核心启示</span>
             <div class="insight-text">
-              正因为无法像英文那样用单词 / 词根切分，DNA 语言模型必须在<b>单碱基精度</b>与<b>超长上下文算力</b>之间寻找新架构——这就是接下来 <span class="hl">StripedHyena 混合架构</span> 登场的根本原因。
+              不是“碱基技术不够发达”，而是<b>没有稳定词边界 + 功能标注稀缺 + 生成需要单碱基精度</b>。Evo 先用单碱基保通用性，再用 <span class="hl">StripedHyena</span> 解决长序列算力。
             </div>
           </div>
         </div>
