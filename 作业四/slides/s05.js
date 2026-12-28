@@ -1,783 +1,548 @@
 /* ============================================================
-   Slide 05 · 现场手算：L=4, d_k=2 五步矩阵流水线
+   Slide 05 · 单碱基难题 + StripedHyena 混合架构
    ============================================================ */
 (() => {
-  /* ---------- 数据（严格照 artical.md） ---------- */
-  const Q = [
-    ['1.0', '0.5'],
-    ['2.0', '-1.0'],
-    ['-0.5', '1.5'],
-    ['0.0', '2.0']
-  ];
-  const K = [
-    ['0.8', '-0.4'],
-    ['1.2', '0.6'],
-    ['-0.6', '1.0'],
-    ['0.4', '0.2']
-  ];
-  const V = [
-    ['1.0', '2.0'],
-    ['0.5', '-1.0'],
-    ['2.0', '0.5'],
-    ['-1.0', '1.5']
-  ];
-  const QK = [
-    ['0.6', '1.5', '-0.1', '0.5'],
-    ['2.0', '1.8', '-2.2', '0.6'],
-    ['-1.0', '0.3', '1.8', '0.1'],
-    ['-0.8', '1.2', '2.0', '0.4']
-  ];
-  const S = [
-    ['0.4243', '1.0607', '-0.0707', '0.3536'],
-    ['1.4142', '1.2728', '-1.5556', '0.4243'],
-    ['-0.7071', '0.2121', '1.2728', '0.0707'],
-    ['-0.5657', '0.8485', '1.4142', '0.2828']
-  ];
-  const E = [
-    ['1.5285', '2.8883', '0.9317', '1.4241'],
-    ['4.1133', '3.5709', '0.2110', '1.5285'],
-    ['0.4931', '1.2363', '3.5709', '1.0733'],
-    ['0.5679', '2.3362', '4.1133', '1.3269']
-  ];
-  const Z = ['6.7726', '9.4237', '6.3736', '8.3443'];
-  const W = [
-    [0.2257, 0.4265, 0.1376, 0.2103],
-    [0.4365, 0.3789, 0.0224, 0.1622],
-    [0.0774, 0.1940, 0.5603, 0.1684],
-    [0.0681, 0.2800, 0.4929, 0.1590]
-  ];
-  const OUT = [
-    ['0.5039', '0.4092'],
-    ['0.5086', '0.7486'],
-    ['1.1266', '0.4936'],
-    ['1.0349', '0.3412']
-  ];
-
-  const mkCells = (rows, opt = {}) => {
-    const { hot = null, cellStyle = null } = opt;
-    return rows.map((row, ri) => row.map((raw, ci) => {
-      const v = typeof raw === 'number' ? raw.toFixed(4) : raw;
-      const isHot = hot && hot[0] === ri && hot[1] === ci;
-      const st = cellStyle ? cellStyle(raw, ri, ci) : '';
-      return `<span class="mc${isHot ? ' hi' : ''}"${st ? ` style="${st}"` : ''}>${v}</span>`;
-    }).join('')).join('');
-  };
-
-  const RLAB = `<div class="rlabs"><span>A</span><span>T</span><span>G</span><span>C</span></div>`;
-  const CHS4 = `<div class="chs c4"><span>A</span><span>T</span><span>G</span><span>C</span></div>`;
-  const CHS2 = `<div class="chs c2"><span>d1</span><span>d2</span></div>`;
-
-  const mblk = (step, capCls, capText, gridHtml, extra = '') => `
-    <div class="mblk" data-step="${step}" ${extra}>
-      <div class="mcap"><span class="stag ${capCls}">${capText.split('|')[0]}</span>${capText.split('|')[1]}</div>
-      <div class="mrow">
-        <div class="rlabs-pad">${RLAB}</div>
-        <div class="mcol">${CHS4}${gridHtml}</div>
-      </div>
-    </div>`;
-
-  /* ---------- Q / K / V 初始矩阵 ---------- */
-  const qkvMats = [
-    { key: 'Q', name: '查询', rows: Q },
-    { key: 'K', name: '键', rows: K },
-    { key: 'V', name: '值', rows: V }
-  ].map(m => `
-    <div class="qm">
-      <div class="mname"><b>${m.key}</b>${m.name}<span>4×2</span></div>
-      ${CHS2}
-      <div class="mx c2">${mkCells(m.rows)}</div>
-    </div>`).join('');
-
-  /* ---------- W 热力图 ---------- */
-  const heatStyle = (v) => {
-    const t = Math.min(1, v / 0.5603);
-    const a = 0.12 + t * 0.68;
-    const color = a >= 0.52 ? '#fff' : 'var(--ink)';
-    return `background:rgba(11,106,233,${a.toFixed(2)});color:${color};border-color:rgba(11,106,233,.28);`;
-  };
-
-  /* ---------- 仪表盘 10×10 小格 ---------- */
-  const MINI100 = Array.from({ length: 100 }, (_, i) => {
-    const a = 0.26 + 0.55 * (((i * 7) % 10) / 9);
-    return `<span class="mcell-mini" style="background:rgba(188,51,37,${a.toFixed(2)})"></span>`;
+  const LAYERS_03 = Array.from({ length: 32 }, (_, i) => {
+    const n = i + 1;
+    const hot = (n === 9 || n === 17 || n === 25) ? ' hot' : '';
+    return `<div class="layer${hot}" style="--i:${i}"><span class="ln">${n}</span></div>`;
   }).join('');
 
-  /* ---------- 分步说明 ---------- */
-  const STEP_DESC = [
-    '<span class="stag">Step 0</span>输入：4 个碱基（A/T/G/C）各自投影出 Q、K、V 三个 4×2 矩阵',
-    '<span class="stag">Step 1</span>每个 Q 的行与每个 K 的行做点积 → 撑出 4×4 得分表；例：S₂₃ = [2.0, −1.0]·[−0.6, 1.0] = −2.2',
-    '<span class="stag">Step 2</span>全部除以 √2 ≈ 0.7071 防止指数爆炸；例：S₂₃ = −2.2 / √2 ≈ −1.5556',
-    '<span class="stag">Step 3</span>逐元素求 exp(Sᵢⱼ) 得 E，再算每行总和 Z₁–Z₄',
-    '<span class="stag">Step 4</span>每行除以行和 Z，归一化得到注意力权重 W（每行相加 = 1）',
-    '<span class="stag">Step 5</span>W 与 V 相乘，加权汇总出最终的 4×2 Output'
-  ].map((t, i) => `<div class="sd" data-step="${i}">${t}</div>`).join('');
+  const DNA_TOKENS_03 = ['a:A', 't:T', 'g:G', 'c:C', 'g:G', 'a:A', 't:T']
+    .map(s => {
+      const [k, v] = s.split(':');
+      return `<span class="t ${k}">${v}</span>`;
+    }).join('');
 
   DECK.define({
     id: 5,
-    section: 'PART 01 · 现场手算 L×L 大表',
-    title: 'L=4、d_k=2 五步手算：纯 Transformer 的算力花在哪',
-    steps: 5,
+    section: 'PART 01 · 单碱基难题与混合架构',
+    title: 'DNA 不能打包成词：单字母硬读逼出 StripedHyena',
+    steps: 0,
     css: `
       [data-slide="5"] .content {
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+      }
+
+      /* ---------- 1. token granularity ---------- */
+      [data-slide="5"] .token-cmp {
         display: grid;
         grid-template-columns: 1fr 520px;
-        gap: 18px;
+        gap: 14px;
+        flex: 0 0 196px;
+        min-height: 0;
       }
-      [data-slide="5"] .pipe {
+      [data-slide="5"] .cmp-card {
+        padding: 12px 18px;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        gap: 10px;
+        overflow: hidden;
+      }
+      [data-slide="5"] .cmp-row {
+        display: flex;
+        align-items: center;
+        gap: 16px;
         min-width: 0;
-        height: 100%;
-        display: flex;
-        flex-direction: column;
-        gap: 12px;
       }
-
-      /* ---------- step narrative bar ---------- */
-      [data-slide="5"] .step-bar {
-        flex: 0 0 46px;
-        display: grid;
+      [data-slide="5"] .cmp-row + .cmp-row {
+        padding-top: 10px;
+        border-top: 1px dashed var(--line);
       }
-      [data-slide="5"] .sd {
-        grid-area: 1 / 1;
-        display: flex;
-        align-items: center;
-        gap: 12px;
-        padding: 0 16px;
-        border-radius: 12px;
-        background: #F2F6FF;
-        border: 1px solid var(--blue-line);
-        color: #2B3856;
-        font-size: 16.5px;
-        line-height: 1.25;
-        white-space: nowrap;
-        overflow: hidden;
-      }
-      [data-slide="5"] .sd .stag,
-      [data-slide="5"] .mcap .stag {
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        height: 24px;
-        padding: 0 9px;
-        border-radius: 6px;
-        background: var(--blue);
-        color: #fff;
-        font-family: 'Inter', var(--sans);
-        font-size: 12px;
-        font-weight: 600;
-        letter-spacing: .03em;
-        flex: 0 0 auto;
-        white-space: nowrap;
-      }
-      [data-slide="5"] .step-bar .stag { height: 26px; background: var(--ink); }
-      [data-slide="5"] .sd:not(.is-shown) { transform: translateX(-10px); }
-
-      /* ---------- matrix pipeline rows ---------- */
-      [data-slide="5"] .row-card {
-        position: relative;
-        flex: 1 1 0;
-        min-height: 0;
-        padding: 10px 16px;
-        display: flex;
-        align-items: center;
-        gap: 4px;
-        overflow: hidden;
-      }
-      [data-slide="5"] .mblk {
-        flex: 0 0 auto;
-        display: flex;
-        flex-direction: column;
-        gap: 5px;
-      }
-      [data-slide="5"] .mcap {
-        display: flex;
-        align-items: center;
-        gap: 8px;
-        height: 22px;
-        font-size: 15px;
-        font-weight: 600;
-        color: #35415C;
-        line-height: 1;
-        white-space: nowrap;
-      }
-      [data-slide="5"] .mcap .stag.blue { background: var(--blue); }
-      [data-slide="5"] .mcap .stag.ink { background: var(--ink); }
-      [data-slide="5"] .mcap .stag.cyan { background: var(--cyan); }
-      [data-slide="5"] .mcap .stag.amber { background: #D97706; }
-      [data-slide="5"] .mcap .stag.red { background: var(--red); }
-      [data-slide="5"] .mcap .stag.green { background: var(--green); }
-      [data-slide="5"] .mrow {
-        display: flex;
-        align-items: flex-start;
-        gap: 5px;
-      }
-      [data-slide="5"] .rlabs-pad { padding-top: 45px; }
-      [data-slide="5"] .rlabs {
+      [data-slide="5"] .cmp-label {
+        flex: 0 0 124px;
+        width: 124px;
         display: flex;
         flex-direction: column;
         gap: 2px;
       }
-      [data-slide="5"] .rlabs span {
-        width: 14px;
-        height: 32px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        font-family: 'Inter', var(--sans);
-        font-size: 11px;
-        font-weight: 600;
-        color: var(--gray-2);
-      }
-      [data-slide="5"] .mcol {
-        display: flex;
-        flex-direction: column;
-      }
-      [data-slide="5"] .chs {
-        display: grid;
-        gap: 2px;
-        height: 16px;
-        margin-bottom: 3px;
-        align-items: center;
-      }
-      [data-slide="5"] .chs span {
-        text-align: center;
-        font-family: 'Inter', var(--sans);
-        font-size: 10.5px;
-        font-weight: 600;
-        color: var(--gray-2);
-      }
-      [data-slide="5"] .chs.c4 { grid-template-columns: repeat(4, 72px); }
-      [data-slide="5"] .chs.c2 { grid-template-columns: repeat(2, 62px); }
-      [data-slide="5"] .mx { display: grid; gap: 2px; }
-      [data-slide="5"] .mx.c4 { grid-template-columns: repeat(4, 72px); }
-      [data-slide="5"] .row-ph {
-        position: absolute;
-        inset: 0;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        padding: 0 20px;
-        font-size: 15.5px;
-        color: var(--gray-2);
-        letter-spacing: .01em;
-        opacity: 0;
-        transition: opacity .35s ease;
-        pointer-events: none;
-        text-align: center;
-      }
-      [data-slide="5"][data-step="0"] .row-ph { opacity: 1; }
-      [data-slide="5"] .mx.c2 { grid-template-columns: repeat(2, 62px); }
-      [data-slide="5"] .mc {
-        height: 32px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        border-radius: 5px;
-        background: #F4F6FA;
-        border: 1px solid #E3E8F2;
-        font-family: 'Inter', var(--sans);
-        font-weight: 600;
-        font-size: 17px;
-        letter-spacing: -.01em;
-        color: var(--ink);
-        transition: opacity .4s ease, transform .4s ease;
-      }
-      [data-slide="5"] .mc.hi {
-        background: var(--red-soft);
-        border-color: var(--red);
-        color: var(--red);
-        box-shadow: 0 0 0 2px rgba(188, 51, 37, .16);
-      }
-      [data-slide="5"] .mblk:not(.is-shown) .mc { transform: scale(.96); }
-
-      /* arrows */
-      [data-slide="5"] .pa {
-        flex: 0 0 22px;
-        width: 22px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        font-family: 'Inter', var(--sans);
+      [data-slide="5"] .cmp-label b {
+        font-family: var(--serif);
         font-size: 21px;
-        font-weight: 600;
-        color: var(--blue);
-      }
-      [data-slide="5"] .pa:not(.is-shown) { transform: translateX(-6px); }
-
-      /* QKV input block */
-      [data-slide="5"] .qkv-row {
-        align-items: flex-start;
-        gap: 8px;
-      }
-      [data-slide="5"] .dl-col {
-        flex: 0 0 auto;
-        display: flex;
-        flex-direction: column;
-        gap: 2px;
-        padding-top: 26px;
-      }
-      [data-slide="5"] .dl-head {
-        height: 16px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        font-size: 10px;
-        font-weight: 600;
-        color: var(--gray-2);
-        white-space: nowrap;
-      }
-      [data-slide="5"] .dl {
-        width: 34px;
-        height: 32px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        border-radius: 6px;
-        background: #fff;
-        border: 1px solid var(--line);
-        font-family: 'Inter', var(--sans);
-        font-weight: 700;
-        font-size: 17px;
-      }
-      [data-slide="5"] .dl.a { color: #0B6AE9; background: #EAF1FE; border-color: #C9DBFC; }
-      [data-slide="5"] .dl.t { color: #0E8F62; background: #E6F5EE; border-color: #BFE3D1; }
-      [data-slide="5"] .dl.g { color: #B86A05; background: #FDF3E3; border-color: #F3DFC0; }
-      [data-slide="5"] .dl.c { color: #BC3325; background: #FBEBE8; border-color: #F0CFC9; }
-      [data-slide="5"] .qkv-mats {
-        display: flex;
-        align-items: flex-start;
-        gap: 10px;
-      }
-      [data-slide="5"] .qm {
-        display: flex;
-        flex-direction: column;
-      }
-      [data-slide="5"] .mname {
-        height: 22px;
-        margin-bottom: 4px;
-        display: flex;
-        align-items: baseline;
-        gap: 5px;
-        font-size: 13px;
-        color: var(--gray);
-        white-space: nowrap;
-      }
-      [data-slide="5"] .mname b {
-        font-family: var(--serif);
-        font-size: 19px;
-        font-weight: 700;
-        color: var(--blue);
-      }
-      [data-slide="5"] .mname span {
-        margin-left: auto;
-        font-family: 'Inter', var(--sans);
-        font-size: 10.5px;
-        color: var(--gray-2);
-      }
-
-      /* Z row sums */
-      [data-slide="5"] .zblk {
-        flex: 0 0 auto;
-        display: flex;
-        flex-direction: column;
-        gap: 5px;
-      }
-      [data-slide="5"] .zrows {
-        margin-top: 45px;
-        display: flex;
-        flex-direction: column;
-        gap: 2px;
-      }
-      [data-slide="5"] .zrow {
-        height: 32px;
-        padding: 0 10px;
-        display: flex;
-        align-items: center;
-        border-radius: 6px;
-        background: var(--cyan-soft);
-        border: 1px solid #BFE6EA;
-        font-family: 'Inter', var(--sans);
-        font-size: 14.5px;
-        font-weight: 600;
-        color: var(--cyan);
-        white-space: nowrap;
-      }
-
-      /* W heatmap shared container */
-      [data-slide="5"] .heat-wrap {
-        padding: 5px;
-        border-radius: 10px;
-        background: #fff;
-        border: 1.5px solid var(--blue-line);
-        box-shadow: 0 4px 12px rgba(11, 106, 233, .12);
-      }
-      [data-slide="5"] .heat-wrap .mc {
-        border-color: rgba(11, 106, 233, .28);
-      }
-      [data-slide="5"] .heat-note {
-        margin-top: 4px;
-        font-size: 12.5px;
-        line-height: 1.3;
-        color: var(--gray);
-        white-space: nowrap;
-      }
-      [data-slide="5"] .heat-note b { color: var(--red); font-weight: 600; }
-
-      /* formula */
-      [data-slide="5"] .calc {
-        flex: 0 0 74px;
-        padding: 0 18px;
-        display: flex;
-        flex-direction: column;
-        justify-content: center;
-        gap: 4px;
-        border-radius: 0 12px 12px 0;
-        background: linear-gradient(90deg, #F2F6FF, #fff 70%);
-        border: 1px solid var(--blue-line);
-        border-left: 4px solid var(--blue);
-      }
-      [data-slide="5"] .calc-title {
-        font-size: 13.5px;
-        font-weight: 600;
-        color: var(--blue);
-        letter-spacing: .02em;
-        line-height: 1.2;
-      }
-      [data-slide="5"] .calc-eq {
-        font-family: 'Inter', var(--sans);
-        font-size: 17px;
-        font-weight: 600;
-        color: var(--ink);
-        white-space: nowrap;
-        line-height: 1.25;
-      }
-      [data-slide="5"] .calc-eq b {
-        color: var(--red);
-        font-weight: 700;
-        font-size: 19px;
-      }
-
-      /* bottom note */
-      [data-slide="5"] .pipe-note {
-        flex: 0 0 52px;
-        display: flex;
-        align-items: center;
-        gap: 12px;
-        padding: 0 16px;
-        border-radius: 12px;
-        background: var(--red-soft);
-        border: 1px solid rgba(188, 51, 37, .28);
-        color: #7A2E24;
-        font-size: 15.5px;
-        line-height: 1.35;
-        white-space: nowrap;
-        overflow: hidden;
-      }
-      [data-slide="5"] .pipe-note b { color: var(--red); font-weight: 700; }
-
-      /* ---------- right dashboard ---------- */
-      [data-slide="5"] .dash {
-        height: 100%;
-        min-height: 0;
-        padding: 18px 20px 16px;
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        overflow: hidden;
-      }
-      [data-slide="5"] .dash-head {
-        width: 100%;
-        display: flex;
-        align-items: center;
-        gap: 10px;
-      }
-      [data-slide="5"] .dash-icon {
-        width: 38px;
-        height: 38px;
-        flex: 0 0 auto;
-        border-radius: 10px;
-        background: var(--red-soft);
-        border: 1px solid rgba(188, 51, 37, .3);
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        color: var(--red);
-        font-family: var(--serif);
-        font-weight: 700;
-        font-size: 24px;
-      }
-      [data-slide="5"] .dash-title {
-        font-family: var(--serif);
-        font-size: 24px;
         font-weight: 700;
         line-height: 1.15;
         color: var(--ink);
       }
-      [data-slide="5"] .dash-kicker {
-        margin-left: auto;
-        font-size: 10.5px;
-        font-weight: 600;
-        letter-spacing: .12em;
+      [data-slide="5"] .cmp-label span {
+        font-size: 12.5px;
+        letter-spacing: .06em;
         color: var(--gray-2);
-        white-space: nowrap;
       }
-      [data-slide="5"] .grid-wrap {
-        position: relative;
+      [data-slide="5"] .cmp-track {
+        flex: 1 1 auto;
+        min-width: 0;
+        display: flex;
+        align-items: center;
+        gap: 18px;
+      }
+      [data-slide="5"] .word-token {
         flex: 0 0 auto;
-        width: 320px;
-        height: 320px;
-        margin-top: 14px;
+        display: inline-flex;
+        align-items: center;
+        height: 44px;
+        padding: 0 18px;
+        border-radius: 11px;
+        background: var(--blue-soft);
+        border: 1.5px solid var(--blue-line);
+        color: var(--blue);
+        font-family: 'Inter', monospace;
+        font-weight: 600;
+        font-size: 21px;
+        letter-spacing: .01em;
       }
-      [data-slide="5"] .base-grid,
-      [data-slide="5"] .ov {
-        position: absolute;
-        inset: 0;
-        display: grid;
-        grid-template-columns: repeat(4, 1fr);
-        grid-template-rows: repeat(4, 1fr);
-        gap: 8px;
+      [data-slide="5"] .token-note {
+        font-size: 17.5px;
+        line-height: 1.35;
+        color: #35415C;
       }
-      [data-slide="5"] .gcell {
-        border-radius: 12px;
-        background: #F4F6FA;
-        border: 1.5px solid #D8DEEA;
+      [data-slide="5"] .token-note b { color: var(--blue); font-weight: 600; }
+      [data-slide="5"] .token-note.danger {
+        color: var(--red);
+        font-weight: 600;
+        font-size: 16.5px;
+      }
+      [data-slide="5"] .dna-tokens {
+        flex: 0 0 auto;
+        display: flex;
+        gap: 5px;
+        padding: 6px 7px;
+        border-radius: 11px;
+        background: #F8FAFD;
+        border: 1.5px dashed var(--blue-line);
+      }
+      [data-slide="5"] .dna-tokens .t {
+        width: 34px;
+        height: 36px;
         display: flex;
         align-items: center;
         justify-content: center;
-        font-family: 'Inter', var(--sans);
-        font-size: 14px;
-        font-weight: 600;
-        color: #9AA3B5;
-      }
-      [data-slide="5"] .ov { pointer-events: none; }
-      [data-slide="5"] .ov .oc {
-        border-radius: 12px;
-        opacity: .3;
-        transform: scale(.84);
-        transition: opacity .42s ease, transform .42s cubic-bezier(.2, .8, .2, 1);
-        transition-delay: calc(var(--i) * 32ms);
-      }
-      [data-slide="5"] .ov.is-shown .oc { opacity: 1; transform: scale(1); }
-      [data-slide="5"] .ov.s1 .oc { background: rgba(245, 158, 11, .28); }
-      [data-slide="5"] .ov.s2 .oc { background: rgba(245, 158, 11, .44); }
-      [data-slide="5"] .ov.s3 .oc { background: rgba(220, 82, 40, .52); }
-      [data-slide="5"] .ov.s4 .oc { background: rgba(188, 51, 37, .66); }
-
-      [data-slide="5"] .dash-eq {
-        margin-top: 10px;
-        font-family: var(--serif);
+        border-radius: 7px;
+        font-family: 'Inter', monospace;
         font-weight: 700;
-        font-size: 36px;
-        line-height: 1;
-        letter-spacing: -.01em;
-        color: var(--red);
+        font-size: 19px;
+        background: #fff;
+        border: 1px solid var(--line);
       }
-      [data-slide="5"] .dash-eq sup { font-size: 62%; }
-      [data-slide="5"] .dash-sub {
-        margin-top: 5px;
-        font-size: 15px;
-        color: var(--gray);
-      }
-      [data-slide="5"] .dash-sub b { color: var(--ink); font-weight: 600; }
+      [data-slide="5"] .dna-tokens .t.a { color: #0B6AE9; background: #EAF1FE; border-color: #C9DBFC; }
+      [data-slide="5"] .dna-tokens .t.t { color: #0E8F62; background: #E6F5EE; border-color: #BFE3D1; }
+      [data-slide="5"] .dna-tokens .t.g { color: #B86A05; background: #FDF3E3; border-color: #F3DFC0; }
+      [data-slide="5"] .dna-tokens .t.c { color: #BC3325; background: #FBEBE8; border-color: #F0CFC9; }
 
-      [data-slide="5"] .alert-box {
-        width: 100%;
-        margin-top: 10px;
-        padding: 9px 14px;
-        border-radius: 12px;
+      [data-slide="5"] .bottleneck {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 12px 14px;
+        overflow: hidden;
+      }
+      [data-slide="5"] .thumb {
+        position: relative;
+        flex: 0 0 104px;
+        width: 104px;
+        align-self: stretch;
+        border-radius: 10px;
+        border: 1px solid var(--line);
+        background-color: var(--soft);
+        background-image: url('assets/images/p03-sequencing.jpg');
+        overflow: hidden;
+      }
+      [data-slide="5"] .thumb .thumb-src {
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        padding: 3px 5px;
+        background: rgba(15, 26, 56, .72);
+        color: #fff;
+        font-size: 9px;
+        line-height: 1.2;
+        letter-spacing: .01em;
+        text-align: center;
+      }
+      [data-slide="5"] .bn-flow {
+        flex: 1 1 auto;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        min-width: 0;
+      }
+      [data-slide="5"] .bn-red {
+        padding: 9px 10px;
+        border-radius: 10px;
         background: var(--red-soft);
-        border: 1.5px solid rgba(188, 51, 37, .35);
+        border: 1.5px solid rgba(188, 51, 37, .4);
+        color: var(--red);
+        font-weight: 600;
+        font-size: 16px;
+        line-height: 1.2;
+        text-align: center;
+        white-space: nowrap;
+      }
+      [data-slide="5"] .bn-arrow {
+        text-align: center;
+        font-size: 12.5px;
+        font-weight: 600;
+        letter-spacing: .04em;
+        color: var(--gray);
+        line-height: 1.1;
+      }
+      [data-slide="5"] .bn-blue {
+        padding: 9px 10px;
+        border-radius: 10px;
+        background: linear-gradient(135deg, #0B6AE9, #3D8DFF);
+        color: #fff;
+        font-weight: 600;
+        font-size: 16.5px;
+        line-height: 1.2;
+        text-align: center;
+        white-space: nowrap;
+        box-shadow: 0 6px 14px rgba(11, 106, 233, .25);
+      }
+
+      /* ---------- 2. 32-layer stack ---------- */
+      [data-slide="5"] .arch {
+        flex: 1 1 auto;
+        min-height: 0;
+        padding: 14px 20px 14px;
+        display: flex;
+        flex-direction: column;
+        gap: 7px;
+      }
+      [data-slide="5"] .arch-head {
         display: flex;
         align-items: center;
         justify-content: space-between;
         gap: 12px;
       }
-      [data-slide="5"] .alert-box .t {
-        font-size: 17px;
-        font-weight: 600;
-        color: var(--red);
-        line-height: 1.25;
-      }
-      [data-slide="5"] .alert-box .s {
-        margin-top: 2px;
-        font-size: 12.5px;
-        color: #8E3A30;
-      }
-      [data-slide="5"] .alert-box .sq {
-        flex: 0 0 auto;
-        font-family: 'Inter', var(--sans);
-        font-size: 25px;
-        font-weight: 700;
-        color: var(--red);
-        white-space: nowrap;
-      }
-
-      [data-slide="5"] .mini-row {
-        width: 100%;
-        margin-top: 10px;
-        display: flex;
-        align-items: center;
-        gap: 16px;
-      }
-      [data-slide="5"] .mini-grid {
-        flex: 0 0 auto;
-        width: 148px;
-        height: 148px;
-        display: grid;
-        grid-template-columns: repeat(10, 1fr);
-        grid-template-rows: repeat(10, 1fr);
-        gap: 2px;
-      }
-      [data-slide="5"] .mcell-mini { border-radius: 2px; display: block; }
-      [data-slide="5"] .mini-text { display: flex; flex-direction: column; gap: 4px; }
-      [data-slide="5"] .mini-text .big {
+      [data-slide="5"] .arch-title {
         font-family: var(--serif);
-        font-size: 30px;
+        font-size: 23px;
         font-weight: 700;
-        line-height: 1.05;
-        color: var(--red);
-      }
-      [data-slide="5"] .mini-text .lbl {
-        font-size: 15px;
-        font-weight: 600;
+        line-height: 1.15;
         color: var(--ink);
       }
-      [data-slide="5"] .mini-text .sub {
-        font-size: 13.5px;
-        line-height: 1.35;
+      [data-slide="5"] .arch-title b { color: var(--cyan); font-weight: 700; }
+      [data-slide="5"] .arch-title b.hot { color: #E8730C; }
+      [data-slide="5"] .arch-meta {
+        font-size: 15px;
         color: var(--gray);
+        white-space: nowrap;
+      }
+      [data-slide="5"] .arch-meta b {
+        font-family: var(--serif);
+        font-size: 26px;
+        font-weight: 700;
+        color: var(--ink);
+        margin: 0 2px;
+      }
+      [data-slide="5"] .arch-legend {
+        display: flex;
+        align-items: center;
+        gap: 22px;
+        font-size: 15px;
+        color: #35415C;
+        line-height: 1.2;
+      }
+      [data-slide="5"] .lg {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        white-space: nowrap;
+      }
+      [data-slide="5"] .lg i {
+        display: inline-block;
+        width: 14px;
+        height: 14px;
+        border-radius: 4px;
+      }
+      [data-slide="5"] .lg.cy i { background: linear-gradient(180deg, #4CC7D1, #0E8F9C); }
+      [data-slide="5"] .lg.or i { background: linear-gradient(180deg, #FFC165, #F97316); }
+      [data-slide="5"] .layers {
+        flex: 1 1 auto;
+        min-height: 0;
+        display: flex;
+        align-items: stretch;
+        gap: 4px;
+        padding: 0 2px;
+      }
+      [data-slide="5"] .layer {
+        position: relative;
+        flex: 1 1 0;
+        min-width: 0;
+        border-radius: 6px 6px 3px 3px;
+        background: linear-gradient(180deg, #4CC7D1 0%, #0E8F9C 100%);
+        display: flex;
+        align-items: flex-start;
+        justify-content: center;
+        padding-top: 6px;
+        transform-origin: center bottom;
+        box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .18);
+      }
+      [data-slide="5"] .layer .ln {
+        font-family: 'Inter', monospace;
+        font-size: 11px;
+        font-weight: 600;
+        color: rgba(255, 255, 255, .9);
+      }
+      [data-slide="5"] .layer.hot {
+        background: linear-gradient(180deg, #FFC165 0%, #F97316 55%, #E85D04 100%);
+        box-shadow: 0 0 0 1.5px #E85D04, 0 4px 14px rgba(249, 115, 22, .35);
+        z-index: 1;
+      }
+      [data-slide="5"] .layer .ln {
+        padding: 1px 4px;
+        border-radius: 4px;
+        background: rgba(15, 26, 56, .18);
+      }
+      [data-slide="5"] .layer.hot .ln {
+        color: #4A2200;
+        font-weight: 700;
+        background: rgba(255, 255, 255, .55);
+      }
+
+      [data-slide="5"].is-active .layer {
+        animation: s4-sweep .5s cubic-bezier(.2, .8, .2, 1) both;
+        animation-delay: calc(var(--i) * 28ms + .12s);
+      }
+      [data-slide="5"].is-active .layer.hot {
+        animation:
+          s4-sweep .5s cubic-bezier(.2, .8, .2, 1) both,
+          s4-blink 1.05s ease-in-out 1.2s 3;
+        animation-delay:
+          calc(var(--i) * 28ms + .12s),
+          calc(var(--i) * 28ms + 1.2s);
+      }
+      @keyframes s4-sweep {
+        from { opacity: .18; transform: scaleY(.32); filter: brightness(2.4); }
+        to   { opacity: 1; transform: scaleY(1); filter: brightness(1); }
+      }
+      @keyframes s4-blink {
+        0%, 100% {
+          filter: brightness(1);
+          box-shadow: 0 0 0 1.5px #E85D04, 0 4px 14px rgba(249, 115, 22, .35);
+        }
+        50% {
+          filter: brightness(1.35);
+          box-shadow: 0 0 0 4px rgba(249, 115, 22, .35), 0 0 26px rgba(249, 115, 22, .75);
+        }
+      }
+
+      /* ---------- 3. context window ruler ---------- */
+      [data-slide="5"] .ruler {
+        flex: 0 0 178px;
+        padding: 12px 20px 12px;
+        display: flex;
+        flex-direction: column;
+        gap: 7px;
+        overflow: visible;
+      }
+      [data-slide="5"] .ruler-head {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+      }
+      [data-slide="5"] .ruler-title {
+        font-family: var(--serif);
+        font-size: 22px;
+        font-weight: 700;
+        color: var(--ink);
+        line-height: 1.15;
+      }
+      [data-slide="5"] .ruler-sub {
+        font-size: 14px;
+        color: var(--gray);
+      }
+      [data-slide="5"] .r-row {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        height: 40px;
+      }
+      [data-slide="5"] .r-tag {
+        flex: 0 0 88px;
+        width: 88px;
+        height: 34px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 8px;
+        font-family: var(--serif);
+        font-weight: 700;
+        font-size: 18px;
+      }
+      [data-slide="5"] .r-tag.red {
+        background: var(--red-soft);
+        color: var(--red);
+        border: 1px solid rgba(188, 51, 37, .3);
+      }
+      [data-slide="5"] .r-tag.blue {
+        background: var(--blue-soft);
+        color: var(--blue);
+        border: 1px solid var(--blue-line);
+      }
+      [data-slide="5"] .r-track {
+        position: relative;
+        flex: 1 1 auto;
+        height: 34px;
+        border-radius: 8px;
+        background: #F0F3F9;
+        border: 1px solid var(--line);
+      }
+      [data-slide="5"] .r-bar {
+        height: 100%;
+        border-radius: 7px;
+      }
+      [data-slide="5"] .r-bar.old {
+        width: 100%;
+        background: linear-gradient(90deg, rgba(188, 51, 37, .88), rgba(188, 51, 37, .52));
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        padding: 0 14px;
+        color: #fff;
+        font-size: 15px;
+        font-weight: 600;
+        letter-spacing: .01em;
+        white-space: nowrap;
+      }
+      [data-slide="5"] .r-bar.new {
+        width: 6.6%;
+        min-width: 26px;
+        background: linear-gradient(90deg, #0B6AE9, #4D9AF5);
+        box-shadow: 0 0 0 1px rgba(11, 106, 233, .35);
+      }
+      [data-slide="5"] .r-newlabels {
+        position: absolute;
+        left: calc(6.6% + 16px);
+        top: 50%;
+        transform: translateY(-50%);
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        white-space: nowrap;
+      }
+      [data-slide="5"] .r-newlabels .big {
+        font-family: 'Inter', var(--sans);
+        font-size: 16.5px;
+        font-weight: 600;
+        color: var(--blue);
+      }
+      [data-slide="5"] .r-newlabels .plus {
+        display: inline-flex;
+        align-items: center;
+        height: 26px;
+        padding: 0 11px;
+        border-radius: 999px;
+        background: var(--green-soft);
+        border: 1px solid #BFE3D1;
+        color: var(--green);
+        font-size: 14px;
+        font-weight: 600;
+      }
+      [data-slide="5"] .r-shrink-hint {
+        position: absolute;
+        left: calc(6.6% + 16px);
+        top: -1px;
+        font-size: 0;
+      }
+      [data-slide="5"].is-active .r-bar.old {
+        animation: s4-oldbar .7s cubic-bezier(.22, .8, .24, 1) both;
+        animation-delay: .1s;
+      }
+      [data-slide="5"].is-active .r-bar.new {
+        animation: s4-ruler 1.05s cubic-bezier(.22, .8, .24, 1) .85s both;
+      }
+      @keyframes s4-oldbar {
+        from { opacity: .25; transform: scaleX(.05); transform-origin: left center; }
+        to   { opacity: 1; transform: scaleX(1); transform-origin: left center; }
+      }
+      @keyframes s4-ruler {
+        from { width: 100%; opacity: .3; }
+        to   { width: 6.6%; opacity: 1; }
       }
     `,
     html: `
       <div class="slide-inner">
         <div class="slide-head">
-          <div class="eyebrow">PART 01 · 现场手算：算力到底花哪了</div>
-          <h1 class="slide-title">4 个碱基、2 维向量：5 步手算，看清 <span class="hl-red">L×L 大表</span>从哪来</h1>
+          <div class="eyebrow">PART 01 · 为什么放弃纯 Transformer</div>
+          <h1 class="slide-title">DNA 不能打包成词：<span class="hl">单字母硬读</span>逼出 <span class="hl-amber">StripedHyena</span> 混合架构</h1>
           <div class="premise">
-            前提：L = 4（4 个碱基 A/T/G/C）· d<sub>k</sub> = 2（每个碱基 2 个数字）· 缩放因子 1/√2 ≈ 0.7071 —— 按 → 推进 Step 1–5
+            前提：DNA 只有 4 个字母，错 1 位就可能把整个蛋白搞报废 —— 必须<b>一个字母一个 Token</b>；序列长度 L 动辄数万
           </div>
         </div>
 
         <div class="content">
-          <!-- left: matrix pipeline -->
-          <div class="pipe">
-            <div class="step-bar">${STEP_DESC}</div>
-
-            <!-- row 1: QKV -> QK^T -> S -->
-            <div class="card row-card">
-              <div class="mblk qkv" data-step="0">
-                <div class="mcap"><span class="stag blue">Step 0</span>输入投影：Q、K、V 三个 4×2 矩阵</div>
-                <div class="mrow qkv-row">
-                  <div class="dl-col" data-shared-id="shared-dna-tokens">
-                    <div class="dl-head">碱基行</div>
-                    <span class="dl a">A</span>
-                    <span class="dl t">T</span>
-                    <span class="dl g">G</span>
-                    <span class="dl c">C</span>
-                  </div>
-                  <div class="qkv-mats">${qkvMats}</div>
+          <!-- 1. 分词颗粒度对照 -->
+          <div class="token-cmp">
+            <div class="card cmp-card">
+              <div class="cmp-row en">
+                <div class="cmp-label">
+                  <b>英语 LLM</b>
+                  <span>TEXT TOKENS</span>
+                </div>
+                <div class="cmp-track">
+                  <span class="word-token">[protein]</span>
+                  <span class="token-note">7 个字母打包成 <b>1 个 Token</b></span>
                 </div>
               </div>
-
-              <div class="pa" data-step="1">→</div>
-
-              ${mblk(1, 'red', 'Step 1|QKᵀ 两两配对得分（4×4）', `<div class="mx c4">${mkCells(QK, { hot: [1, 2] })}</div>`)}
-
-              <div class="pa" data-step="2">→</div>
-
-              ${mblk(2, 'amber', 'Step 2|÷ √2 ≈ 0.7071 缩放 → S', `<div class="mx c4">${mkCells(S)}</div>`)}
-            </div>
-
-            <!-- row 2: E + Z -> W -> Output -->
-            <div class="card row-card">
-              <div class="row-ph">按 → 继续：Step 1 算 QKᵀ → Step 2 缩放 → Step 3 exp → Step 4 权重 W → Step 5 Output</div>
-              <div class="mblk" data-step="3">
-                <div class="mcap"><span class="stag cyan">Step 3</span>逐元素 exp(S) → E</div>
-                <div class="mrow">
-                  <div class="rlabs-pad">${RLAB}</div>
-                  <div class="mcol">${CHS4}<div class="mx c4">${mkCells(E)}</div></div>
+              <div class="cmp-row dna">
+                <div class="cmp-label">
+                  <b>DNA 模型</b>
+                  <span>BASE-BY-BASE</span>
                 </div>
-              </div>
-
-              <div class="zblk" data-step="3">
-                <div class="mcap"><span class="stag cyan">Z</span>行和</div>
-                <div class="zrows">
-                  ${Z.map((z, i) => `<span class="zrow">Z<sub>${i + 1}</sub> = ${z}</span>`).join('')}
-                </div>
-              </div>
-
-              <div class="pa" data-step="4">→</div>
-
-              <div class="mblk" data-step="4">
-                <div class="mcap"><span class="stag ink">Step 4</span>每行 ÷ Z → 权重 W（热力图）</div>
-                <div class="mrow">
-                  <div class="rlabs-pad">${RLAB}</div>
-                  <div class="mcol">
-                    ${CHS4}
-                    <div class="heat-wrap" data-shared-id="shared-4x4-heatmap">
-                      <div class="mx c4">${mkCells(W, { cellStyle: heatStyle })}</div>
-                    </div>
-                    <div class="heat-note">附注：接龙时右上角需<b>遮罩</b>，但计算开销已发生</div>
-                  </div>
-                </div>
-              </div>
-
-              <div class="pa" data-step="5">→</div>
-
-              <div class="mblk" data-step="5">
-                <div class="mcap"><span class="stag green">Step 5</span>W × V → Output</div>
-                <div class="mrow">
-                  <div class="rlabs-pad">${RLAB}</div>
-                  <div class="mcol">${CHS2}<div class="mx c2">${mkCells(OUT)}</div></div>
+                <div class="cmp-track">
+                  <div class="dna-tokens" data-shared-id="shared-dna-tokens">${DNA_TOKENS_03}<span class="t" style="border-style:dashed;color:var(--gray-2);background:#fff;">…</span></div>
+                  <span class="token-note danger">错 1 位即报废 · 序列长度 L 暴涨至数万</span>
                 </div>
               </div>
             </div>
 
-            <!-- formula -->
-            <div class="calc" data-step="5">
-              <div class="calc-title">Step 5 · Output₁₁ = W 第一行 × V 第一列</div>
-              <div class="calc-eq">0.2257×1.0 + 0.4265×0.5 + 0.1376×2.0 + 0.2103×(−1.0) = <b>0.5039</b></div>
-            </div>
-
-            <div class="pipe-note">
-              <span>每一步都在和 L² 硬刚：哪怕只有 4 个碱基，也必须实打实建出完整的 L×L 中间矩阵 —— 这就是纯 Transformer 在长序列上算力爆炸的根源。</span>
+            <div class="card bottleneck">
+              <div class="thumb img-cover"><span class="thumb-src">测序色谱 · 图源 Wikimedia Commons</span></div>
+              <div class="bn-flow">
+                <div class="bn-red">纯 Transformer 算力爆炸</div>
+                <div class="bn-arrow">↓ 转向新方案</div>
+                <div class="bn-blue">StripedHyena 混合架构</div>
+              </div>
             </div>
           </div>
 
-          <!-- right: fixed alarm dashboard -->
-          <div class="card dash">
-            <div class="dash-head">
-              <div class="dash-icon">!</div>
-              <div class="dash-title">L×L 网格膨胀警报器</div>
-              <div class="dash-kicker">L² ALERT</div>
+          <!-- 2. 32 层堆叠架构 -->
+          <div class="card arch">
+            <div class="arch-head">
+              <div class="arch-title">32 层堆叠：<b>29 层 Hyena 长卷积</b> + <b class="hot">3 层 Transformer 注意力</b></div>
+              <div class="arch-meta">总参数 <b>7B</b></div>
             </div>
+            <div class="arch-legend">
+              <span class="lg cy"><i></i>Hyena 长卷积 ×29 · 90% 广播</span>
+              <span class="lg or"><i></i>Transformer 注意力 ×3 · 第 9 / 17 / 25 层 · 10% 私聊</span>
+            </div>
+            <div class="layers" data-shared-id="shared-32-layers">${LAYERS_03}</div>
+          </div>
 
-            <div class="grid-wrap">
-              <div class="base-grid">
-                ${Array.from({ length: 16 }, (_, i) => `<span class="gcell">${i + 1}</span>`).join('')}
+          <!-- 3. 上下文窗口：不是缩回 -->
+          <div class="card ruler" data-shared-id="shared-8k-ruler">
+            <div class="ruler-head">
+              <span class="ruler-title">上下文窗口：不是缩回</span>
+              <span class="ruler-sub">Evo 1 同时有 8K / 131K 两版；Evo 1.5 在 8K 分支继续加数据</span>
+            </div>
+            <div class="r-row">
+              <div class="r-tag red">Evo 1</div>
+              <div class="r-track">
+                <div class="r-bar old">131,000 字母版本（由 8K 扩展）</div>
               </div>
-              ${[1, 2, 3, 4].map(s => `
-                <div class="ov s${s}" data-step="${s}">
-                  ${Array.from({ length: 16 }, (_, i) => `<span class="oc" style="--i:${i}"></span>`).join('')}
-                </div>`).join('')}
             </div>
-
-            <div class="dash-eq">O(L<sup>2</sup>d)</div>
-            <div class="dash-sub">当前 L = 4 → <b>4 × 4 = 16 格</b>，每步都在填满它</div>
-
-            <div class="alert-box">
-              <div>
-                <div class="t">序列翻 10 倍，格子变 100 倍</div>
-                <div class="s">L×L 随长度平方级膨胀，卡死在 O(L²d)</div>
-              </div>
-              <div class="sq">16 → 100</div>
-            </div>
-
-            <div class="mini-row">
-              <div class="mini-grid">${MINI100}</div>
-              <div class="mini-text">
-                <span class="big">10 × 10 = 100 格</span>
-                <span class="lbl">长度翻 10 倍后的 L×L 表</span>
-                <span class="sub">同样的计算步骤要重复 100 格；<br>序列越长，爆炸越猛。</span>
+            <div class="r-row">
+              <div class="r-tag blue">Evo 1.5</div>
+              <div class="r-track">
+                <div class="r-bar new"></div>
+                <div class="r-newlabels" data-anim="fade" style="--d:.95s">
+                  <span class="big">8,192 字母 / 8k</span>
+                  <span class="plus">+50% 训练数据</span>
+                </div>
               </div>
             </div>
           </div>

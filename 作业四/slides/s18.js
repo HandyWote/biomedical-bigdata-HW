@@ -1,343 +1,862 @@
 /* ============================================================
-   Slide 18 · 结语与全篇导航
+   Slide 18 · 拆解 7【行业真相】：卡死行业的是没有“生物编译器”
    ============================================================ */
-DECK.define({
-  id: 18,
-  section: 'CONCLUSION · 结语',
-  title: '一颗冷静的句号：能力、瓶颈与底线',
-  steps: 0,
-  dark: true,
-  css: `
-    [data-slide="18"] {
-      background:
-        radial-gradient(1000px 560px at 88% 8%, rgba(11, 106, 233, .22), transparent 65%),
-        linear-gradient(160deg, #0B1228 0%, #0F1A38 55%, #101B3F 100%);
-      color: #fff;
-    }
-    [data-slide="18"] .bg-lines {
-      position: absolute;
-      inset: 0;
-      background-image:
-        linear-gradient(rgba(255, 255, 255, .04) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(255, 255, 255, .04) 1px, transparent 1px);
-      background-size: 96px 96px;
-      mask-image: radial-gradient(circle at 70% 20%, rgba(0,0,0,.8), transparent 75%);
-      pointer-events: none;
-    }
-    [data-slide="18"] .eyebrow { color: #8DB7FF; }
-    [data-slide="18"] .eyebrow::before { background: #0B6AE9; }
-    [data-slide="18"] .slide-title { color: #fff; }
-    [data-slide="18"] .slide-title .hl { color: #8DB7FF; }
-    [data-slide="18"] .cards {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 24px;
-      margin-top: 4px;
-    }
-    [data-slide="18"] .sum-card {
-      position: relative;
-      padding: 26px 28px 24px;
-      border-radius: 18px;
-      background: rgba(255, 255, 255, .065);
-      border: 1px solid rgba(255, 255, 255, .16);
-      overflow: hidden;
-    }
-    [data-slide="18"] .sum-card::before {
-      content: '';
-      position: absolute;
-      left: 0;
-      top: 0;
-      width: 100%;
-      height: 4px;
-      background: var(--accent, #0B6AE9);
-    }
-    [data-slide="18"] .sum-card.c1 { --accent: #4D9AF5; }
-    [data-slide="18"] .sum-card.c2 { --accent: #F2B24C; }
-    [data-slide="18"] .sum-card.c3 { --accent: #4FC08D; }
-    [data-slide="18"] .sum-top {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 14px;
-    }
-    [data-slide="18"] .sum-label {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      font-size: 15px;
-      font-weight: 600;
-      letter-spacing: .12em;
-      text-transform: uppercase;
-      color: var(--accent);
-    }
-    [data-slide="18"] .sum-label .no {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      width: 32px;
-      height: 32px;
-      border-radius: 9px;
-      background: var(--accent);
-      color: #0B1228;
-      font-family: var(--serif);
-      font-weight: 700;
-      font-size: 18px;
-      letter-spacing: 0;
-    }
-    [data-slide="18"] .sum-icon {
-      width: 54px;
-      height: 54px;
-      border-radius: 14px;
-      background: rgba(255, 255, 255, .07);
-      border: 1px solid rgba(255, 255, 255, .14);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-    [data-slide="18"] .sum-icon svg { width: 32px; height: 32px; }
-    [data-slide="18"] .sum-headline {
-      font-family: var(--serif);
-      font-weight: 700;
-      font-size: 30px;
-      line-height: 1.28;
-      color: #fff;
-      margin-bottom: 12px;
-    }
-    [data-slide="18"] .sum-text {
-      font-size: 17px;
-      line-height: 1.62;
-      color: #C7D2E8;
-      font-weight: 300;
-    }
-    [data-slide="18"] .sum-text b {
-      color: #fff;
-      font-weight: 600;
-    }
-    [data-slide="18"] .sum-tags {
-      margin-top: 16px;
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-    }
-    [data-slide="18"] .sum-tags span {
-      padding: 5px 10px;
-      border-radius: 6px;
-      background: rgba(255, 255, 255, .07);
-      border: 1px solid rgba(255, 255, 255, .12);
-      font-size: 12px;
-      color: #A9B9D8;
-      font-weight: 400;
-    }
-    [data-slide="18"] .nav-wrap {
-      margin-top: 24px;
-      padding: 16px 18px 14px;
-      border-radius: 16px;
-      background: rgba(5, 10, 24, .45);
-      border: 1px solid rgba(255, 255, 255, .12);
-    }
-    [data-slide="18"] .nav-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 12px;
-      font-size: 13px;
-      color: #9FB0CF;
-      letter-spacing: .02em;
-    }
-    [data-slide="18"] .nav-head b { color: #8DB7FF; font-weight: 600; }
-    [data-slide="18"] .nav-grid {
-      display: grid;
-      grid-template-columns: repeat(18, 1fr);
-      gap: 7px;
-    }
-    [data-slide="18"] .nav-tile {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 4px;
-      height: 64px;
-      border-radius: 9px;
-      background: rgba(255, 255, 255, .055);
-      border: 1px solid rgba(255, 255, 255, .11);
-      color: #DCE6F7;
-      cursor: pointer;
-      transition: background .18s ease, border-color .18s ease, transform .18s ease;
-      user-select: none;
-    }
-    [data-slide="18"] .nav-tile:hover {
-      background: rgba(11, 106, 233, .3);
-      border-color: rgba(141, 183, 255, .65);
-      transform: translateY(-2px);
-    }
-    [data-slide="18"] .nav-tile .n {
-      font-family: 'Inter', monospace;
-      font-size: 13px;
-      font-weight: 600;
-      color: #8DB7FF;
-    }
-    [data-slide="18"] .nav-tile .t {
-      font-size: 11px;
-      line-height: 1.1;
-      color: #AEBBD4;
-      white-space: nowrap;
-    }
-    [data-slide="18"] .nav-tile.current {
-      background: rgba(11, 106, 233, .35);
-      border-color: #6EA8FF;
-    }
-    [data-slide="18"] .closing-row {
-      margin-top: 16px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 16px;
-    }
-    [data-slide="18"] .closing-thanks {
-      font-family: var(--serif);
-      font-size: 30px;
-      font-weight: 700;
-      color: #fff;
-      letter-spacing: .02em;
-    }
-    [data-slide="18"] .closing-thanks small {
-      display: block;
-      margin-top: 5px;
-      font-family: var(--sans);
-      font-size: 15px;
-      font-weight: 300;
-      letter-spacing: .02em;
-      color: #9FB0CF;
-    }
-    [data-slide="18"] .closing-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 10px;
-      padding: 10px 16px;
-      border-radius: 999px;
-      background: rgba(255, 255, 255, .07);
-      border: 1px solid rgba(255, 255, 255, .22);
-      font-size: 14px;
-      color: #DCE6F7;
-      white-space: nowrap;
-    }
-    [data-slide="18"] .closing-pill .dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: #6EA8FF;
-    }
-    [data-slide="18"] .closing-pill em {
-      font-family: var(--serif);
-      font-style: italic;
-      color: #fff;
-    }
-  `,
-  html: `
-    <div class="bg-lines" data-decor></div>
-    <div class="slide-inner">
-      <div class="slide-head">
-        <div class="eyebrow">CONCLUSION · 结语</div>
-        <h1 class="slide-title">一颗冷静的句号：<span class="hl">能力、瓶颈与底线</span></h1>
+(() => {
+  const X_ICON = `<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="4.2" stroke-linecap="round"><path d="M9 9 L23 23 M23 9 L9 23"/></svg>`;
+
+  DECK.define({
+    id: 18,
+    section: 'PART 02 · 拆解 7',
+    title: '为什么不直接拿 GPT 训？卡死行业的是没有“生物编译器”',
+    steps: 0,
+    css: `
+      [data-slide="18"] {
+        background: linear-gradient(180deg, #FFFFFF 0%, #F8FAFE 100%);
+      }
+      [data-slide="18"] .slide-title .hl-red { color: var(--red); }
+      [data-slide="18"] .premise { border-left-color: var(--red); background: #FDF4F2; color: #4B3532; }
+      [data-slide="18"] .content {
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+        min-height: 0;
+      }
+
+      /* ---------- top row ---------- */
+      [data-slide="18"] .top-row {
+        flex: 0 0 auto;
+        height: 46px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 20px;
+      }
+      [data-slide="18"] .topic-chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 12px;
+        height: 46px;
+        padding: 0 18px 0 9px;
+        border-radius: 12px;
+        border: 1.5px solid #F0C4BD;
+        background: linear-gradient(90deg, #FBEBE8, #FFF8F6);
+        color: var(--ink);
+        box-shadow: var(--shadow-sm);
+        white-space: nowrap;
+      }
+      [data-slide="18"] .topic-no {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 38px;
+        height: 30px;
+        border-radius: 8px;
+        background: var(--red);
+        color: #fff;
+        font-family: var(--serif);
+        font-weight: 700;
+        font-size: 19px;
+        line-height: 1;
+      }
+      [data-slide="18"] .topic-name {
+        font-family: var(--serif);
+        font-weight: 700;
+        font-size: 21px;
+        line-height: 1;
+        letter-spacing: .01em;
+      }
+      [data-slide="18"] .topic-sub {
+        padding-left: 12px;
+        border-left: 1px solid #EFC3BC;
+        font-size: 14px;
+        font-weight: 600;
+        color: var(--red);
+        line-height: 1;
+      }
+      [data-slide="18"] .top-note {
+        font-size: 14px;
+        line-height: 1.35;
+        color: var(--gray);
+        white-space: nowrap;
+      }
+      [data-slide="18"] .top-note b { color: var(--ink); font-weight: 600; }
+
+      /* ---------- main grid ---------- */
+      [data-slide="18"] .main-grid {
+        flex: 1 1 auto;
+        min-height: 0;
+        display: grid;
+        grid-template-columns: minmax(0, .96fr) minmax(0, 1.04fr);
+        grid-template-rows: minmax(0, 1fr) 258px;
+        gap: 14px 18px;
+      }
+      [data-slide="18"] .p-card {
+        position: relative;
+        min-width: 0;
+        min-height: 0;
+        border: 1px solid var(--line);
+        border-radius: 16px;
+        background: #fff;
+        box-shadow: var(--shadow-sm);
+        padding: 16px 20px 16px;
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+      }
+      [data-slide="18"] .p-head {
+        flex: 0 0 auto;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        height: 30px;
+      }
+      [data-slide="18"] .p-kicker {
+        display: inline-flex;
+        align-items: center;
+        height: 24px;
+        padding: 0 10px;
+        border-radius: 6px;
+        font-size: 12px;
+        font-weight: 600;
+        letter-spacing: .08em;
+        line-height: 1;
+        white-space: nowrap;
+      }
+      [data-slide="18"] .p-kicker.red { background: var(--red-soft); color: var(--red); }
+      [data-slide="18"] .p-kicker.blue { background: var(--blue-soft); color: var(--blue); }
+      [data-slide="18"] .p-title {
+        font-family: var(--serif);
+        font-weight: 700;
+        font-size: 23px;
+        line-height: 1;
+        color: var(--ink);
+        white-space: nowrap;
+      }
+      [data-slide="18"] .p-head .pill { margin-left: auto; font-size: 13px; padding: 5px 11px; }
+
+      /* ---------- left: two red-X walls ---------- */
+      [data-slide="18"] .walls {
+        flex: 1 1 auto;
+        min-height: 0;
+        margin-top: 12px;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+      }
+      [data-slide="18"] .wall {
+        flex: 1 1 0;
+        min-height: 0;
+        display: flex;
+        gap: 14px;
+        padding: 13px 16px;
+        border-radius: 13px;
+        border: 1.5px solid #F3C9C3;
+        background: linear-gradient(135deg, #FFF8F7 0%, #FDF0ED 100%);
+        overflow: hidden;
+      }
+      [data-slide="18"] .wall-x {
+        flex: 0 0 52px;
+        width: 52px;
+        height: 52px;
+        border-radius: 14px;
+        background: linear-gradient(145deg, #D9482F, #B02A1D);
+        color: #fff;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        box-shadow: 0 7px 16px rgba(188, 51, 37, .28);
+      }
+      [data-slide="18"] .wall-x svg { width: 27px; height: 27px; display: block; }
+      [data-slide="18"] .wall-body {
+        flex: 1 1 auto;
+        min-width: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 7px;
+      }
+      [data-slide="18"] .wall-title {
+        font-size: 21px;
+        font-weight: 700;
+        line-height: 1.2;
+        color: var(--ink);
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        white-space: nowrap;
+      }
+      [data-slide="18"] .wl-no {
+        color: var(--red);
+        font-family: var(--serif);
+        font-size: 22px;
+        font-weight: 700;
+      }
+      [data-slide="18"] .demo-row {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        min-height: 40px;
+      }
+      [data-slide="18"] .demo-box {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        height: 40px;
+        padding: 0 10px;
+        border-radius: 9px;
+        background: #fff;
+        border: 1px solid #EFD2CD;
+        min-width: 0;
+      }
+      [data-slide="18"] .demo-k {
+        font-size: 12px;
+        font-weight: 600;
+        color: #8A4A40;
+        white-space: nowrap;
+      }
+      [data-slide="18"] .tok-list { display: flex; gap: 4px; }
+      [data-slide="18"] .tok-list span {
+        font-family: 'DejaVu Sans Mono', Consolas, monospace;
+        font-size: 12.5px;
+        font-weight: 600;
+        padding: 4px 6px;
+        border-radius: 5px;
+        background: var(--red-soft);
+        color: #A93426;
+        white-space: nowrap;
+      }
+      [data-slide="18"] .dna-letters { display: flex; gap: 2px; }
+      [data-slide="18"] .dna-letters i {
+        font-style: normal;
+        font-family: 'DejaVu Sans Mono', Consolas, monospace;
+        font-size: 12.5px;
+        font-weight: 700;
+        width: 17px;
+        height: 24px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 4px;
+        background: var(--blue-soft);
+        color: var(--blue);
+      }
+      [data-slide="18"] .demo-sep {
+        flex: 0 0 auto;
+        color: var(--red);
+        font-weight: 700;
+        font-size: 18px;
+        line-height: 1;
+      }
+      [data-slide="18"] .demo-burst {
+        margin-left: auto;
+        flex: 0 0 auto;
+        font-size: 12.5px;
+        font-weight: 700;
+        padding: 5px 9px;
+        border-radius: 6px;
+        background: var(--red);
+        color: #fff;
+        white-space: nowrap;
+        transform: rotate(-3deg);
+      }
+      [data-slide="18"] .wall-desc {
+        font-size: 14px;
+        line-height: 1.42;
+        color: #6B4640;
+      }
+      [data-slide="18"] .dict-row {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        min-height: 40px;
+      }
+      [data-slide="18"] .dict-dna {
+        flex: 0 0 auto;
+        height: 40px;
+        padding: 0 10px;
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        border-radius: 9px;
+        background: #fff;
+        border: 1px solid #EFD2CD;
+        font-family: 'DejaVu Sans Mono', Consolas, monospace;
+        font-size: 12.5px;
+        font-weight: 700;
+        color: var(--blue);
+        white-space: nowrap;
+      }
+      [data-slide="18"] .dict-dna small {
+        font-family: var(--sans);
+        font-size: 11px;
+        font-weight: 600;
+        color: #8A4A40;
+        margin-right: 2px;
+      }
+      [data-slide="18"] .dict-gap {
+        flex: 1 1 0;
+        min-width: 0;
+        height: 40px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 4px;
+        border-radius: 9px;
+        border: 1.5px dashed #E0A79F;
+        background: repeating-linear-gradient(-45deg, #FFFDFC 0 8px, #FBEFEC 8px 16px);
+        font-size: 12px;
+        font-weight: 600;
+        color: #B0635A;
+        white-space: nowrap;
+      }
+      [data-slide="18"] .dict-gap b {
+        font-family: var(--serif);
+        font-size: 17px;
+        color: var(--red);
+        line-height: 1;
+      }
+
+      /* ---------- right: two-leg post-training loop ---------- */
+      [data-slide="18"] .r-body {
+        flex: 1 1 auto;
+        min-height: 0;
+        margin-top: 12px;
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 190px;
+        gap: 16px;
+      }
+      [data-slide="18"] .legs-col {
+        min-width: 0;
+        min-height: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 11px;
+      }
+      [data-slide="18"] .legs {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 30px minmax(0, 1fr);
+        align-items: stretch;
+        gap: 0;
+        flex: 1 1 auto;
+        min-height: 0;
+        max-height: 168px;
+      }
+      [data-slide="18"] .leg {
+        position: relative;
+        min-width: 0;
+        padding: 14px 16px 13px;
+        border-radius: 13px;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        overflow: hidden;
+      }
+      [data-slide="18"] .leg::before {
+        content: '';
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 100%;
+        height: 4px;
+        background: var(--ac);
+      }
+      [data-slide="18"] .leg.front {
+        --ac: var(--blue);
+        background: linear-gradient(160deg, #F3F8FF, #E7F0FE);
+        border: 1.5px solid var(--blue-line);
+      }
+      [data-slide="18"] .leg.back {
+        --ac: #D9482F;
+        background: linear-gradient(160deg, #FFF7F5, #FDECE8);
+        border: 1.5px solid #F0C4BD;
+      }
+      [data-slide="18"] .leg-k {
+        font-size: 12px;
+        font-weight: 700;
+        letter-spacing: .1em;
+        color: var(--ac);
+        line-height: 1;
+      }
+      [data-slide="18"] .leg-name {
+        font-family: var(--serif);
+        font-weight: 700;
+        font-size: 25px;
+        line-height: 1.22;
+        color: var(--ink);
+      }
+      [data-slide="18"] .leg-desc {
+        margin-top: auto;
+        font-size: 14px;
+        line-height: 1.4;
+        color: var(--gray);
+      }
+      [data-slide="18"] .leg-plus {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 24px;
+        font-weight: 700;
+        color: var(--gray);
+      }
+      [data-slide="18"] .loop {
+        flex: 0 0 auto;
+        padding: 12px 14px 11px;
+        border-radius: 12px;
+        background: var(--soft);
+        border: 1px solid var(--line);
+        display: flex;
+        flex-direction: column;
+        gap: 9px;
+      }
+      [data-slide="18"] .loop-cap {
+        font-size: 12px;
+        font-weight: 600;
+        letter-spacing: .08em;
+        color: var(--gray);
+        line-height: 1;
+      }
+      [data-slide="18"] .loop-track {
+        display: flex;
+        align-items: center;
+        gap: 5px;
+        flex-wrap: nowrap;
+      }
+      [data-slide="18"] .ln {
+        flex: 0 0 auto;
+        font-size: 13.5px;
+        font-weight: 600;
+        color: #2B3856;
+        background: #fff;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        padding: 7px 9px;
+        line-height: 1;
+        white-space: nowrap;
+      }
+      [data-slide="18"] .ln.hot { border-color: #F0C4BD; background: #FFF2EF; color: #B23022; }
+      [data-slide="18"] .ln.red { background: var(--red); border-color: var(--red); color: #fff; }
+      [data-slide="18"] .la {
+        flex: 0 0 auto;
+        font-size: 15px;
+        font-weight: 700;
+        color: var(--gray-2);
+        line-height: 1;
+      }
+      [data-slide="18"] .loop-back {
+        font-size: 12.5px;
+        line-height: 1.4;
+        color: var(--gray);
+        display: flex;
+        align-items: center;
+        gap: 6px;
+      }
+      [data-slide="18"] .loop-back b { color: var(--ink); font-weight: 600; }
+      [data-slide="18"] .loop-back .rb-arrow {
+        flex: 0 0 auto;
+        font-size: 14px;
+        font-weight: 700;
+        color: var(--red);
+      }
+      [data-slide="18"] .p-photo {
+        position: relative;
+        min-height: 0;
+        border-radius: 12px;
+        border: 1px solid var(--line);
+        background-image: url('assets/images/p15-lab-robot.jpg');
+        overflow: hidden;
+      }
+      [data-slide="18"] .p-photo::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(180deg, rgba(15, 26, 56, .05) 0%, rgba(15, 26, 56, .08) 55%, rgba(15, 26, 56, .72) 100%);
+      }
+      [data-slide="18"] .p-photo .ph-tag {
+        position: absolute;
+        left: 10px;
+        top: 10px;
+        z-index: 1;
+        padding: 5px 9px;
+        border-radius: 7px;
+        background: rgba(15, 26, 56, .74);
+        color: #fff;
+        font-size: 11.5px;
+        font-weight: 600;
+        line-height: 1;
+      }
+      [data-slide="18"] .p-photo .ph-cap {
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        z-index: 1;
+        padding: 10px 11px;
+        color: #fff;
+        font-size: 12px;
+        line-height: 1.45;
+        font-weight: 400;
+      }
+      [data-slide="18"] .p-photo .ph-cap b {
+        display: block;
+        font-weight: 600;
+        font-size: 13px;
+        margin-bottom: 2px;
+      }
+      [data-slide="18"] .p-photo .ph-cap small {
+        font-size: 10.5px;
+        color: rgba(255, 255, 255, .72);
+      }
+
+      /* ---------- bottom: time & cost gap ---------- */
+      [data-slide="18"] .gap-card {
+        grid-column: 1 / -1;
+        padding: 15px 24px 16px;
+      }
+      [data-slide="18"] .gap-head {
+        flex: 0 0 auto;
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        height: 34px;
+      }
+      [data-slide="18"] .gap-title {
+        font-family: var(--serif);
+        font-weight: 700;
+        font-size: 24px;
+        line-height: 1;
+        color: var(--ink);
+        white-space: nowrap;
+      }
+      [data-slide="18"] .gap-title span {
+        font-family: var(--sans);
+        font-size: 13px;
+        font-weight: 600;
+        color: var(--gray);
+        margin-left: 8px;
+        letter-spacing: .02em;
+      }
+      [data-slide="18"] .harsh {
+        margin-left: auto;
+        flex: 0 0 auto;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        height: 36px;
+        padding: 0 18px;
+        border-radius: 8px;
+        background: linear-gradient(100deg, #D9482F, #B02A1D);
+        color: #fff;
+        font-size: 18px;
+        font-weight: 700;
+        letter-spacing: .01em;
+        white-space: nowrap;
+        box-shadow: 0 7px 16px rgba(188, 51, 37, .28), inset 0 1px 0 rgba(255, 255, 255, .22);
+        transform: rotate(-1deg);
+      }
+      [data-slide="18"] .gap-rows {
+        flex: 1 1 auto;
+        min-height: 0;
+        margin-top: 10px;
+        display: flex;
+        flex-direction: column;
+        gap: 9px;
+      }
+      [data-slide="18"] .gap-row {
+        display: flex;
+        align-items: stretch;
+        gap: 14px;
+        min-height: 0;
+      }
+      [data-slide="18"] .gap-row.small { flex: 0 0 42px; }
+      [data-slide="18"] .gap-row.big { flex: 1 1 auto; }
+      [data-slide="18"] .gap-lab {
+        flex: 0 0 300px;
+        display: flex;
+        align-items: center;
+        gap: 11px;
+        min-width: 0;
+      }
+      [data-slide="18"] .gap-dot {
+        flex: 0 0 10px;
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+      }
+      [data-slide="18"] .gap-dot.blue { background: var(--blue); }
+      [data-slide="18"] .gap-dot.red { background: var(--red); }
+      [data-slide="18"] .gap-name {
+        font-size: 17px;
+        font-weight: 700;
+        line-height: 1.2;
+        color: var(--ink);
+        white-space: nowrap;
+      }
+      [data-slide="18"] .gap-name small {
+        font-size: 12px;
+        font-weight: 500;
+        color: var(--gray);
+        margin-left: 6px;
+      }
+      [data-slide="18"] .gap-sub {
+        margin-top: 3px;
+        font-size: 12px;
+        line-height: 1.3;
+        color: var(--gray);
+        white-space: nowrap;
+      }
+      [data-slide="18"] .gap-track {
+        position: relative;
+        flex: 1 1 auto;
+        min-width: 0;
+        border-radius: 12px;
+        background: #F3F5FA;
+        border: 1px dashed #D3DAE8;
+        display: flex;
+        align-items: center;
+      }
+      [data-slide="18"] .gap-bar.ai {
+        width: 68px;
+        height: 26px;
+        margin-left: 6px;
+        border-radius: 8px;
+        background: linear-gradient(90deg, #0B6AE9, #3E8FF2);
+        box-shadow: 0 4px 10px rgba(11, 106, 233, .28);
+      }
+      [data-slide="18"] .gap-track .gap-tag {
+        flex: 0 0 auto;
+        margin-left: 12px;
+        font-size: 19px;
+        font-weight: 700;
+        line-height: 1;
+        white-space: nowrap;
+      }
+      [data-slide="18"] .gap-track .gap-tag.blue { color: var(--blue); }
+      [data-slide="18"] .gap-track .gap-tag small {
+        font-size: 13px;
+        font-weight: 500;
+        color: var(--gray);
+        margin-left: 6px;
+      }
+      [data-slide="18"] .gap-bar.bio {
+        width: 100%;
+        height: 100%;
+        border-radius: 12px;
+        background: linear-gradient(90deg, #D9482F 0%, #BC3325 52%, #8E241A 100%);
+        color: #fff;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        padding: 0 22px;
+        box-shadow: 0 10px 22px rgba(188, 51, 37, .26), inset 0 1px 0 rgba(255, 255, 255, .2);
+        overflow: hidden;
+        position: relative;
+      }
+      [data-slide="18"] .gap-bar.bio::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        background: repeating-linear-gradient(90deg, rgba(255, 255, 255, .07) 0 2px, transparent 2px 46px);
+        pointer-events: none;
+      }
+      [data-slide="18"] .bio-step {
+        position: relative;
+        z-index: 1;
+        font-size: 19px;
+        font-weight: 600;
+        letter-spacing: .01em;
+        white-space: nowrap;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      [data-slide="18"] .bio-step i {
+        font-style: normal;
+        opacity: .8;
+        font-weight: 400;
+      }
+      [data-slide="18"] .bio-time {
+        position: relative;
+        z-index: 1;
+        font-family: var(--serif);
+        font-size: 25px;
+        font-weight: 700;
+        line-height: 1;
+        white-space: nowrap;
+        padding: 7px 14px;
+        border-radius: 8px;
+        background: rgba(15, 26, 56, .3);
+        border: 1px solid rgba(255, 255, 255, .28);
+      }
+      [data-slide="18"] .gap-scale {
+        flex: 0 0 auto;
+        font-size: 11.5px;
+        color: var(--gray-2);
+        letter-spacing: .02em;
+      }
+
+      /* long red bar slow stretch on entry (natural state = fully visible) */
+      [data-slide="18"].is-active .gap-bar.bio {
+        animation: s16-stretch 2.8s cubic-bezier(.22, .8, .24, 1) both;
+        animation-delay: .45s;
+      }
+      @keyframes s16-stretch {
+        from { clip-path: inset(0 100% 0 0 round 12px); }
+        to   { clip-path: inset(0 0 0 0 round 12px); }
+      }
+    `,
+    html: `
+      <div class="slide-inner">
+        <div class="slide-head">
+          <div class="eyebrow">PART 02 · 拆解 7 · 行业真相</div>
+          <h1 class="slide-title">为什么不直接拿 GPT 训？卡死行业的是没有<span class="hl-red">“生物编译器”</span></h1>
+          <div class="premise">拆解 5 说成功率仍是抽奖 —— <b>那为什么不直接拿现成 GPT 来训？</b>卡死行业的从来不是生成器，而是没有一台高效的“生物编译器”。</div>
+        </div>
+
+        <div class="content">
+          <div class="top-row">
+            <div class="topic-chip" data-shared-id="shared-topic-7">
+              <span class="topic-no">07</span>
+              <span class="topic-name">行业真相</span>
+              <span class="topic-sub">不是 AI 不行，是缺“生物编译器”</span>
+            </div>
+            <div class="top-note">既然都想“说句话就造蛋白”，<b>为什么不拿现成 GPT 接着训？</b></div>
+          </div>
+
+          <div class="main-grid">
+            <!-- LEFT: why not GPT — two red-X walls -->
+            <div class="p-card">
+              <div class="p-head">
+                <span class="p-kicker red">为什么不用 GPT？</span>
+                <span class="p-title">两道红叉墙</span>
+                <span class="pill pill-red">直接套现成 LLM · 走不通</span>
+              </div>
+              <div class="walls">
+                <div class="wall" data-anim="left" style="--d:.12s">
+                  <div class="wall-x">${X_ICON}</div>
+                  <div class="wall-body">
+                    <div class="wall-title"><span class="wl-no">①</span>词块切分 撞上 单字母精度爆炸</div>
+                    <div class="demo-row">
+                      <div class="demo-box">
+                        <span class="demo-k">GPT 词块</span>
+                        <div class="tok-list"><span>ATCG</span><span>TAGC</span><span>GCTA</span></div>
+                      </div>
+                      <span class="demo-sep">×</span>
+                      <div class="demo-box">
+                        <span class="demo-k">DNA 要逐字母</span>
+                        <div class="dna-letters"><i>A</i><i>T</i><i>G</i><i>C</i><i>T</i><i>T</i><i>A</i><i>G</i><i>…</i></div>
+                      </div>
+                      <span class="demo-burst">算力炸穿</span>
+                    </div>
+                    <div class="wall-desc">DNA 动辄几十万字母、还必须精确到单字母；拿词块切分的文本模型硬读，序列一拉长算力直接爆掉。</div>
+                  </div>
+                </div>
+
+                <div class="wall" data-anim="left" style="--d:.24s">
+                  <div class="wall-x">${X_ICON}</div>
+                  <div class="wall-body">
+                    <div class="wall-title"><span class="wl-no">②</span>DNA ↔ 文字对照词典 大片空缺</div>
+                    <div class="dict-row">
+                      <div class="dict-dna"><small>DNA</small>ATGGCT…</div>
+                      <span class="demo-sep">↔</span>
+                      <div class="dict-gap"><b>？</b>未知功能</div>
+                      <div class="dict-gap"><b>？</b>空缺</div>
+                      <div class="dict-gap"><b>？</b>空缺</div>
+                    </div>
+                    <div class="wall-desc">地球上绝大多数微生物基因，连人类自己都没研究明白是干嘛的——没有“序列 ↔ 文字”对照词典，拿什么做语义对齐？</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- RIGHT: two-leg post-training loop -->
+            <div class="p-card">
+              <div class="p-head">
+                <span class="p-kicker blue">行业怎么补</span>
+                <span class="p-title">两条腿后训练闭环</span>
+                <span class="pill pill-blue">SFT / RL 后训练</span>
+              </div>
+              <div class="r-body">
+                <div class="legs-col">
+                  <div class="legs">
+                    <div class="leg front" data-anim="pop" style="--d:.2s">
+                      <div class="leg-k">前端 · 解决“怎么听懂人话”</div>
+                      <div class="leg-name">自然语言<br>意图对齐</div>
+                      <div class="leg-desc">把“想要什么功能”翻译成生成条件</div>
+                    </div>
+                    <div class="leg-plus">＋</div>
+                    <div class="leg back" data-anim="pop" style="--d:.34s">
+                      <div class="leg-k">后端 · 解决“物理世界能不能活”</div>
+                      <div class="leg-name">真实湿实验成败<br>RL 奖励</div>
+                      <div class="leg-desc">细胞活没活、活性强不强 → 奖惩信号</div>
+                    </div>
+                  </div>
+                  <div class="loop" data-anim="fade" style="--d:.48s">
+                    <div class="loop-cap">两条腿串成闭环 · 每一步都绕不开真实验</div>
+                    <div class="loop-track">
+                      <span class="ln">自然语言意图</span>
+                      <span class="la">→</span>
+                      <span class="ln">生成候选序列</span>
+                      <span class="la">→</span>
+                      <span class="ln hot">湿实验测活</span>
+                      <span class="la">→</span>
+                      <span class="ln red">成败奖惩 → RL 更新</span>
+                    </div>
+                    <div class="loop-back">
+                      <span class="rb-arrow">↺</span>
+                      <span>成败反馈回传模型：只有真实测出来的结果，才知道造出的东西<b>在物理世界里能不能活下去</b>。</span>
+                    </div>
+                  </div>
+                </div>
+                <div class="p-photo">
+                  <span class="ph-tag">实拍 · 自动化设备</span>
+                  <div class="ph-cap">
+                    <b>合成与移液，全靠真机器真耗材</b>
+                    <small>图源：Wikimedia Commons</small>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- BOTTOM: time & cost gap -->
+            <div class="p-card gap-card">
+              <div class="gap-head">
+                <div class="gap-title">时间与成本鸿沟<span>同一批 1 万条候选序列 · 同一把尺</span></div>
+                <div class="harsh" data-anim="stamp" style="--d:.85s">真正卡死行业的不是生成器，而是缺高效编译器</div>
+              </div>
+              <div class="gap-rows">
+                <div class="gap-row small">
+                  <div class="gap-lab">
+                    <span class="gap-dot blue"></span>
+                    <div>
+                      <div class="gap-name">AI 生成 1 万条序列<small>生成器 · 显卡上接龙输出</small></div>
+                    </div>
+                  </div>
+                  <div class="gap-track">
+                    <div class="gap-bar ai" data-anim="growX" style="--d:.08s"></div>
+                    <span class="gap-tag blue" data-anim="fade" style="--d:.3s">GPU 几分钟</span>
+                  </div>
+                </div>
+
+                <div class="gap-row big">
+                  <div class="gap-lab">
+                    <span class="gap-dot red"></span>
+                    <div>
+                      <div class="gap-name">生物编译器<small>把虚拟字符变成真蛋白</small></div>
+                      <div class="gap-sub">每一步都慢、都贵、都要真人真钱真时间</div>
+                    </div>
+                  </div>
+                  <div class="gap-track">
+                    <div class="gap-bar bio" data-shared-id="shared-node4-wetlab" aria-label="生物编译器瓶颈：化学合成 DNA、转菌、养大、测活，数周到数月，烧钱如流水">
+                      <span class="bio-step">化学合成 DNA <i>→</i> 转菌 <i>→</i> 养大 <i>→</i> 测活</span>
+                      <span class="bio-time">数周到数月 · 烧钱如流水</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
       </div>
-
-      <div class="content">
-        <div class="cards">
-          <div class="sum-card c1" data-anim="rise" style="--d:.05s">
-            <div class="sum-top">
-              <div class="sum-label"><span class="no">1</span>能力边界</div>
-              <div class="sum-icon">
-                <svg viewBox="0 0 32 32" fill="none" stroke="#4D9AF5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M5 17c3-7 8-10 11-10s8 3 11 10"/>
-                  <path d="M8 17c2-4 5-6 8-6s6 2 8 6"/>
-                  <circle cx="16" cy="17" r="2.5" fill="#4D9AF5" stroke="none"/>
-                  <path d="M6 25h20"/>
-                </svg>
-              </div>
-            </div>
-            <div class="sum-headline">1D 接龙 + 混合架构，<br>做的是“条件剪枝”</div>
-            <div class="sum-text">
-              它不是真的懂生物学，而是用已知基因把搜索范围缩小。<b>在微生物和 RNA 盲区，这套办法确实干得漂亮。</b>
-            </div>
-            <div class="sum-tags"><span>条件剪枝</span><span>非编码 RNA</span><span>1D 序列</span></div>
-          </div>
-
-          <div class="sum-card c2" data-anim="rise" style="--d:.18s">
-            <div class="sum-top">
-              <div class="sum-label"><span class="no">2</span>落地瓶颈</div>
-              <div class="sum-icon">
-                <svg viewBox="0 0 32 32" fill="none" stroke="#F2B24C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M8 4h16M8 28h16"/>
-                  <path d="M10 4c0 6 3 9 6 12 3-3 6-6 6-12"/>
-                  <path d="M10 28c0-6 3-9 6-12 3 3 6 6 6 12"/>
-                </svg>
-              </div>
-            </div>
-            <div class="sum-headline">仍是高赔率抽奖，<br>真正缺的是“生物编译器”</div>
-            <div class="sum-text">
-              17% 与 50% 的成功率背后是大量废品；<b>AI 几分钟生成一万条，湿实验却要数周至数月。</b>卡住行业的是合成、转菌与测活。
-            </div>
-            <div class="sum-tags"><span>17% / 50%</span><span>湿实验</span><span>生物编译器</span></div>
-          </div>
-
-          <div class="sum-card c3" data-anim="rise" style="--d:.31s">
-            <div class="sum-top">
-              <div class="sum-label"><span class="no">3</span>安全前提</div>
-              <div class="sum-icon">
-                <svg viewBox="0 0 32 32" fill="none" stroke="#4FC08D" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M16 3l10 4v8c0 6.5-4.2 11.2-10 14-5.8-2.8-10-7.5-10-14V7l10-4z"/>
-                  <path d="M11.5 16l3.2 3.2 6-6.4"/>
-                </svg>
-              </div>
-            </div>
-            <div class="sum-headline">后训练对齐与生物安全，<br>必须同步跟上</div>
-            <div class="sum-text">
-              序列全新的“幽灵蛋白”能绕开现有同源性安检；<b>训练时剔除人类与动植物病毒只是起点，不是终点。</b>
-            </div>
-            <div class="sum-tags"><span>幽灵蛋白</span><span>安检盲区</span><span>后训练对齐</span></div>
-          </div>
-        </div>
-
-        <div class="nav-wrap" data-anim="fade" style="--d:.45s">
-          <div class="nav-head">
-            <span><b>18 页导航</b> · 点击任意页码直接跳转回看</span>
-            <span>按 ← 可逐页退回</span>
-          </div>
-          <div class="nav-grid">
-            <div class="nav-tile current" data-goto="1"><span class="n">01</span><span class="t">封面</span></div>
-            <div class="nav-tile" data-goto="2"><span class="n">02</span><span class="t">破题</span></div>
-            <div class="nav-tile" data-goto="3"><span class="n">03</span><span class="t">分词</span></div>
-            <div class="nav-tile" data-goto="4"><span class="n">04</span><span class="t">架构</span></div>
-            <div class="nav-tile" data-goto="5"><span class="n">05</span><span class="t">手算</span></div>
-            <div class="nav-tile" data-goto="6"><span class="n">06</span><span class="t">Hyena</span></div>
-            <div class="nav-tile" data-goto="7"><span class="n">07</span><span class="t">流程</span></div>
-            <div class="nav-tile" data-goto="8"><span class="n">08</span><span class="t">成果</span></div>
-            <div class="nav-tile" data-goto="9"><span class="n">09</span><span class="t">总览</span></div>
-            <div class="nav-tile" data-goto="10"><span class="n">10</span><span class="t">拆1</span></div>
-            <div class="nav-tile" data-goto="11"><span class="n">11</span><span class="t">拆4</span></div>
-            <div class="nav-tile" data-goto="12"><span class="n">12</span><span class="t">拆3</span></div>
-            <div class="nav-tile" data-goto="13"><span class="n">13</span><span class="t">拆6</span></div>
-            <div class="nav-tile" data-goto="14"><span class="n">14</span><span class="t">拆2</span></div>
-            <div class="nav-tile" data-goto="15"><span class="n">15</span><span class="t">拆5</span></div>
-            <div class="nav-tile" data-goto="16"><span class="n">16</span><span class="t">拆7</span></div>
-            <div class="nav-tile" data-goto="17"><span class="n">17</span><span class="t">拆8</span></div>
-            <div class="nav-tile current" data-goto="18"><span class="n">18</span><span class="t">结语</span></div>
-          </div>
-        </div>
-
-        <div class="closing-row">
-          <div class="closing-thanks">
-            感谢聆听
-            <small>按 ← 回看，或点击上方任意页码跳转答疑</small>
-          </div>
-          <div class="closing-pill" data-shared-id="shared-subtitle-pill">
-            <span class="dot"></span>
-            <span><em>Semantic design of functional de novo genes from a genomic language model</em></span>
-            <span style="color:rgba(255,255,255,.4);">·</span>
-            <span style="color:#8DB7FF;font-weight:600;">Nature · 2026</span>
-          </div>
-        </div>
-      </div>
-    </div>
-  `
-});
+    `
+  });
+})();

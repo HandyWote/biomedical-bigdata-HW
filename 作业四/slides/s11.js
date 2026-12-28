@@ -1,855 +1,525 @@
 /* ============================================================
-   Slide 11 · 拆解 4【真亮点】1D 序列派打通非编码 RNA
+   Slide 11 · 拆解 1【先泼冷水】不是真的懂生物学，只是条件剪枝
    ============================================================ */
-(() => {
-  const SEQ = 'ATGCGATCTAGCTGATCGATGCTAGCTAGTCGATCGTAGCTAGCTGA';
-  let flipIdx = 0;
-  const tape = SEQ.split('').map((ch, i) => {
-    if (ch === 'T' && i % 6 === 3) {
-      flipIdx++;
-      return `<span class="base t tu" style="--i:${flipIdx}"><span class="flip"><i class="face t">T</i><i class="face u">U</i></span></span>`;
+DECK.define({
+  id: 11,
+  section: 'PART 02 · 拆解 1 / 8',
+  title: '先泼冷水：不是真的懂生物学，只是条件剪枝',
+  steps: 0,
+  css: `
+    [data-slide="11"] .slide-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 24px;
     }
-    const cls = ch === 'A' ? 'a' : ch === 'T' ? 't' : ch === 'G' ? 'g' : 'c';
-    return `<span class="base ${cls}">${ch}</span>`;
-  }).join('');
-
-  const HAIRPIN = `
-    <svg viewBox="0 0 64 54" aria-hidden="true">
-      <path d="M10 48 C10 35 24 35 24 22 C24 10 40 10 40 22 C40 35 54 35 54 48"
-            fill="none" stroke="#0E8F62" stroke-width="3.4" stroke-linecap="round"/>
-      <path d="M15 46 C15 38 28 38 28 22" fill="none" stroke="#0B6AE9" stroke-width="2" stroke-linecap="round" opacity=".65"/>
-      <path d="M49 46 C49 38 36 38 36 22" fill="none" stroke="#0B6AE9" stroke-width="2" stroke-linecap="round" opacity=".65"/>
-      <g stroke="#0B6AE9" stroke-width="1.6" opacity=".55">
-        <line x1="29" y1="19" x2="35" y2="19"/>
-        <line x1="29" y1="25" x2="35" y2="25"/>
-        <line x1="29" y1="31" x2="35" y2="31"/>
-        <line x1="29" y1="37" x2="35" y2="37"/>
-      </g>
-      <circle cx="10" cy="48" r="3" fill="#0E8F62"/>
-      <circle cx="54" cy="48" r="3" fill="#0E8F62"/>
-    </svg>`;
-
-  const NOODLE = `
-    <svg viewBox="0 0 104 52" aria-hidden="true">
-      <path d="M5 27 C14 6 23 45 35 24 S52 6 64 27 S83 45 99 21"
-            fill="none" stroke="#C65300" stroke-width="6" stroke-linecap="round"/>
-      <path d="M8 29 C15 14 23 38 34 26 S51 13 63 29 S82 38 96 25"
-            fill="none" stroke="#FFB45C" stroke-width="2" stroke-linecap="round" opacity=".85"/>
-    </svg>`;
-
-  DECK.define({
-    id: 11,
-    section: 'PART 02 · 拆解 4 真亮点',
-    title: '死磕一维字母，意外打通非编码 RNA 死穴',
-    steps: 0,
-    css: `
-      [data-slide="11"] .content {
-        display: grid;
-        grid-template-columns: minmax(0, 1fr) 296px;
-        gap: 18px;
-      }
-      [data-slide="11"] .lanes {
-        display: flex;
-        flex-direction: column;
-        gap: 14px;
-        min-height: 0;
-      }
-      [data-slide="11"] .lane {
-        padding: 13px 18px 14px;
-        display: flex;
-        flex-direction: column;
-        gap: 9px;
-        overflow: hidden;
-      }
-      [data-slide="11"] .lane.upper {
-        flex: 0 0 338px;
-      }
-      [data-slide="11"] .lane.lower {
-        flex: 1 1 auto;
-        min-height: 0;
-      }
-      [data-slide="11"] .lane-head {
-        display: flex;
-        align-items: center;
-        gap: 12px;
-        min-width: 0;
-      }
-      [data-slide="11"] .lane-tag {
-        flex: 0 0 auto;
-        display: inline-flex;
-        align-items: center;
-        gap: 7px;
-        padding: 5px 12px;
-        border-radius: 999px;
-        font-size: 13px;
-        font-weight: 600;
-        letter-spacing: .02em;
-        white-space: nowrap;
-      }
-      [data-slide="11"] .lane-tag.red {
-        background: var(--red-soft);
-        color: var(--red);
-        border: 1px solid rgba(188,51,37,.3);
-      }
-      [data-slide="11"] .lane-tag.green {
-        background: var(--green-soft);
-        color: var(--green);
-        border: 1px solid #BFE3D1;
-      }
-      [data-slide="11"] .lane-title {
-        font-family: var(--serif);
-        font-weight: 700;
-        font-size: 20px;
-        line-height: 1.15;
-        color: var(--ink);
-        white-space: nowrap;
-        overflow: hidden;
-        text-overflow: ellipsis;
-      }
-      [data-slide="11"] .lane-title .muted { font-family: var(--sans); font-size: 13px; font-weight: 400; }
-
-      /* ---------- upper lane: 3D school ---------- */
-      [data-slide="11"] .upper-flow {
-        flex: 1 1 auto;
-        min-height: 0;
-        display: grid;
-        grid-template-columns: 214px 62px minmax(0, 1fr);
-        gap: 8px;
-        align-items: stretch;
-      }
-      [data-slide="11"] .demand-node {
-        align-self: center;
-        padding: 14px 15px;
-        border-radius: 12px;
-        background: var(--soft);
-        border: 1.5px solid var(--line);
-        font-size: 15px;
-        line-height: 1.35;
-        color: #35415C;
-      }
-      [data-slide="11"] .demand-node b {
-        display: block;
-        font-family: var(--serif);
-        font-size: 19px;
-        color: var(--ink);
-        margin-bottom: 3px;
-      }
-      [data-slide="11"] .fork-svg {
-        width: 100%;
-        height: 100%;
-        display: block;
-        overflow: visible;
-      }
-      [data-slide="11"] .fork-svg path {
-        fill: none;
-        stroke: #9AA6BA;
-        stroke-width: 2;
-        vector-effect: non-scaling-stroke;
-        stroke-linecap: round;
-      }
-      [data-slide="11"] .fork-svg .ok { stroke: var(--green); }
-      [data-slide="11"] .fork-svg .bad { stroke: var(--red); stroke-dasharray: 6 5; }
-      [data-slide="11"] .branches {
-        display: flex;
-        flex-direction: column;
-        gap: 9px;
-        min-height: 0;
-      }
-      [data-slide="11"] .branch {
-        flex: 1 1 0;
-        min-height: 0;
-        position: relative;
-        display: flex;
-        flex-direction: column;
-        gap: 5px;
-        padding: 8px 12px;
-        border-radius: 11px;
-        border: 1.5px solid var(--line);
-        background: #FCFDFF;
-        overflow: hidden;
-      }
-      [data-slide="11"] .branch.ok {
-        border-color: #BFE3D1;
-        background: linear-gradient(90deg, #F3FBF6, #FFFFFF 65%);
-      }
-      [data-slide="11"] .branch.fail {
-        border-color: rgba(188,51,37,.3);
-        background: linear-gradient(90deg, #FFF7F5, #FFFFFF 62%);
-      }
-      [data-slide="11"] .branch-head {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 8px;
-        position: relative;
-        z-index: 2;
-      }
-      [data-slide="11"] .branch-head b {
-        font-size: 15.5px;
-        font-weight: 600;
-        color: var(--ink);
-        white-space: nowrap;
-      }
-      [data-slide="11"] .branch-head .pill { font-size: 11.5px; padding: 4px 9px; }
-      [data-slide="11"] .branch-body {
-        display: flex;
-        align-items: center;
-        gap: 10px;
-        min-height: 0;
-        position: relative;
-        z-index: 2;
-      }
-      [data-slide="11"] .branch-info {
-        flex: 1 1 auto;
-        min-width: 0;
-        display: flex;
-        flex-direction: column;
-        gap: 4px;
-      }
-      [data-slide="11"] .branch-desc {
-        font-size: 12.5px;
-        line-height: 1.25;
-        color: #47536C;
-        white-space: nowrap;
-      }
-      [data-slide="11"] .pdb-track {
-        height: 15px;
-        border-radius: 5px;
-        background: #EDF1F7;
-        border: 1px solid var(--line);
-        overflow: hidden;
-      }
-      [data-slide="11"] .pdb-fill {
-        height: 100%;
-        border-radius: 4px;
-      }
-      [data-slide="11"] .branch.ok .pdb-fill {
-        width: 88%;
-        background: linear-gradient(90deg, #0E8F62, #4FC08D);
-      }
-      [data-slide="11"] .branch.fail .pdb-fill {
-        width: 4%;
-        min-width: 6px;
-        background: var(--red);
-      }
-      [data-slide="11"] .branch-meta {
-        font-size: 11.5px;
-        color: var(--gray);
-        white-space: nowrap;
-      }
-      [data-slide="11"] .branch.ok .branch-meta b { color: var(--green); font-weight: 600; }
-      [data-slide="11"] .branch.fail .branch-meta b { color: var(--red); font-weight: 600; }
-      [data-slide="11"] .thumb-3d {
-        flex: 0 0 76px;
-        width: 76px;
-        height: 62px;
-        border-radius: 8px;
-        border: 1px solid var(--line);
-        position: relative;
-        overflow: hidden;
-      }
-      [data-slide="11"] .thumb-3d span {
-        position: absolute;
-        left: 0; right: 0; bottom: 0;
-        padding: 2px 3px;
-        background: rgba(15,26,56,.74);
-        color: #fff;
-        font-size: 7.5px;
-        text-align: center;
-        line-height: 1.2;
-        white-space: nowrap;
-      }
-      [data-slide="11"] .noodle-box {
-        flex: 0 0 104px;
-        width: 104px;
-        height: 46px;
-        border-radius: 8px;
-        background: #FFF4E8;
-        border: 1px dashed rgba(198,83,0,.45);
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        padding: 2px 4px;
-      }
-      [data-slide="11"] .noodle-box svg { width: 92px; height: 42px; display: block; }
-      [data-slide="11"] .red-wall {
-        position: absolute;
-        right: 0;
-        top: 0;
-        bottom: 0;
-        width: 34px;
-        background:
-          repeating-linear-gradient(135deg, rgba(188,51,37,.9) 0 7px, rgba(188,51,37,.72) 7px 14px);
-        border-left: 2px solid var(--red);
-        z-index: 3;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-      }
-      [data-slide="11"] .red-wall span {
-        writing-mode: vertical-rl;
-        font-size: 10px;
-        font-weight: 700;
-        color: #fff;
-        letter-spacing: .12em;
-      }
-      [data-slide="11"] .branch.fail {
-        padding-right: 50px;
-      }
-      [data-slide="11"] .probe {
-        position: absolute;
-        right: 38px;
-        top: 6px;
-        display: inline-flex;
-        align-items: center;
-        gap: 4px;
-        padding: 3px 8px;
-        border-radius: 999px;
-        background: var(--red);
-        color: #fff;
-        font-size: 10.5px;
-        font-weight: 600;
-        white-space: nowrap;
-        z-index: 4;
-        box-shadow: 0 3px 10px rgba(188,51,37,.3);
-      }
-      [data-slide="11"].is-active .probe {
-        animation: s11-crash 1.45s cubic-bezier(.3,.7,.3,1) .45s both;
-      }
-      @keyframes s11-crash {
-        0%   { transform: translateX(-26px); opacity: 0; }
-        20%  { opacity: 1; }
-        52%  { transform: translateX(5px); }
-        64%  { transform: translateX(-5px); }
-        78%  { transform: translateX(2px); }
-        100% { transform: translateX(0); opacity: 1; }
-      }
-      [data-slide="11"] .wall-flash {
-        position: absolute;
-        right: 0;
-        top: 0;
-        bottom: 0;
-        width: 74px;
-        background: linear-gradient(270deg, rgba(188,51,37,.22), transparent);
-        z-index: 1;
-        opacity: .8;
-      }
-
-      /* ---------- lower lane: 1D school ---------- */
-      [data-slide="11"] .lower-body {
-        flex: 1 1 auto;
-        min-height: 0;
-        display: flex;
-        flex-direction: column;
-        justify-content: space-between;
-        gap: 9px;
-      }
-      [data-slide="11"] .seg-row {
-        display: grid;
-        grid-template-columns: 0.9fr 1.15fr 1.25fr;
-        gap: 10px;
-      }
-      [data-slide="11"] .seg {
-        position: relative;
-        padding: 11px 14px 12px;
-        border-radius: 11px;
-        border: 1.5px solid var(--line);
-        background: #fff;
-        display: flex;
-        flex-direction: column;
-        gap: 3px;
-        min-width: 0;
-        overflow: hidden;
-      }
-      [data-slide="11"] .seg::after {
-        content: '';
-        position: absolute;
-        left: 50%;
-        bottom: -7px;
-        width: 1.5px;
-        height: 7px;
-        background: var(--line);
-      }
-      [data-slide="11"] .seg-kicker {
-        font-size: 10.5px;
-        font-weight: 600;
-        letter-spacing: .1em;
-        text-transform: uppercase;
-        color: var(--gray-2);
-      }
-      [data-slide="11"] .seg-name {
-        font-family: var(--serif);
-        font-weight: 700;
-        font-size: 20px;
-        line-height: 1.12;
-        color: var(--ink);
-        white-space: nowrap;
-      }
-      [data-slide="11"] .seg-note {
-        font-size: 11.5px;
-        line-height: 1.25;
-        color: var(--gray);
-        white-space: nowrap;
-      }
-      [data-slide="11"] .seg.normal { background: var(--soft); }
-      [data-slide="11"] .seg.kpi17 {
-        border-color: #C9DBFC;
-        background: linear-gradient(135deg, #EFF5FF, #FFFFFF);
-        flex-direction: row;
-        align-items: center;
-        gap: 10px;
-      }
-      [data-slide="11"] .seg.kpi17 .seg-text {
-        display: flex;
-        flex-direction: column;
-        gap: 2px;
-        min-width: 0;
-      }
-      [data-slide="11"] .seg.kpi17 .seg-name {
-        font-family: 'Inter', var(--sans);
-        font-size: 19px;
-        color: var(--blue);
-        letter-spacing: .01em;
-      }
-      [data-slide="11"] .seg.kpi17 .badge-x {
-        flex: 0 0 auto;
-        width: 38px;
-        height: 38px;
-        border-radius: 10px;
-        background: var(--blue-soft);
-        border: 1px solid var(--blue-line);
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        color: var(--blue);
-        font-family: var(--serif);
-        font-size: 15px;
-        font-weight: 700;
-        line-height: 1;
-      }
-      [data-slide="11"] .seg.rna {
-        border-color: #BFE3D1;
-        background: linear-gradient(135deg, #ECF9F2, #FFFFFF);
-        flex-direction: row;
-        align-items: center;
-        gap: 10px;
-        padding-right: 12px;
-      }
-      [data-slide="11"] .seg.rna .seg-text {
-        display: flex;
-        flex-direction: column;
-        gap: 2px;
-        min-width: 0;
-      }
-      [data-slide="11"] .rna-hairpin {
-        flex: 0 0 62px;
-        width: 62px;
-        height: 50px;
-        border-radius: 9px;
-        background: #fff;
-        border: 1px solid #BFE3D1;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-      }
-      [data-slide="11"] .rna-hairpin svg { width: 52px; height: 44px; display: block; }
-
-      [data-slide="11"] .tape {
-        position: relative;
-        height: 78px;
-        border-radius: 12px;
-        background:
-          linear-gradient(90deg, rgba(11,106,233,.055), rgba(14,143,98,.065)),
-          repeating-linear-gradient(90deg, rgba(15,26,56,.035) 0 1px, transparent 1px 38px);
-        border: 1.5px solid var(--line);
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        padding: 15px 18px 0;
-        overflow: hidden;
-      }
-      [data-slide="11"] .tape-label {
-        position: absolute;
-        left: 12px;
-        top: 7px;
-        padding: 2px 8px;
-        border-radius: 5px;
-        background: var(--ink);
-        color: #fff;
-        font-size: 9.5px;
-        letter-spacing: .08em;
-        font-weight: 600;
-        z-index: 2;
-        white-space: nowrap;
-      }
-      [data-slide="11"] .base {
-        position: relative;
-        width: 22px;
-        text-align: center;
-        font-family: 'Inter', monospace;
-        font-weight: 700;
-        font-size: 20px;
-        line-height: 1;
-        color: #35415C;
-      }
-      [data-slide="11"] .base.a { color: #0B6AE9; }
-      [data-slide="11"] .base.t { color: #B86A05; }
-      [data-slide="11"] .base.g { color: #0E8F62; }
-      [data-slide="11"] .base.c { color: #BC3325; }
-      [data-slide="11"] .base.tu {
-        perspective: 120px;
-      }
-      [data-slide="11"] .base.tu .flip {
-        position: relative;
-        display: block;
-        width: 100%;
-        height: 24px;
-        transform-style: preserve-3d;
-        transform: rotateX(180deg);
-      }
-      [data-slide="11"].is-active .base.tu .flip {
-        animation: s11-flip 0.85s cubic-bezier(.2,.8,.2,1) both;
-        animation-delay: calc(.9s + var(--i) * 0.11s);
-      }
-      @keyframes s11-flip {
-        from { transform: rotateX(0deg); }
-        to   { transform: rotateX(180deg); }
-      }
-      [data-slide="11"] .base.tu .face {
-        position: absolute;
-        inset: 0;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        backface-visibility: hidden;
-        font-style: normal;
-      }
-      [data-slide="11"] .base.tu .face.t { color: #B86A05; }
-      [data-slide="11"] .base.tu .face.u {
-        color: #0B6AE9;
-        transform: rotateX(180deg);
-        text-shadow: 0 0 10px rgba(11,106,233,.35);
-      }
-
-      [data-slide="11"] .green-lane {
-        border-radius: 12px;
-        background: linear-gradient(90deg, rgba(14,143,98,.09), rgba(14,143,98,.035));
-        border: 1.5px solid #BFE3D1;
-        padding: 14px 16px 15px;
-        display: flex;
-        flex-direction: column;
-        gap: 8px;
-      }
-      [data-slide="11"] .green-track {
-        position: relative;
-        height: 30px;
-        border-radius: 8px;
-        background: #EAF8F1;
-        border: 1px solid #BFE3D1;
-        overflow: hidden;
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        padding: 0 16px;
-      }
-      [data-slide="11"] .green-track .beam {
-        position: absolute;
-        top: 0;
-        bottom: 0;
-        left: -35%;
-        width: 34%;
-        background: linear-gradient(90deg, transparent, rgba(14,143,98,.38), rgba(79,192,141,.6), transparent);
-        animation: s11-flow 2.4s linear infinite;
-        pointer-events: none;
-      }
-      @keyframes s11-flow {
-        from { left: -35%; }
-        to   { left: 105%; }
-      }
-      [data-slide="11"] .green-track .gl {
-        position: relative;
-        z-index: 2;
-        font-size: 12.5px;
-        font-weight: 600;
-        color: var(--green);
-        white-space: nowrap;
-      }
-      [data-slide="11"] .green-foot {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 12px;
-      }
-      [data-slide="11"] .green-desc {
-        font-size: 13px;
-        line-height: 1.3;
-        color: #2F5A48;
-      }
-      [data-slide="11"] .green-desc b { color: var(--green); font-weight: 600; }
-      [data-slide="11"] .strike-callout {
-        flex: 0 0 auto;
-        display: inline-flex;
-        align-items: center;
-        gap: 7px;
-        padding: 7px 14px;
-        border-radius: 9px;
-        background: linear-gradient(135deg, #0E8F62, #16A874);
-        color: #fff;
-        font-family: var(--serif);
-        font-size: 19px;
-        font-weight: 700;
-        letter-spacing: .01em;
-        white-space: nowrap;
-        box-shadow: 0 6px 16px rgba(14,143,98,.25);
-      }
-
-      /* ---------- right column ---------- */
-      [data-slide="11"] .side {
-        display: flex;
-        flex-direction: column;
-        gap: 14px;
-        min-height: 0;
-      }
-      [data-slide="11"] .topic-card {
-        flex: 0 0 128px;
-        position: relative;
-        display: flex;
-        flex-direction: column;
-        justify-content: center;
-        gap: 5px;
-        padding: 14px 18px;
-        border-radius: 14px;
-        background: linear-gradient(135deg, #EAF9F2, #F7FEFB);
-        border: 1.5px solid #BFE3D1;
-        overflow: hidden;
-      }
-      [data-slide="11"] .topic-card::before {
-        content: '';
-        position: absolute;
-        left: 0; top: 0; bottom: 0;
-        width: 5px;
-        background: var(--green);
-      }
-      [data-slide="11"] .topic-kicker {
-        font-size: 11.5px;
-        font-weight: 600;
-        letter-spacing: .14em;
-        text-transform: uppercase;
-        color: var(--green);
-      }
-      [data-slide="11"] .topic-title {
-        font-family: var(--serif);
-        font-weight: 700;
-        font-size: 27px;
-        line-height: 1.1;
-        color: #0B5E41;
-      }
-      [data-slide="11"] .topic-sub {
-        font-size: 12.5px;
-        line-height: 1.35;
-        color: #356250;
-      }
-      [data-slide="11"] .photo-card {
-        position: relative;
-        flex: 1 1 250px;
-        min-height: 0;
-        border-radius: 14px;
-        overflow: hidden;
-        border: 1px solid var(--line);
-        background-color: #14203C;
-        background-image: linear-gradient(180deg, rgba(15,26,56,.05), rgba(15,26,56,.68)), url('assets/images/p12-alphafold.jpg');
-        background-size: cover;
-        background-position: center;
-      }
-      [data-slide="11"] .photo-card .ph-cap {
-        position: absolute;
-        left: 14px;
-        right: 14px;
-        bottom: 12px;
-        color: #fff;
-      }
-      [data-slide="11"] .photo-card .ph-cap b {
-        display: block;
-        font-family: var(--serif);
-        font-size: 18px;
-        line-height: 1.2;
-        margin-bottom: 3px;
-      }
-      [data-slide="11"] .photo-card .ph-cap span {
-        font-size: 10.5px;
-        color: rgba(255,255,255,.72);
-        line-height: 1.3;
-        display: block;
-      }
-      [data-slide="11"] .photo-card .ph-tag {
-        position: absolute;
-        left: 12px;
-        top: 12px;
-        padding: 4px 9px;
-        border-radius: 6px;
-        background: rgba(15,26,56,.72);
-        border: 1px solid rgba(255,255,255,.18);
-        color: #FFD28A;
-        font-size: 10.5px;
-        font-weight: 600;
-        letter-spacing: .04em;
-      }
-      [data-slide="11"] .side-note {
-        flex: 0 0 auto;
-        padding: 12px 14px;
-        border-radius: 12px;
-        background: var(--amber-soft);
-        border: 1px solid #F0D6A8;
-        font-size: 12.5px;
-        line-height: 1.45;
-        color: #6E470F;
-      }
-      [data-slide="11"] .side-note b { color: #9A5B00; font-weight: 600; }
-    `,
-    html: `
-      <div class="slide-inner">
-        <div class="slide-head">
-          <div class="eyebrow">PART 02 · 拆解 4【真亮点】</div>
-          <h1 class="slide-title">不看立体结构、只死磕一维字母，意外打通<span class="hl-green">非编码 RNA 死穴</span></h1>
+    [data-slide="11"] .head-main {
+      flex: 1 1 auto;
+      min-width: 0;
+    }
+    [data-slide="11"] .topic-chip {
+      flex: 0 0 auto;
+      width: 246px;
+      padding: 14px 16px 13px;
+      border-radius: 14px;
+      background: #EAF1FE;
+      border: 1.5px solid #B9D3FB;
+      border-left: 5px solid var(--blue);
+      box-shadow: var(--shadow-sm);
+    }
+    [data-slide="11"] .chip-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    [data-slide="11"] .chip-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: var(--blue);
+      color: #fff;
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: .02em;
+      line-height: 1;
+      white-space: nowrap;
+    }
+    [data-slide="11"] .chip-ico {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      background: #fff;
+      border: 1px solid #B9D3FB;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--blue);
+    }
+    [data-slide="11"] .chip-ico svg { width: 22px; height: 22px; display: block; }
+    [data-slide="11"] .chip-title {
+      margin-top: 9px;
+      font-family: var(--serif);
+      font-weight: 700;
+      font-size: 23px;
+      line-height: 1.2;
+      color: var(--ink);
+    }
+    [data-slide="11"] .chip-sub {
+      margin-top: 4px;
+      font-size: 12px;
+      color: var(--gray);
+      line-height: 1.35;
+    }
+    /* ---------- content grid ---------- */
+    [data-slide="11"] .s09-grid {
+      display: grid;
+      grid-template-columns: 600px 1fr;
+      gap: 24px;
+      height: 100%;
+    }
+    [data-slide="11"] .left-col {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      height: 100%;
+      min-height: 0;
+    }
+    [data-slide="11"] .vs-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      flex: 0 0 auto;
+    }
+    [data-slide="11"] .model-card {
+      display: flex;
+      flex-direction: column;
+      min-height: 248px;
+      padding: 18px 18px 16px;
+      border-radius: 16px;
+    }
+    [data-slide="11"] .model-card.evo {
+      background: linear-gradient(140deg, #0F1A38, #1B2B74);
+      color: #fff;
+      box-shadow: 0 14px 28px rgba(15, 26, 56, .24);
+    }
+    [data-slide="11"] .model-card.gpt {
+      background: #F8F9FC;
+      border: 1.5px solid var(--line);
+      color: var(--ink);
+    }
+    [data-slide="11"] .mc-kicker {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: .14em;
+      text-transform: uppercase;
+      color: #9DB9FF;
+    }
+    [data-slide="11"] .model-card.gpt .mc-kicker { color: var(--gray-2); }
+    [data-slide="11"] .mc-name {
+      margin-top: 6px;
+      font-family: var(--serif);
+      font-weight: 700;
+      font-size: 30px;
+      line-height: 1.1;
+      letter-spacing: .01em;
+    }
+    [data-slide="11"] .mc-sub {
+      margin-top: 4px;
+      font-size: 13px;
+      color: #9DB9FF;
+      letter-spacing: .04em;
+      font-weight: 400;
+    }
+    [data-slide="11"] .model-card.gpt .mc-sub { color: var(--gray); }
+    [data-slide="11"] .mc-desc {
+      margin-top: 12px;
+      font-size: 15px;
+      line-height: 1.45;
+      color: #C7D2E8;
+    }
+    [data-slide="11"] .model-card.gpt .mc-desc { color: #35415C; }
+    [data-slide="11"] .mc-sample {
+      margin-top: auto;
+      padding: 9px 11px;
+      border-radius: 9px;
+      background: rgba(0, 0, 0, .28);
+      border: 1px solid rgba(255, 255, 255, .12);
+      font-family: 'DejaVu Sans Mono', 'Consolas', monospace;
+      font-size: 13px;
+      line-height: 1.45;
+      color: #F7CE8C;
+      white-space: nowrap;
+      overflow: hidden;
+    }
+    [data-slide="11"] .model-card.gpt .mc-sample {
+      background: #fff;
+      border-color: var(--line);
+      color: var(--red);
+    }
+    [data-slide="11"] .mc-sample span {
+      display: block;
+      margin-top: 3px;
+      font-family: var(--sans);
+      font-size: 12px;
+      color: #A9B9D8;
+      letter-spacing: .02em;
+    }
+    [data-slide="11"] .model-card.gpt .mc-sample span { color: var(--gray); }
+    [data-slide="11"] .same-strip {
+      flex: 0 0 auto;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 13px 16px;
+      border-radius: 14px;
+      background: var(--blue-soft);
+      border: 1px solid var(--blue-line);
+    }
+    [data-slide="11"] .same-strip .eq {
+      flex: 0 0 auto;
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: var(--blue);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--serif);
+      font-weight: 700;
+      font-size: 24px;
+      line-height: 1;
+    }
+    [data-slide="11"] .same-strip .t {
+      font-size: 18px;
+      font-weight: 600;
+      line-height: 1.35;
+      color: var(--ink);
+    }
+    [data-slide="11"] .same-strip .d {
+      font-size: 13px;
+      color: var(--gray);
+      font-weight: 400;
+      margin-top: 2px;
+    }
+    [data-slide="11"] .cold-card {
+      flex: 1 1 auto;
+      min-height: 0;
+      padding: 18px 20px 16px;
+      border-radius: 16px;
+      background: #fff;
+      border: 1px solid var(--line);
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+    }
+    [data-slide="11"] .cold-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-family: var(--serif);
+      font-weight: 700;
+      font-size: 22px;
+      color: var(--ink);
+      line-height: 1.2;
+    }
+    [data-slide="11"] .cold-title .pill { font-family: var(--sans); }
+    [data-slide="11"] .cold-list {
+      margin: 16px 0 0;
+      padding: 0;
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    [data-slide="11"] .cold-list li {
+      position: relative;
+      padding-left: 22px;
+      font-size: 17px;
+      line-height: 1.55;
+      color: #35415C;
+    }
+    [data-slide="11"] .cold-list li::before {
+      content: '';
+      position: absolute;
+      left: 2px;
+      top: 10px;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--blue);
+    }
+    [data-slide="11"] .cold-list b { font-weight: 600; color: var(--ink); }
+    [data-slide="11"] .cold-flow {
+      margin-top: auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: var(--soft);
+      border: 1px solid var(--line);
+    }
+    [data-slide="11"] .cf-node {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 7px 11px;
+      border-radius: 8px;
+      background: #fff;
+      border: 1px solid var(--line);
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--ink);
+      white-space: nowrap;
+    }
+    [data-slide="11"] .cf-node.blue {
+      background: var(--blue-soft);
+      border-color: var(--blue-line);
+      color: var(--blue);
+    }
+    [data-slide="11"] .cf-node.amber {
+      background: var(--amber-soft);
+      border-color: #EFD3A8;
+      color: var(--amber);
+    }
+    [data-slide="11"] .cf-arrow {
+      flex: 0 0 auto;
+      font-size: 17px;
+      font-weight: 600;
+      color: var(--gray-2);
+    }
+    [data-slide="11"] .cold-foot {
+      margin-top: 14px;
+      padding-top: 10px;
+      font-size: 13px;
+      color: var(--gray);
+      line-height: 1.4;
+      border-top: 1px dashed var(--line);
+    }
+    [data-slide="11"] .cold-foot b { color: var(--blue); font-weight: 600; }
+    /* ---------- right: sequence space pruning ---------- */
+    [data-slide="11"] .universe-card {
+      position: relative;
+      height: 100%;
+      min-height: 0;
+      border-radius: 18px;
+      background:
+        radial-gradient(720px 420px at 52% 62%, rgba(11, 106, 233, .08), transparent 70%),
+        linear-gradient(165deg, #F8FAFF 0%, #EEF3FC 100%);
+      border: 1px solid var(--line);
+      overflow: hidden;
+    }
+    [data-slide="11"] .universe-card svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+    [data-slide="11"] .u-k { font-family: var(--sans); font-size: 15px; font-weight: 600; fill: var(--gray); letter-spacing: .04em; }
+    [data-slide="11"] .u-big { font-family: var(--serif); font-size: 50px; font-weight: 700; fill: var(--ink); letter-spacing: -.01em; }
+    [data-slide="11"] .u-big .sup { font-family: 'Inter', sans-serif; font-size: 22px; font-weight: 700; fill: var(--blue); }
+    [data-slide="11"] .u-big .unit { font-family: var(--sans); font-size: 19px; font-weight: 400; fill: var(--gray); }
+    [data-slide="11"] .u-red { font-family: var(--sans); font-size: 19px; font-weight: 600; fill: var(--red); }
+    [data-slide="11"] .u-cap { font-family: var(--sans); font-size: 14px; fill: var(--gray); }
+    [data-slide="11"] .u-source-t { font-family: var(--sans); font-size: 19px; font-weight: 600; fill: #fff; }
+    [data-slide="11"] .u-source-s { font-family: var(--sans); font-size: 12px; fill: #9DB9FF; letter-spacing: .04em; }
+    [data-slide="11"] .u-target-t { font-family: var(--sans); font-size: 23px; font-weight: 700; fill: #fff; letter-spacing: .04em; }
+    [data-slide="11"] .u-target-s { font-family: var(--sans); font-size: 16px; fill: #35415C; font-weight: 400; }
+    [data-slide="11"] .u-anno { font-family: var(--sans); font-size: 15px; font-weight: 600; fill: var(--amber); }
+    [data-slide="11"] .shrink-ring {
+      transform-box: fill-box;
+      transform-origin: center;
+    }
+    [data-slide="11"] .slide.is-active .shrink-ring {
+      animation: s10-shrink 1.15s cubic-bezier(.2, .8, .2, 1) both;
+      animation-delay: .3s;
+    }
+    @keyframes s10-shrink {
+      from { transform: scale(2.35); opacity: 0; }
+      to   { transform: scale(1); opacity: .5; }
+    }
+    [data-slide="11"] .s09-legend {
+      position: absolute;
+      left: 22px;
+      bottom: 18px;
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      padding: 8px 14px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, .82);
+      border: 1px solid var(--line);
+      font-size: 13px;
+      color: var(--gray);
+      backdrop-filter: blur(2px);
+    }
+    [data-slide="11"] .s09-legend i {
+      display: inline-block;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      margin-right: 6px;
+      vertical-align: -1px;
+    }
+    [data-slide="11"] .s09-legend .g { background: #8A93A6; }
+    [data-slide="11"] .s09-legend .k { background: #B86A05; }
+  `,
+  html: `
+    <div class="slide-inner">
+      <div class="slide-head">
+        <div class="head-main">
+          <div class="eyebrow">PART 02 · 拆解 1 / 8 · 先泼冷水</div>
+          <h1 class="slide-title">不是真懂生物学，只是用上文把瞎猜<strong class="hl">剪枝</strong></h1>
           <div class="premise">
-            拆解 1 泼了冷水：它只是条件剪枝 —— <b>但整个工程里也有一处不靠剪枝、反而意外打赢的：</b>不看立体结构、只死磕一维字母，结果连非编码 RNA 也一并造出来了。
+            第 2 页说过它是个只会猜字母的毛坯模型 —— <b>那为什么喂一段“邻近基因”当开头，它就能写出有功能的蛋白？</b>不是它懂生化原理，而是<b>一次极强的条件剪枝</b>。
           </div>
         </div>
+        <div class="topic-chip" data-shared-id="shared-topic-1">
+          <div class="chip-top">
+            <span class="chip-badge">01 · 先泼冷水</span>
+            <span class="chip-ico">
+              <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="13" r="6"/><circle cx="12" cy="35" r="6"/>
+                <path d="M17.2 17.2 L40 36 M17.2 30.8 L40 12"/>
+              </svg>
+            </span>
+          </div>
+          <div class="chip-title">条件剪枝</div>
+          <div class="chip-sub">把 20<sup>100</sup> 的瞎猜空间切到极小一块</div>
+        </div>
+      </div>
 
-        <div class="content">
-          <div class="lanes">
-            <!-- 上赛道：传统 3D 结构派 -->
-            <div class="card lane upper">
-              <div class="lane-head">
-                <span class="lane-tag red">上赛道 · 传统 3D 结构派</span>
-                <span class="lane-title">AlphaFold / RFdiffusion：先造刚性 3D 外壳，再反推序列</span>
-              </div>
-              <div class="upper-flow">
-                <div class="demand-node">
-                  <b>输入需求</b>
-                  造一个能干活的全新功能分子
+      <div class="content">
+        <div class="s09-grid">
+          <!-- LEFT: model comparison -->
+          <div class="left-col">
+            <div class="vs-row">
+              <div class="model-card evo" data-shared-id="shared-base-node">
+                <div class="mc-kicker">PRETRAINED BASE · 7B · 1D DNA</div>
+                <div class="mc-name">Evo 1.5</div>
+                <div class="mc-sub">毛坯 Base 模型 · 2026</div>
+                <div class="mc-desc">只做完“猜下一个 A/T/C/G”的预训练，没碰指令微调和 3D 结构。</div>
+                <div class="mc-sample">
+                  …ATCGAT<em>??</em>GCTA…
+                  <span>常吐病句 / 乱码</span>
                 </div>
-                <svg class="fork-svg" viewBox="0 0 62 220" preserveAspectRatio="none" aria-hidden="true">
-                  <path class="ok" d="M2 110 C26 110 28 55 60 55"/>
-                  <path class="bad" d="M2 110 C26 110 28 165 60 165"/>
-                </svg>
-                <div class="branches">
-                  <div class="branch ok">
-                    <div class="branch-head">
-                      <b>分支 1 · 刚性蛋白</b>
-                      <span class="pill pill-green">✔ 通行</span>
-                    </div>
-                    <div class="branch-body">
-                      <div class="branch-info">
-                        <div class="branch-desc">三维结构稳定，人类已攒下几十万条 PDB 数据</div>
-                        <div class="pdb-track"><div class="pdb-fill" data-anim="growX" style="--d:.35s"></div></div>
-                        <div class="branch-meta">PDB 结构数据：<b>几十万条 ✔</b></div>
-                      </div>
-                      <div class="thumb-3d img-cover" style="background-image:url('assets/images/p12-alphafold.jpg')">
-                        <span>图源 Wikimedia Commons</span>
-                      </div>
-                    </div>
-                  </div>
-
-                  <div class="branch fail">
-                    <div class="wall-flash"></div>
-                    <div class="branch-head">
-                      <b>分支 2 · 非编码 RNA</b>
-                      <span class="pill pill-red">✕ 撞墙</span>
-                    </div>
-                    <div class="branch-body">
-                      <div class="branch-info">
-                        <div class="branch-desc">像煮熟的面条，形状不稳定 · 3D 结构数据几乎为零</div>
-                        <div class="pdb-track"><div class="pdb-fill" data-anim="growX" style="--d:.55s"></div></div>
-                        <div class="branch-meta">实验 3D 结构：<b>几乎为零 ✕</b></div>
-                      </div>
-                      <div class="noodle-box">${NOODLE}</div>
-                    </div>
-                    <span class="probe">3D 派 → 撞停</span>
-                    <div class="red-wall"><span>红墙</span></div>
-                  </div>
+              </div>
+              <div class="model-card gpt" data-anim="rise" style="--d:.12s">
+                <div class="mc-kicker">PRETRAINED BASE · TEXT</div>
+                <div class="mc-name">GPT-3 Base</div>
+                <div class="mc-sub">2020 年刚出炉的底座</div>
+                <div class="mc-desc">同样的毛坯底座：只做文字接龙，听不懂人类想让它干什么。</div>
+                <div class="mc-sample">
+                  …the of and <em>??</em> it…
+                  <span>常吐病句 / 乱码</span>
                 </div>
               </div>
             </div>
 
-            <!-- 下赛道：Evo 1D 序列派 -->
-            <div class="card lane lower">
-              <div class="lane-head">
-                <span class="lane-tag green">下赛道 · Evo 1D 序列派</span>
-                <span class="lane-title">丢掉 3D 外壳：全部摊平在同一条 1D 字母带上</span>
+            <div class="same-strip" data-anim="rise" style="--d:.22s">
+              <span class="eq">=</span>
+              <div>
+                <div class="t">都只是“文字接龙”：看到前文，猜下一个字母 / 词</div>
+                <div class="d">大致相当于 2020 年的 GPT-3 底座 —— 没学过指令，也没见过 3D 长相</div>
               </div>
-              <div class="lower-body">
-                <div class="seg-row">
-                  <div class="seg normal">
-                    <span class="seg-kicker">种子 A</span>
-                    <span class="seg-name">普通蛋白</span>
-                    <span class="seg-note">天然配套基因片段</span>
-                  </div>
+            </div>
 
-                  <div class="seg kpi17" data-shared-id="shared-kpi-17">
-                    <span class="badge-x">Acr</span>
-                    <div class="seg-text">
-                      <span class="seg-kicker">怪蛋白 · 意外收获</span>
-                      <span class="seg-name">EvoAcr1/2</span>
-                      <span class="seg-note">AlphaFold 算成乱麻，活菌里照样管用</span>
-                    </div>
-                  </div>
-
-                  <div class="seg rna">
-                    <div class="rna-hairpin" data-shared-id="shared-kpi-rna">${HAIRPIN}</div>
-                    <div class="seg-text">
-                      <span class="seg-kicker">非编码 RNA · 打通死穴</span>
-                      <span class="seg-name">EvoAT6</span>
-                      <span class="seg-note">软塌塌的 RNA 也照样接龙成功</span>
-                    </div>
-                  </div>
-                </div>
-
-                <div class="tape">
-                  <span class="tape-label">1D 字母带 · DNA / RNA 平起平坐 · T 自动翻转成 U</span>
-                  ${tape}
-                </div>
-
-                <div class="green-lane">
-                  <div class="green-track">
-                    <span class="beam"></span>
-                    <span class="gl">普通蛋白 ✔</span>
-                    <span class="gl">怪蛋白 EvoAcr1/2 ✔</span>
-                    <span class="gl">非编码 RNA EvoAT6 ✔</span>
-                  </div>
-                  <div class="green-foot">
-                    <div class="green-desc">
-                      只要都是<b>一维字母串</b>，同一套模型就能一路绿灯：<b>编码蛋白、AlphaFold 看不懂的怪蛋白、非编码 RNA 全部包圆</b>。
-                    </div>
-                    <span class="strike-callout">漂亮的降维打击</span>
-                  </div>
-                </div>
+            <div class="cold-card" data-anim="rise" style="--d:.32s">
+              <div class="cold-title">
+                <span>那为什么接得出抗 CRISPR 蛋白？</span>
+                <span class="pill pill-blue" style="margin-left:auto;">不是懂了生化原理</span>
               </div>
+              <ul class="cold-list">
+                <li>一个 100 个氨基酸的蛋白，排列组合有 <b>20<sup>100</sup></b> 种，盲猜中奖率几乎为零。</li>
+                <li>喂一段已知功能的邻近基因当上文，等于靠统计规律把搜索空间<b>死死锁在“大概率配套”的极小一块</b>里抽样。</li>
+                <li>本质是一次极强的<b>条件剪枝</b>：不是 AI 看懂了生物学，而是把中奖率强行拉高。</li>
+              </ul>
+              <div class="cold-flow" data-anim="fade" style="--d:.5s">
+                <span class="cf-node">20<sup>100</sup> 种排列</span>
+                <span class="cf-arrow">→</span>
+                <span class="cf-node blue">用已知上文剪枝</span>
+                <span class="cf-arrow">→</span>
+                <span class="cf-node amber">极小候选区</span>
+              </div>
+              <div class="cold-foot">论文把方法叫“语义设计”，拆开看，<b>仍是条件概率 + 大规模抽样</b>。</div>
             </div>
           </div>
 
-          <!-- 右侧栏：主题块 + 配图 + 注释 -->
-          <div class="side">
-            <div class="topic-card" data-shared-id="shared-topic-4">
-              <div class="topic-kicker">TOPIC 04 · 拆解 4</div>
-              <div class="topic-title">真亮点</div>
-              <div class="topic-sub">抛弃 3D 结构、回归 1D 字母：反而绕开了非编码 RNA 的结构死穴</div>
-            </div>
+          <!-- RIGHT: sequence space pruning map -->
+          <div class="universe-card">
+            <svg viewBox="0 0 1100 690" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+              <defs>
+                <linearGradient id="s10-beam" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0" stop-color="#0B6AE9" stop-opacity=".40"/>
+                  <stop offset="1" stop-color="#0B6AE9" stop-opacity=".08"/>
+                </linearGradient>
+                <marker id="s10-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+                  <path d="M0 0 L10 5 L0 10 Z" fill="#B86A05"/>
+                </marker>
+              </defs>
 
-            <div class="photo-card">
-              <span class="ph-tag">3D 结构派的地盘</span>
-              <div class="ph-cap">
-                <b>刚性蛋白 · 几十万 PDB 结构</b>
-                <span>图源：Wikimedia Commons · 3D 结构数据充足，才是 3D 派通行证</span>
-              </div>
-            </div>
+              <!-- stats -->
+              <text x="34" y="52" class="u-k">全部可能序列</text>
+              <text x="34" y="108" class="u-big">20<tspan class="sup" dy="-24">100</tspan><tspan class="unit" dy="24"> 种</tspan></text>
+              <text x="34" y="146" class="u-red">盲猜中奖率 ≈ 0</text>
 
-            <div class="side-note">
-              <b>死穴在哪：</b>非编码 RNA 像煮熟的面条一样软塌塌，全球实验 3D 结构少得可怜；只认 3D 的 AI 在这里直接“失明”。
+              <!-- beam from known context -->
+              <path d="M 528 86 L 384 352 L 736 352 L 592 86 Z" fill="url(#s10-beam)" data-anim="fade" style="--d:.15s"/>
+              <path d="M 528 86 L 384 352 M 592 86 L 736 352" fill="none" stroke="#0B6AE9" stroke-width="2" stroke-dasharray="7 7" opacity=".55" data-anim="draw" pathLength="1" style="--d:.25s"/>
+
+              <!-- all possible sequences: gray random dots -->
+              <g fill="#8A93A6" fill-opacity=".58" data-anim="fade" style="--d:.02s">
+                <circle cx="365" cy="131" r="1.8"/><circle cx="588" cy="259" r="2"/><circle cx="87" cy="344" r="2.2"/><circle cx="65" cy="300" r="2"/><circle cx="471" cy="536" r="2.4"/><circle cx="156" cy="174" r="2.2"/><circle cx="684" cy="609" r="2.4"/><circle cx="631" cy="278" r="2"/><circle cx="1049" cy="68" r="2.8"/><circle cx="926" cy="214" r="2.8"/><circle cx="349" cy="530" r="2.8"/><circle cx="215" cy="389" r="2.4"/><circle cx="696" cy="263" r="2.2"/><circle cx="88" cy="164" r="1.8"/><circle cx="739" cy="297" r="2.2"/><circle cx="355" cy="391" r="1.8"/><circle cx="501" cy="220" r="2"/><circle cx="859" cy="459" r="2.4"/><circle cx="282" cy="385" r="1.8"/><circle cx="576" cy="565" r="2.2"/><circle cx="790" cy="213" r="1.8"/><circle cx="1053" cy="111" r="1.8"/><circle cx="464" cy="494" r="2.2"/><circle cx="185" cy="333" r="1.8"/><circle cx="67" cy="441" r="2.8"/><circle cx="827" cy="384" r="2"/><circle cx="944" cy="228" r="1.8"/><circle cx="755" cy="397" r="2.2"/><circle cx="634" cy="314" r="1.8"/><circle cx="906" cy="607" r="2.4"/><circle cx="523" cy="438" r="1.8"/><circle cx="90" cy="461" r="2.2"/><circle cx="704" cy="636" r="2.8"/><circle cx="887" cy="211" r="2.4"/><circle cx="430" cy="441" r="2.2"/><circle cx="50" cy="317" r="2.8"/><circle cx="88" cy="501" r="2"/><circle cx="162" cy="189" r="1.8"/><circle cx="436" cy="563" r="2.8"/><circle cx="110" cy="310" r="2"/><circle cx="602" cy="570" r="1.8"/><circle cx="885" cy="558" r="2"/><circle cx="318" cy="289" r="2.2"/><circle cx="402" cy="571" r="1.8"/><circle cx="1030" cy="131" r="2"/><circle cx="211" cy="179" r="2"/><circle cx="271" cy="331" r="2.2"/><circle cx="643" cy="198" r="2.2"/><circle cx="30" cy="291" r="2.8"/><circle cx="413" cy="380" r="2"/><circle cx="1025" cy="454" r="2.2"/><circle cx="566" cy="411" r="2.4"/><circle cx="969" cy="508" r="2.8"/><circle cx="942" cy="519" r="2"/><circle cx="437" cy="279" r="2.2"/><circle cx="135" cy="421" r="2.2"/><circle cx="132" cy="258" r="1.8"/><circle cx="53" cy="565" r="2.2"/><circle cx="670" cy="129" r="1.8"/><circle cx="290" cy="248" r="1.8"/><circle cx="408" cy="114" r="1.8"/><circle cx="916" cy="636" r="2.8"/><circle cx="514" cy="330" r="2.8"/><circle cx="385" cy="199" r="2"/><circle cx="895" cy="137" r="2.8"/><circle cx="50" cy="611" r="2.4"/><circle cx="579" cy="627" r="2.4"/><circle cx="931" cy="458" r="1.8"/><circle cx="300" cy="260" r="2.4"/><circle cx="201" cy="503" r="2.4"/><circle cx="584" cy="507" r="2.8"/><circle cx="371" cy="174" r="2.4"/><circle cx="876" cy="631" r="2.8"/><circle cx="920" cy="524" r="2.2"/><circle cx="884" cy="484" r="2"/><circle cx="264" cy="351" r="2"/><circle cx="55" cy="208" r="2.2"/><circle cx="298" cy="456" r="2"/><circle cx="1028" cy="308" r="2"/><circle cx="1008" cy="633" r="2.4"/><circle cx="1027" cy="259" r="2.2"/><circle cx="257" cy="176" r="1.8"/><circle cx="232" cy="163" r="2"/><circle cx="680" cy="580" r="1.8"/><circle cx="907" cy="328" r="1.8"/><circle cx="710" cy="520" r="2.2"/><circle cx="115" cy="436" r="2.4"/><circle cx="979" cy="509" r="2"/><circle cx="812" cy="327" r="1.8"/><circle cx="213" cy="513" r="1.8"/><circle cx="374" cy="520" r="2.4"/><circle cx="1044" cy="278" r="2.8"/><circle cx="447" cy="608" r="2.2"/><circle cx="786" cy="142" r="2.8"/><circle cx="974" cy="524" r="2"/><circle cx="179" cy="536" r="2.2"/><circle cx="1053" cy="434" r="1.8"/><circle cx="393" cy="369" r="2.4"/><circle cx="1043" cy="430" r="2"/><circle cx="578" cy="600" r="2"/><circle cx="481" cy="563" r="2.2"/><circle cx="892" cy="167" r="2.4"/><circle cx="290" cy="216" r="1.8"/><circle cx="278" cy="392" r="2.2"/><circle cx="298" cy="291" r="2.2"/><circle cx="163" cy="586" r="2.2"/><circle cx="397" cy="315" r="2.8"/><circle cx="637" cy="583" r="2.2"/><circle cx="467" cy="591" r="2"/><circle cx="552" cy="359" r="1.8"/><circle cx="487" cy="150" r="2.2"/><circle cx="30" cy="520" r="2"/><circle cx="207" cy="324" r="2.2"/><circle cx="786" cy="374" r="2"/><circle cx="368" cy="351" r="1.8"/><circle cx="608" cy="511" r="2.2"/><circle cx="137" cy="376" r="2.4"/><circle cx="286" cy="206" r="1.8"/><circle cx="835" cy="345" r="2.4"/><circle cx="615" cy="496" r="2.2"/><circle cx="982" cy="306" r="2.8"/><circle cx="668" cy="343" r="2"/><circle cx="563" cy="456" r="2"/><circle cx="500" cy="360" r="2.8"/><circle cx="527" cy="605" r="1.8"/><circle cx="759" cy="566" r="1.8"/><circle cx="1013" cy="196" r="2.2"/><circle cx="612" cy="606" r="1.8"/><circle cx="906" cy="122" r="2"/><circle cx="153" cy="305" r="2.4"/><circle cx="102" cy="184" r="2.8"/><circle cx="103" cy="442" r="1.8"/><circle cx="848" cy="578" r="2.4"/><circle cx="188" cy="470" r="1.8"/><circle cx="718" cy="126" r="2.2"/><circle cx="951" cy="621" r="2.2"/><circle cx="256" cy="612" r="2"/><circle cx="443" cy="332" r="1.8"/><circle cx="1063" cy="539" r="2.8"/><circle cx="195" cy="299" r="2.8"/><circle cx="566" cy="243" r="2"/><circle cx="231" cy="231" r="2.8"/><circle cx="783" cy="52" r="2.4"/><circle cx="607" cy="304" r="2.2"/><circle cx="45" cy="239" r="2.4"/><circle cx="680" cy="347" r="2"/><circle cx="93" cy="631" r="2.2"/><circle cx="852" cy="623" r="2.8"/><circle cx="136" cy="199" r="2"/>
+              </g>
+
+              <!-- shrinking dashed mask ring -->
+              <circle class="shrink-ring" cx="560" cy="405" r="150" fill="none" stroke="#B86A05" stroke-width="2.5" stroke-dasharray="10 9"/>
+
+              <!-- target: pruned, highlighted region -->
+              <g data-anim="pop" style="--d:.42s">
+                <circle cx="560" cy="405" r="112" fill="#FFF8EA" stroke="#B86A05" stroke-width="3"/>
+                <circle cx="560" cy="405" r="97" fill="none" stroke="rgba(184,106,5,.35)" stroke-width="1.5" stroke-dasharray="4 6"/>
+                <g fill="#B86A05" fill-opacity=".82">
+                  <circle cx="510" cy="421" r="4"/><circle cx="599" cy="385" r="5"/><circle cx="505" cy="402" r="4"/><circle cx="579" cy="449" r="4.5"/><circle cx="509" cy="351" r="4"/><circle cx="584" cy="421" r="5"/><circle cx="624" cy="446" r="4"/><circle cx="559" cy="401" r="5"/><circle cx="650" cy="395" r="4"/><circle cx="527" cy="357" r="4"/><circle cx="603" cy="413" r="5"/><circle cx="486" cy="434" r="5"/><circle cx="535" cy="412" r="5"/><circle cx="596" cy="349" r="4"/><circle cx="551" cy="425" r="5"/><circle cx="564" cy="368" r="4.5"/><circle cx="581" cy="375" r="4.5"/><circle cx="613" cy="431" r="5"/><circle cx="629" cy="389" r="4"/><circle cx="521" cy="390" r="4.5"/><circle cx="585" cy="469" r="4"/><circle cx="601" cy="449" r="4"/><circle cx="532" cy="483" r="4"/><circle cx="562" cy="461" r="4"/><circle cx="531" cy="436" r="5"/><circle cx="487" cy="368" r="4.5"/>
+                </g>
+                <!-- axis ticks around target -->
+                <circle cx="560" cy="405" r="6" fill="#0B6AE9"/>
+                <circle cx="560" cy="405" r="6" fill="none" stroke="#0B6AE9" stroke-width="8" opacity=".18"/>
+              </g>
+
+              <!-- source label at top -->
+              <g data-anim="rise" style="--d:.05s">
+                <rect x="380" y="20" width="360" height="66" rx="14" fill="#0F1A38"/>
+                <text x="560" y="47" text-anchor="middle" class="u-source-t">已知上文基因（邻近基因）</text>
+                <text x="560" y="69" text-anchor="middle" class="u-source-s">一段已知功能的 DNA · 起点</text>
+              </g>
+
+              <!-- callout to target -->
+              <g data-anim="fade" style="--d:.65s">
+                <path d="M 800 405 H 700" fill="none" stroke="#B86A05" stroke-width="2.5" marker-end="url(#s10-arrow)"/>
+                <text x="812" y="399" class="u-anno">按统计规律一刀切</text>
+                <text x="812" y="424" class="u-cap">只留下“大概率配套”的候选</text>
+              </g>
+
+              <!-- target label -->
+              <g data-anim="pop" style="--d:.7s">
+                <rect x="442" y="540" width="236" height="48" rx="24" fill="#0F1A38"/>
+                <text x="560" y="572" text-anchor="middle" class="u-target-t">条件剪枝</text>
+                <text x="560" y="618" text-anchor="middle" class="u-target-s">把搜索空间锁进极小一块地盘</text>
+              </g>
+            </svg>
+            <div class="s09-legend">
+              <span><i class="g"></i>灰点 = 随机排列组合（20<sup>100</sup> 种）</span>
+              <span><i class="k"></i>高亮区 = 用上文剪枝后的候选区</span>
             </div>
           </div>
         </div>
       </div>
-    `
-  });
-})();
+    </div>
+  `
+});
