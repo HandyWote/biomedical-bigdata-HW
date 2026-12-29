@@ -1,539 +1,442 @@
 /* ============================================================
-   Slide 15 · 支线 · 我们的判断：概率真相
-   17% 和 50% 仍是提高赔率后的抽奖
+   Slide 15 · 支线 · 我们的解释：邻近上下文改变候选分布
    ============================================================ */
-(() => {
-  const leftCells = Array.from({ length: 100 }, (_, i) =>
-    `<span class="wf-cell ${i < 17 ? 'eff' : 'waste'}"></span>`
-  ).join('');
+DECK.define({
+  id: 15,
+  section: '支线 · 我们的解释 · 邻近上下文改变候选分布',
+  title: '我们的解释：邻近上下文改变了候选分布，能否据此判断模型理解了生物学？',
+  steps: 0,
+  css: `
+    [data-slide="15"] .content {
+      display: grid;
+      grid-template-columns: 620px 1fr;
+      gap: 24px;
+      height: 100%;
+    }
+    [data-slide="15"] .left-col {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      height: 100%;
+      min-height: 0;
+    }
+    [data-slide="15"] .vs-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      flex: 0 0 auto;
+    }
+    [data-slide="15"] .model-card {
+      display: flex;
+      flex-direction: column;
+      min-height: 234px;
+      padding: 18px 18px 16px;
+      border-radius: 16px;
+    }
+    [data-slide="15"] .model-card.evo {
+      background: linear-gradient(140deg, #0F1A38, #1B2B74);
+      color: #fff;
+      box-shadow: 0 14px 28px rgba(15, 26, 56, .24);
+    }
+    [data-slide="15"] .model-card.gpt {
+      background: #F8F9FC;
+      border: 1.5px solid var(--line);
+      color: var(--ink);
+    }
+    [data-slide="15"] .mc-kicker {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: .14em;
+      text-transform: uppercase;
+      color: #9DB9FF;
+    }
+    [data-slide="15"] .model-card.gpt .mc-kicker { color: var(--gray-2); }
+    [data-slide="15"] .mc-name {
+      margin-top: 6px;
+      font-family: var(--sans);
+      font-weight: 700;
+      font-size: 30px;
+      line-height: 1.1;
+      letter-spacing: .01em;
+    }
+    [data-slide="15"] .mc-sub {
+      margin-top: 4px;
+      font-size: 13px;
+      color: #9DB9FF;
+      letter-spacing: .04em;
+      font-weight: 400;
+    }
+    [data-slide="15"] .model-card.gpt .mc-sub { color: var(--gray); }
+    [data-slide="15"] .mc-desc {
+      margin-top: 12px;
+      font-size: 15px;
+      line-height: 1.45;
+      color: #C7D2E8;
+    }
+    [data-slide="15"] .model-card.gpt .mc-desc { color: #35415C; }
+    [data-slide="15"] .mc-sample {
+      margin-top: auto;
+      padding: 9px 11px;
+      border-radius: 9px;
+      background: rgba(0, 0, 0, .28);
+      border: 1px solid rgba(255, 255, 255, .12);
+      font-family: 'DejaVu Sans Mono', 'Consolas', monospace;
+      font-size: 13px;
+      line-height: 1.45;
+      color: #F7CE8C;
+      white-space: nowrap;
+      overflow: hidden;
+    }
+    [data-slide="15"] .model-card.gpt .mc-sample {
+      background: #fff;
+      border-color: var(--line);
+      color: var(--red);
+    }
+    [data-slide="15"] .mc-sample span {
+      display: block;
+      margin-top: 3px;
+      font-family: var(--sans);
+      font-size: 12px;
+      color: #A9B9D8;
+      letter-spacing: .02em;
+    }
+    [data-slide="15"] .model-card.gpt .mc-sample span { color: var(--gray); }
+    [data-slide="15"] .same-strip {
+      flex: 0 0 auto;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 13px 16px;
+      border-radius: 14px;
+      background: var(--blue-soft);
+      border: 1px solid var(--blue-line);
+    }
+    [data-slide="15"] .same-strip .eq {
+      flex: 0 0 auto;
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: var(--blue);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--sans);
+      font-weight: 700;
+      font-size: 24px;
+      line-height: 1;
+    }
+    [data-slide="15"] .same-strip .t {
+      font-size: 17px;
+      font-weight: 600;
+      line-height: 1.35;
+      color: var(--ink);
+    }
+    [data-slide="15"] .same-strip .d {
+      font-size: 12.5px;
+      color: var(--gray);
+      font-weight: 400;
+      margin-top: 2px;
+    }
+    [data-slide="15"] .cold-card {
+      flex: 1 1 auto;
+      min-height: 0;
+      padding: 18px 20px 16px;
+      border-radius: 16px;
+      background: #fff;
+      border: 1px solid var(--line);
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+    }
+    [data-slide="15"] .cold-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-family: var(--sans);
+      font-weight: 700;
+      font-size: 21px;
+      color: var(--ink);
+      line-height: 1.2;
+    }
+    [data-slide="15"] .cold-title .pill { font-family: var(--sans); }
+    [data-slide="15"] .cold-list {
+      margin: 14px 0 0;
+      padding: 0;
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+    [data-slide="15"] .cold-list li {
+      position: relative;
+      padding-left: 22px;
+      font-size: 16px;
+      line-height: 1.5;
+      color: #35415C;
+    }
+    [data-slide="15"] .cold-list li::before {
+      content: '';
+      position: absolute;
+      left: 2px;
+      top: 9px;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--blue);
+    }
+    [data-slide="15"] .cold-list b { font-weight: 600; color: var(--ink); }
+    [data-slide="15"] .cold-flow {
+      margin-top: auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 11px 13px;
+      border-radius: 12px;
+      background: var(--soft);
+      border: 1px solid var(--line);
+    }
+    [data-slide="15"] .cf-node {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 7px 10px;
+      border-radius: 8px;
+      background: #fff;
+      border: 1px solid var(--line);
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--ink);
+      white-space: nowrap;
+    }
+    [data-slide="15"] .cf-node.blue {
+      background: var(--blue-soft);
+      border-color: var(--blue-line);
+      color: var(--blue);
+    }
+    [data-slide="15"] .cf-node.amber {
+      background: var(--amber-soft);
+      border-color: #EFD3A8;
+      color: var(--amber);
+    }
+    [data-slide="15"] .cf-arrow {
+      flex: 0 0 auto;
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--gray-2);
+    }
+    [data-slide="15"] .cold-foot {
+      margin-top: 12px;
+      padding-top: 10px;
+      font-size: 13px;
+      color: var(--gray);
+      line-height: 1.4;
+      border-top: 1px dashed var(--line);
+    }
+    [data-slide="15"] .cold-foot b { color: var(--blue); font-weight: 600; }
 
-  const rightCells = Array.from({ length: 100 }, (_, i) => {
-    const cls = i === 39 ? 'gold' : (i < 50 ? 'eff-cyan' : 'waste');
-    return `<span class="wf-cell ${cls}"></span>`;
-  }).join('');
+    /* ---------- right: sequence space pruning ---------- */
+    [data-slide="15"] .universe-card {
+      position: relative;
+      height: 100%;
+      min-height: 0;
+      border-radius: 18px;
+      background:
+        radial-gradient(720px 420px at 52% 62%, rgba(11, 106, 233, .08), transparent 70%),
+        linear-gradient(165deg, #F8FAFF 0%, #EEF3FC 100%);
+      border: 1px solid var(--line);
+      overflow: hidden;
+    }
+    [data-slide="15"] .universe-card svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+    [data-slide="15"] .u-k { font-family: var(--sans); font-size: 15px; font-weight: 600; fill: var(--gray); letter-spacing: .04em; }
+    [data-slide="15"] .u-big { font-family: var(--sans); font-size: 50px; font-weight: 700; fill: var(--ink); letter-spacing: -.01em; }
+    [data-slide="15"] .u-big .sup { font-family: 'Inter', sans-serif; font-size: 22px; font-weight: 700; fill: var(--blue); }
+    [data-slide="15"] .u-big .unit { font-family: var(--sans); font-size: 19px; font-weight: 400; fill: var(--gray); }
+    [data-slide="15"] .u-red { font-family: var(--sans); font-size: 19px; font-weight: 600; fill: var(--red); }
+    [data-slide="15"] .u-cap { font-family: var(--sans); font-size: 14px; fill: var(--gray); }
+    [data-slide="15"] .u-source-t { font-family: var(--sans); font-size: 19px; font-weight: 600; fill: #fff; }
+    [data-slide="15"] .u-source-s { font-family: var(--sans); font-size: 12px; fill: #9DB9FF; letter-spacing: .04em; }
+    [data-slide="15"] .u-target-t { font-family: var(--sans); font-size: 23px; font-weight: 700; fill: #fff; letter-spacing: .04em; }
+    [data-slide="15"] .u-target-s { font-family: var(--sans); font-size: 16px; fill: #35415C; font-weight: 400; }
+    [data-slide="15"] .u-anno { font-family: var(--sans); font-size: 15px; font-weight: 600; fill: var(--amber); }
+    [data-slide="15"] .shrink-ring {
+      transform-box: fill-box;
+      transform-origin: center;
+    }
+    [data-slide="15"].is-active .shrink-ring {
+      animation: s15-shrink 1.15s cubic-bezier(.2, .8, .2, 1) both;
+      animation-delay: .3s;
+    }
+    @keyframes s15-shrink {
+      from { transform: scale(2.35); opacity: 0; }
+      to   { transform: scale(1); opacity: .5; }
+    }
+    [data-slide="15"] .s15-legend {
+      position: absolute;
+      left: 22px;
+      bottom: 18px;
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      padding: 8px 14px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, .82);
+      border: 1px solid var(--line);
+      font-size: 13px;
+      color: var(--gray);
+      backdrop-filter: blur(2px);
+    }
+    [data-slide="15"] .s15-legend i {
+      display: inline-block;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      margin-right: 6px;
+      vertical-align: -1px;
+    }
+    [data-slide="15"] .s15-legend .g { background: #8A93A6; }
+    [data-slide="15"] .s15-legend .k { background: #B86A05; }
+  `,
+  html: `
+    <div class="slide-inner">
+      <div class="slide-head">
+        <div class="eyebrow">支线 · 我们的解释 · 邻近上下文改变候选分布</div>
+        <h1 class="slide-title">我们的解释：邻近上下文<span class="hl">改变了候选分布</span>，能否据此判断模型理解了生物学？</h1>
+        <div class="premise">
+          一个 100 个氨基酸的蛋白有 <b>20<sup>100</sup></b> 种排列，盲猜中奖率几乎为零；喂一段已知功能的邻近基因当上文，模型只是按统计规律把候选分布挪向“大概率配套”的小区域。
+        </div>
+      </div>
 
-  DECK.define({
-    id: 15,
-    section: 'PART 02 · 支线 · 我们的判断：概率真相',
-    title: '17% 和 50% 仍是提高赔率后的抽奖',
-    steps: 0,
-    css: `
-      [data-slide="15"] {
-        background: linear-gradient(180deg, #FFFFFF 0%, #FFFCF7 100%);
-      }
-      [data-slide="15"] .eyebrow {
-        color: var(--amber);
-      }
-      [data-slide="15"] .eyebrow::before {
-        background: var(--amber);
-      }
-      [data-slide="15"] .slide-title .hl {
-        color: var(--amber);
-      }
-      [data-slide="15"] .premise {
-        border-left-color: var(--amber);
-        background: var(--amber-soft);
-        color: #4A3A20;
-      }
-      [data-slide="15"] .premise b {
-        color: #6E4300;
-      }
-      [data-slide="15"] .content {
-        display: flex;
-        flex-direction: column;
-        gap: 14px;
-        min-height: 0;
-      }
-      [data-slide="15"] .top-row {
-        flex: 0 0 auto;
-        height: 46px;
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 20px;
-      }
-      [data-slide="15"] .topic-chip {
-        display: inline-flex;
-        align-items: center;
-        gap: 12px;
-        height: 46px;
-        padding: 0 18px 0 9px;
-        border-radius: 12px;
-        border: 1.5px solid #F0D4A8;
-        background: linear-gradient(90deg, #FDF3E3, #FFFBF4);
-        color: var(--ink);
-        box-shadow: var(--shadow-sm);
-        white-space: nowrap;
-      }
-      [data-slide="15"] .topic-kicker {
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        height: 30px;
-        padding: 0 10px;
-        border-radius: 8px;
-        background: var(--amber);
-        color: #fff;
-        font-size: 12px;
-        font-weight: 600;
-        letter-spacing: .04em;
-        line-height: 1;
-      }
-      [data-slide="15"] .topic-name {
-        font-family: var(--serif);
-        font-weight: 700;
-        font-size: 21px;
-        line-height: 1;
-        letter-spacing: .01em;
-      }
-      [data-slide="15"] .topic-sub {
-        padding-left: 12px;
-        border-left: 1px solid #E7C692;
-        font-size: 14px;
-        font-weight: 600;
-        color: var(--amber);
-        line-height: 1;
-      }
-      [data-slide="15"] .legend {
-        display: flex;
-        align-items: center;
-        gap: 18px;
-        font-size: 14px;
-        color: var(--gray);
-        white-space: nowrap;
-      }
-      [data-slide="15"] .legend span {
-        display: inline-flex;
-        align-items: center;
-        gap: 7px;
-      }
-      [data-slide="15"] .legend i {
-        display: inline-block;
-        width: 14px;
-        height: 14px;
-        border-radius: 4px;
-      }
-      [data-slide="15"] .legend .lg-eff { background: var(--blue); }
-      [data-slide="15"] .legend .lg-cyan { background: var(--cyan); }
-      [data-slide="15"] .legend .lg-waste { background: #DCE2EC; }
-      [data-slide="15"] .legend .lg-gold { background: #F2B24C; box-shadow: 0 0 0 2px #FFF3DC; }
-      [data-slide="15"] .wf-row {
-        flex: 1 1 auto;
-        min-height: 0;
-        display: grid;
-        grid-template-columns: 1fr 1fr;
-        gap: 26px;
-      }
-      [data-slide="15"] .wf-panel {
-        position: relative;
-        min-height: 0;
-        padding: 18px 22px 16px;
-        border: 1px solid var(--line);
-        border-radius: 18px;
-        background: #fff;
-        box-shadow: var(--shadow);
-        display: flex;
-        flex-direction: column;
-        overflow: hidden;
-      }
-      [data-slide="15"] .wf-panel::before {
-        content: '';
-        position: absolute;
-        left: 0;
-        top: 0;
-        right: 0;
-        height: 4px;
-        background: var(--blue);
-      }
-      [data-slide="15"] .wf-panel.right::before {
-        background: var(--cyan);
-      }
-      [data-slide="15"] .panel-top {
-        flex: 0 0 auto;
-        display: flex;
-        align-items: center;
-        gap: 16px;
-        min-width: 0;
-      }
-      [data-slide="15"] .kpi-badge {
-        flex: 0 0 auto;
-        width: 118px;
-        height: 72px;
-        border-radius: 15px;
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        justify-content: center;
-        color: #fff;
-        background: linear-gradient(135deg, #0B6AE9, #2F8BFF);
-        box-shadow: 0 10px 22px rgba(11, 106, 233, .24);
-      }
-      [data-slide="15"] .kpi-badge.b50 {
-        background: linear-gradient(135deg, #0E8F9C, #25B6B8);
-        box-shadow: 0 10px 22px rgba(14, 143, 156, .24);
-      }
-      [data-slide="15"] .kpi-badge .num {
-        font-family: 'Inter', var(--sans);
-        font-weight: 700;
-        font-size: 32px;
-        line-height: 1;
-        letter-spacing: -.02em;
-      }
-      [data-slide="15"] .kpi-badge .lbl {
-        margin-top: 5px;
-        font-size: 11.5px;
-        font-weight: 600;
-        letter-spacing: .03em;
-        line-height: 1;
-        opacity: .92;
-      }
-      [data-slide="15"] .panel-meta {
-        min-width: 0;
-      }
-      [data-slide="15"] .panel-name {
-        font-family: var(--serif);
-        font-weight: 700;
-        font-size: 23px;
-        line-height: 1.15;
-        color: var(--ink);
-        white-space: nowrap;
-      }
-      [data-slide="15"] .panel-sub {
-        margin-top: 5px;
-        font-size: 13px;
-        line-height: 1.3;
-        color: var(--gray);
-        white-space: nowrap;
-      }
-      [data-slide="15"] .panel-stats {
-        margin-left: auto;
-        display: flex;
-        align-items: center;
-        gap: 15px;
-      }
-      [data-slide="15"] .stat {
-        display: flex;
-        flex-direction: column;
-        align-items: flex-end;
-        line-height: 1.15;
-        white-space: nowrap;
-      }
-      [data-slide="15"] .stat b {
-        font-family: 'Inter', var(--sans);
-        font-weight: 700;
-        font-size: 21px;
-        color: var(--ink);
-      }
-      [data-slide="15"] .stat b.blue { color: var(--blue); }
-      [data-slide="15"] .stat b.cyan { color: var(--cyan); }
-      [data-slide="15"] .stat span {
-        margin-top: 4px;
-        font-size: 11.5px;
-        color: var(--gray-2);
-      }
-      [data-slide="15"] .wf-body {
-        flex: 1 1 auto;
-        min-height: 0;
-        margin-top: 14px;
-        display: flex;
-        align-items: stretch;
-        gap: 16px;
-      }
-      [data-slide="15"] .wf-shared-wrap {
-        flex: 0 0 auto;
-        align-self: flex-start;
-        padding: 10px;
-        border-radius: 14px;
-        border: 1.5px solid var(--blue-line);
-        background: linear-gradient(160deg, #F4F8FF, #FFFFFF);
-      }
-      [data-slide="15"] .wf-grid-wrap {
-        flex: 0 0 auto;
-        align-self: flex-start;
-        padding: 10px;
-        border-radius: 14px;
-        border: 1.5px solid #CBE7E3;
-        background: linear-gradient(160deg, #F2FBFA, #FFFFFF);
-      }
-      [data-slide="15"] .wf-grid {
-        display: grid;
-        grid-template-columns: repeat(10, 44px);
-        grid-template-rows: repeat(10, 44px);
-        gap: 5px;
-      }
-      [data-slide="15"] .wf-cell {
-        width: 44px;
-        height: 44px;
-        border-radius: 7px;
-      }
-      [data-slide="15"] .wf-cell.eff {
-        background: linear-gradient(145deg, #0B6AE9, #3A8EFF);
-        box-shadow: inset 0 -3px 0 rgba(0, 0, 0, .12), 0 3px 8px rgba(11, 106, 233, .16);
-      }
-      [data-slide="15"] .wf-cell.eff-cyan {
-        background: linear-gradient(145deg, #0E8F9C, #25B6B8);
-        box-shadow: inset 0 -3px 0 rgba(0, 0, 0, .12), 0 3px 8px rgba(14, 143, 156, .16);
-      }
-      [data-slide="15"] .wf-cell.waste {
-        background: #E9EDF4;
-        box-shadow: inset 0 0 0 1px rgba(138, 147, 166, .12);
-      }
-      [data-slide="15"] .wf-cell.gold {
-        background: linear-gradient(145deg, #E09612, #FFD36A);
-        box-shadow: inset 0 -3px 0 rgba(120, 70, 0, .18), 0 0 14px rgba(242, 178, 76, .65);
-        position: relative;
-        z-index: 2;
-      }
-      [data-slide="15"] .grid-cap {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 8px;
-        margin-top: 8px;
-        font-size: 11px;
-        color: var(--gray);
-        white-space: nowrap;
-      }
-      [data-slide="15"] .grid-cap b { color: var(--blue); font-weight: 600; }
-      [data-slide="15"] .grid-cap.cyan b { color: var(--cyan); }
-      [data-slide="15"] .wf-side {
-        flex: 1 1 auto;
-        min-width: 0;
-        display: flex;
-        flex-direction: column;
-        justify-content: space-between;
-        gap: 12px;
-        padding-top: 2px;
-      }
-      [data-slide="15"] .side-quote {
-        padding: 12px 14px;
-        border-radius: 12px;
-        border: 1px dashed #C9DBFC;
-        background: #F7FAFF;
-        font-size: 12.5px;
-        line-height: 1.45;
-        color: #35415C;
-      }
-      [data-slide="15"] .side-quote b { color: var(--ink); font-weight: 600; }
-      [data-slide="15"] .side-stat {
-        padding: 14px 15px 13px;
-        border-radius: 14px;
-        background: var(--soft);
-        border: 1px solid var(--line);
-      }
-      [data-slide="15"] .big-waste {
-        font-family: 'Inter', var(--sans);
-        font-weight: 700;
-        font-size: 48px;
-        line-height: 1;
-        letter-spacing: -.03em;
-        color: #7C879B;
-      }
-      [data-slide="15"] .big-waste small {
-        margin-left: 2px;
-        font-size: 20px;
-        font-weight: 600;
-        letter-spacing: 0;
-      }
-      [data-slide="15"] .side-stat p {
-        margin: 8px 0 0;
-        font-size: 13px;
-        line-height: 1.45;
-        color: var(--gray);
-      }
-      [data-slide="15"] .side-stat p b {
-        color: var(--ink);
-        font-weight: 600;
-      }
-      [data-slide="15"] .evo-callout {
-        position: relative;
-        padding: 13px 14px 12px 16px;
-        border-radius: 12px;
-        background: linear-gradient(180deg, #FFF9EC, #FDF3E3);
-        border: 1.5px solid #ECC98A;
-        box-shadow: 0 8px 18px rgba(184, 106, 5, .10);
-      }
-      [data-slide="15"] .evo-callout::before {
-        content: '';
-        position: absolute;
-        left: -9px;
-        top: 28px;
-        width: 16px;
-        height: 16px;
-        background: #FFF9EC;
-        border-left: 1.5px solid #ECC98A;
-        border-bottom: 1.5px solid #ECC98A;
-        transform: rotate(45deg);
-      }
-      [data-slide="15"] .evo-line {
-        font-size: 14px;
-        font-weight: 600;
-        line-height: 1.3;
-        color: #7A4A06;
-        white-space: nowrap;
-      }
-      [data-slide="15"] .evo-line b {
-        font-family: 'Inter', var(--sans);
-        font-size: 16px;
-        font-weight: 700;
-        color: #9A5600;
-        letter-spacing: .01em;
-      }
-      [data-slide="15"] .evo-callout p {
-        margin: 7px 0 0;
-        font-size: 12.5px;
-        line-height: 1.45;
-        color: #7B5C2A;
-        font-weight: 400;
-      }
-      [data-slide="15"] .judge-note {
-        padding: 12px 14px;
-        border-radius: 12px;
-        background: #fff;
-        border: 1px solid var(--line);
-        font-size: 12.5px;
-        line-height: 1.45;
-        color: var(--gray);
-      }
-      [data-slide="15"] .judge-note b { color: var(--ink); font-weight: 600; }
-      [data-slide="15"] .takeaway {
-        flex: 0 0 auto;
-        min-height: 52px;
-        padding: 10px 22px;
-        border-radius: 12px;
-        background: linear-gradient(90deg, #0F1A38, #1B2B74);
-        color: #fff;
-        display: flex;
-        align-items: center;
-        gap: 14px;
-        font-size: 19px;
-        font-weight: 600;
-        line-height: 1.35;
-        letter-spacing: .01em;
-        box-shadow: 0 10px 22px rgba(15, 26, 56, .16);
-      }
-      [data-slide="15"] .takeaway .mark {
-        flex: 0 0 auto;
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        width: 28px;
-        height: 28px;
-        border-radius: 8px;
-        background: var(--amber);
-        color: #fff;
-        font-size: 17px;
-        font-weight: 700;
-      }
-      [data-slide="15"] .takeaway b {
-        color: #FFD36A;
-        font-weight: 700;
-      }
-    `,
-    html: `
-      <div class="slide-inner">
-        <div class="slide-head">
-          <div class="eyebrow">支线 · PART 02 · 我们的判断：概率真相</div>
-          <h1 class="slide-title">17% 和 50% 的成功率，本质还是<span class="hl">“提高赔率后的抽奖”</span></h1>
-          <div class="premise">
-            Result 3 的 <b>84 个候选约 17% 有效</b>、Result 2 的解毒候选 <b>约 50% 救活</b> —— 这不是“指哪打哪”：另外 83% / 50% 是废品，<b>EvoAT2 是盲抽碰上的彩蛋</b>。
+      <div class="content">
+        <!-- LEFT: model comparison -->
+        <div class="left-col">
+          <div class="vs-row">
+            <div class="model-card evo">
+              <div class="mc-kicker">PRETRAINED BASE · 7B · 1D DNA</div>
+              <div class="mc-name">Evo 1.5</div>
+              <div class="mc-sub">只做完预训练的 Base 模型</div>
+              <div class="mc-desc">只学了“看前面一串 A/T/C/G，猜下一个字母”，没学指令微调，也没见过 3D 结构。</div>
+              <div class="mc-sample">
+                …ATCGAT<em>??</em>GCTA…
+                <span>也会接出病句 / 乱码</span>
+              </div>
+            </div>
+            <div class="model-card gpt" data-anim="rise" style="--d:.12s">
+              <div class="mc-kicker">PRETRAINED BASE · TEXT</div>
+              <div class="mc-name">GPT-3 Base</div>
+              <div class="mc-sub">2020 年刚出炉的底座</div>
+              <div class="mc-desc">同样只是“文字接龙”的毛坯底座：只做续写，听不懂人类指令。</div>
+              <div class="mc-sample">
+                …the of and <em>??</em> it…
+                <span>也会接出病句 / 乱码</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="same-strip" data-anim="rise" style="--d:.22s">
+            <span class="eq">=</span>
+            <div>
+              <div class="t">都只是“文字接龙”：看到前文，猜下一个字母 / 词</div>
+              <div class="d">论文里的 Evo 1.5 没有指令微调和对齐，只做预训练续写</div>
+            </div>
+          </div>
+
+          <div class="cold-card" data-anim="rise" style="--d:.32s">
+            <div class="cold-title">
+              <span>我们的解释：为什么接得出有功能的基因？</span>
+              <span class="pill pill-blue" style="margin-left:auto;">不是懂了生化原理</span>
+            </div>
+            <ul class="cold-list">
+              <li>一个 100 个氨基酸的蛋白，排列组合有 <b>20<sup>100</sup></b> 种，盲猜中奖率几乎为零。</li>
+              <li>喂一段已知功能的邻近基因当上文，等于按统计规律把搜索空间<b>锁在“大概率配套”的极小一块</b>里抽样。</li>
+              <li>本质是<b>邻近上下文改变了候选分布</b>：模型会更常抽到某些类型的序列。</li>
+            </ul>
+            <div class="cold-flow" data-anim="fade" style="--d:.5s">
+              <span class="cf-node">20<sup>100</sup> 种排列</span>
+              <span class="cf-arrow">→</span>
+              <span class="cf-node blue">用邻近上文改变分布</span>
+              <span class="cf-arrow">→</span>
+              <span class="cf-node amber">极小候选区</span>
+            </div>
+            <div class="cold-foot">论文把方法叫“语义设计”，拆开看，<b>仍是条件概率 + 大规模抽样</b>。</div>
           </div>
         </div>
 
-        <div class="content">
-          <div class="top-row">
-            <div class="topic-chip">
-              <span class="topic-kicker">支线 · 我们的判断</span>
-              <span class="topic-name">别被概率骗了</span>
-              <span class="topic-sub">成功率 ≠ 必中 · 更非必更优</span>
-            </div>
-            <div class="legend">
-              <span><i class="lg-eff"></i>抗 CRISPR 有效 17 格</span>
-              <span><i class="lg-cyan"></i>配对解毒有效 50 格</span>
-              <span><i class="lg-waste"></i>灰色废品</span>
-              <span><i class="lg-gold"></i>EvoAT2 彩蛋</span>
-            </div>
-          </div>
+        <!-- RIGHT: sequence space pruning map -->
+        <div class="universe-card">
+          <svg viewBox="0 0 1100 690" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+            <defs>
+              <linearGradient id="s15-beam" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stop-color="#0B6AE9" stop-opacity=".40"/>
+                <stop offset="1" stop-color="#0B6AE9" stop-opacity=".08"/>
+              </linearGradient>
+              <marker id="s15-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+                <path d="M0 0 L10 5 L0 10 Z" fill="#B86A05"/>
+              </marker>
+            </defs>
 
-          <div class="wf-row">
-            <div class="wf-panel left">
-              <div class="panel-top">
-                <div class="kpi-badge b17">
-                  <span class="num">17%</span>
-                  <span class="lbl">抗 CRISPR 有效</span>
-                </div>
-                <div class="panel-meta">
-                  <div class="panel-name">左阵 · 抗 CRISPR 刹车片</div>
-                  <div class="panel-sub">84 个候选里约 17% 真能拦住 Cas9</div>
-                </div>
-                <div class="panel-stats">
-                  <div class="stat"><b class="blue">17</b><span>格有效</span></div>
-                  <div class="stat"><b>83</b><span>格废品</span></div>
-                </div>
-              </div>
-              <div class="wf-body">
-                <div class="wf-shared-wrap" data-shared-id="shared-17pct">
-                  <div class="wf-grid">${leftCells}</div>
-                  <div class="grid-cap"><span><b>17</b> 格有效</span><span>比例示意 · 每 100 格</span></div>
-                </div>
-                <div class="wf-side">
-                  <div class="side-stat">
-                    <div class="big-waste">83<small>%</small></div>
-                    <p><b>每 100 格里 83 格</b>是塞进细胞毫无用处的废品；有效只是少数。</p>
-                  </div>
-                  <div class="judge-note">
-                    论文报告的是<b>实测候选的有效比例</b>，不是模型每次都能稳定产出功能蛋白。
-                  </div>
-                  <div class="side-quote">
-                    <b>从近乎零到 17%：</b>模型把中奖赔率拉高了，但没有改变“先抽、再筛”的本质。
-                  </div>
-                </div>
-              </div>
-            </div>
+            <!-- stats -->
+            <text x="34" y="52" class="u-k">全部可能序列</text>
+            <text x="34" y="108" class="u-big">20<tspan class="sup" dy="-24">100</tspan><tspan class="unit" dy="24"> 种</tspan></text>
+            <text x="34" y="146" class="u-red">盲猜中奖率 ≈ 0</text>
 
-            <div class="wf-panel right">
-              <div class="panel-top">
-                <div class="kpi-badge b50">
-                  <span class="num">50%</span>
-                  <span class="lbl">配对解毒有效</span>
-                </div>
-                <div class="panel-meta">
-                  <div class="panel-name">右阵 · 配对解毒</div>
-                  <div class="panel-sub">AI 假毒药逼出的解药约一半能救活细菌</div>
-                </div>
-                <div class="panel-stats">
-                  <div class="stat"><b class="cyan">50</b><span>格有效</span></div>
-                  <div class="stat"><b>50</b><span>格废品</span></div>
-                </div>
-              </div>
-              <div class="wf-body">
-                <div class="wf-grid-wrap">
-                  <div class="wf-grid">${rightCells}</div>
-                  <div class="grid-cap cyan"><span><b>50</b> 格有效</span><span>比例示意 · 每 100 格</span></div>
-                </div>
-                <div class="wf-side">
-                  <div class="evo-callout">
-                    <div class="evo-line"><b>EvoAT2</b>（盲抽碰上的彩蛋）</div>
-                    <p>不是下令“造广谱”造出来的，而是先拉高合格率、再盲抽 + 湿实验筛出的好彩头。</p>
-                  </div>
-                  <div class="side-stat">
-                    <div class="big-waste">50<small>%</small></div>
-                    <p><b>另一半候选是废品</b>；50% 只说明中奖赔率更高，不代表每次产出都带功能。</p>
-                  </div>
-                  <div class="side-quote">
-                    <b>EvoAT2 的广谱是筛选结果：</b>不是模型听懂了“造一个广谱版”，而是先拉高合格率后的盲抽彩蛋。
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
+            <!-- beam from known context -->
+            <path d="M 528 86 L 384 352 L 736 352 L 592 86 Z" fill="url(#s15-beam)" data-anim="fade" style="--d:.15s"/>
+            <path d="M 528 86 L 384 352 M 592 86 L 736 352" fill="none" stroke="#0B6AE9" stroke-width="2" stroke-dasharray="7 7" opacity=".55" data-anim="draw" pathLength="1" style="--d:.25s"/>
 
-          <div class="takeaway">
-            <span class="mark">!</span>
-            <span>从盲猜近乎为零拉高到 <b>17%–50%</b>，依然是抽奖：<b>并非必中，更非必更优</b></span>
+            <!-- all possible sequences: gray random dots -->
+            <g fill="#8A93A6" fill-opacity=".58" data-anim="fade" style="--d:.02s">
+              <circle cx="365" cy="131" r="1.8"/><circle cx="588" cy="259" r="2"/><circle cx="87" cy="344" r="2.2"/><circle cx="65" cy="300" r="2"/><circle cx="471" cy="536" r="2.4"/><circle cx="156" cy="174" r="2.2"/><circle cx="684" cy="609" r="2.4"/><circle cx="631" cy="278" r="2"/><circle cx="1049" cy="68" r="2.8"/><circle cx="926" cy="214" r="2.8"/><circle cx="349" cy="530" r="2.8"/><circle cx="215" cy="389" r="2.4"/><circle cx="696" cy="263" r="2.2"/><circle cx="88" cy="164" r="1.8"/><circle cx="739" cy="297" r="2.2"/><circle cx="355" cy="391" r="1.8"/><circle cx="501" cy="220" r="2"/><circle cx="859" cy="459" r="2.4"/><circle cx="282" cy="385" r="1.8"/><circle cx="576" cy="565" r="2.2"/><circle cx="790" cy="213" r="1.8"/><circle cx="1053" cy="111" r="1.8"/><circle cx="464" cy="494" r="2.2"/><circle cx="185" cy="333" r="1.8"/><circle cx="67" cy="441" r="2.8"/><circle cx="827" cy="384" r="2"/><circle cx="944" cy="228" r="1.8"/><circle cx="755" cy="397" r="2.2"/><circle cx="634" cy="314" r="1.8"/><circle cx="906" cy="607" r="2.4"/><circle cx="523" cy="438" r="1.8"/><circle cx="90" cy="461" r="2.2"/><circle cx="704" cy="636" r="2.8"/><circle cx="887" cy="211" r="2.4"/><circle cx="430" cy="441" r="2.2"/><circle cx="50" cy="317" r="2.8"/><circle cx="88" cy="501" r="2"/><circle cx="162" cy="189" r="1.8"/><circle cx="436" cy="563" r="2.8"/><circle cx="110" cy="310" r="2"/><circle cx="602" cy="570" r="1.8"/><circle cx="885" cy="558" r="2"/><circle cx="318" cy="289" r="2.2"/><circle cx="402" cy="571" r="1.8"/><circle cx="1030" cy="131" r="2"/><circle cx="211" cy="179" r="2"/><circle cx="271" cy="331" r="2.2"/><circle cx="643" cy="198" r="2.2"/><circle cx="30" cy="291" r="2.8"/><circle cx="413" cy="380" r="2"/><circle cx="1025" cy="454" r="2.2"/><circle cx="566" cy="411" r="2.4"/><circle cx="969" cy="508" r="2.8"/><circle cx="942" cy="519" r="2"/><circle cx="437" cy="279" r="2.2"/><circle cx="135" cy="421" r="2.2"/><circle cx="132" cy="258" r="1.8"/><circle cx="53" cy="565" r="2.2"/><circle cx="670" cy="129" r="1.8"/><circle cx="290" cy="248" r="1.8"/><circle cx="408" cy="114" r="1.8"/><circle cx="916" cy="636" r="2.8"/><circle cx="514" cy="330" r="2.8"/><circle cx="385" cy="199" r="2"/><circle cx="895" cy="137" r="2.8"/><circle cx="50" cy="611" r="2.4"/><circle cx="579" cy="627" r="2.4"/><circle cx="931" cy="458" r="1.8"/><circle cx="300" cy="260" r="2.4"/><circle cx="201" cy="503" r="2.4"/><circle cx="584" cy="507" r="2.8"/><circle cx="371" cy="174" r="2.4"/><circle cx="876" cy="631" r="2.8"/><circle cx="920" cy="524" r="2.2"/><circle cx="884" cy="484" r="2"/><circle cx="264" cy="351" r="2"/><circle cx="55" cy="208" r="2.2"/><circle cx="298" cy="456" r="2"/><circle cx="1028" cy="308" r="2"/><circle cx="1008" cy="633" r="2.4"/><circle cx="1027" cy="259" r="2.2"/><circle cx="257" cy="176" r="1.8"/><circle cx="232" cy="163" r="2"/><circle cx="680" cy="580" r="1.8"/><circle cx="907" cy="328" r="1.8"/><circle cx="710" cy="520" r="2.2"/><circle cx="115" cy="436" r="2.4"/><circle cx="979" cy="509" r="2"/><circle cx="812" cy="327" r="1.8"/><circle cx="213" cy="513" r="1.8"/><circle cx="374" cy="520" r="2.4"/><circle cx="1044" cy="278" r="2.8"/><circle cx="447" cy="608" r="2.2"/><circle cx="786" cy="142" r="2.8"/><circle cx="974" cy="524" r="2"/><circle cx="179" cy="536" r="2.2"/><circle cx="1053" cy="434" r="1.8"/><circle cx="393" cy="369" r="2.4"/><circle cx="1043" cy="430" r="2"/><circle cx="578" cy="600" r="2"/><circle cx="481" cy="563" r="2.2"/><circle cx="892" cy="167" r="2.4"/><circle cx="290" cy="216" r="1.8"/><circle cx="278" cy="392" r="2.2"/><circle cx="298" cy="291" r="2.2"/><circle cx="163" cy="586" r="2.2"/><circle cx="397" cy="315" r="2.8"/><circle cx="637" cy="583" r="2.2"/><circle cx="467" cy="591" r="2"/><circle cx="552" cy="359" r="1.8"/><circle cx="487" cy="150" r="2.2"/><circle cx="30" cy="520" r="2"/><circle cx="207" cy="324" r="2.2"/><circle cx="786" cy="374" r="2"/><circle cx="368" cy="351" r="1.8"/><circle cx="608" cy="511" r="2.2"/><circle cx="137" cy="376" r="2.4"/><circle cx="286" cy="206" r="1.8"/><circle cx="835" cy="345" r="2.4"/><circle cx="615" cy="496" r="2.2"/><circle cx="982" cy="306" r="2.8"/><circle cx="668" cy="343" r="2"/><circle cx="563" cy="456" r="2"/><circle cx="500" cy="360" r="2.8"/><circle cx="527" cy="605" r="1.8"/><circle cx="759" cy="566" r="1.8"/><circle cx="1013" cy="196" r="2.2"/><circle cx="612" cy="606" r="1.8"/><circle cx="906" cy="122" r="2"/><circle cx="153" cy="305" r="2.4"/><circle cx="102" cy="184" r="2.8"/><circle cx="103" cy="442" r="1.8"/><circle cx="848" cy="578" r="2.4"/><circle cx="188" cy="470" r="1.8"/><circle cx="718" cy="126" r="2.2"/><circle cx="951" cy="621" r="2.2"/><circle cx="256" cy="612" r="2"/><circle cx="443" cy="332" r="1.8"/><circle cx="1063" cy="539" r="2.8"/><circle cx="195" cy="299" r="2.8"/><circle cx="566" cy="243" r="2"/><circle cx="231" cy="231" r="2.8"/><circle cx="783" cy="52" r="2.4"/><circle cx="607" cy="304" r="2.2"/><circle cx="45" cy="239" r="2.4"/><circle cx="680" cy="347" r="2"/><circle cx="93" cy="631" r="2.2"/><circle cx="852" cy="623" r="2.8"/><circle cx="136" cy="199" r="2"/>
+            </g>
+
+            <!-- shrinking dashed mask ring -->
+            <circle class="shrink-ring" cx="560" cy="405" r="150" fill="none" stroke="#B86A05" stroke-width="2.5" stroke-dasharray="10 9"/>
+
+            <!-- target: pruned, highlighted region -->
+            <g data-anim="pop" style="--d:.42s">
+              <circle cx="560" cy="405" r="112" fill="#FFF8EA" stroke="#B86A05" stroke-width="3"/>
+              <circle cx="560" cy="405" r="97" fill="none" stroke="rgba(184,106,5,.35)" stroke-width="1.5" stroke-dasharray="4 6"/>
+              <g fill="#B86A05" fill-opacity=".82">
+                <circle cx="510" cy="421" r="4"/><circle cx="599" cy="385" r="5"/><circle cx="505" cy="402" r="4"/><circle cx="579" cy="449" r="4.5"/><circle cx="509" cy="351" r="4"/><circle cx="584" cy="421" r="5"/><circle cx="624" cy="446" r="4"/><circle cx="559" cy="401" r="5"/><circle cx="650" cy="395" r="4"/><circle cx="527" cy="357" r="4"/><circle cx="603" cy="413" r="5"/><circle cx="486" cy="434" r="5"/><circle cx="535" cy="412" r="5"/><circle cx="596" cy="349" r="4"/><circle cx="551" cy="425" r="5"/><circle cx="564" cy="368" r="4.5"/><circle cx="581" cy="375" r="4.5"/><circle cx="613" cy="431" r="5"/><circle cx="629" cy="389" r="4"/><circle cx="521" cy="390" r="4.5"/><circle cx="585" cy="469" r="4"/><circle cx="601" cy="449" r="4"/><circle cx="532" cy="483" r="4"/><circle cx="562" cy="461" r="4"/><circle cx="531" cy="436" r="5"/><circle cx="487" cy="368" r="4.5"/>
+              </g>
+              <circle cx="560" cy="405" r="6" fill="#0B6AE9"/>
+              <circle cx="560" cy="405" r="6" fill="none" stroke="#0B6AE9" stroke-width="8" opacity=".18"/>
+            </g>
+
+            <!-- source label at top -->
+            <g data-anim="rise" style="--d:.05s">
+              <rect x="380" y="20" width="360" height="66" rx="14" fill="#0F1A38"/>
+              <text x="560" y="47" text-anchor="middle" class="u-source-t">已知上文基因（邻近基因）</text>
+              <text x="560" y="69" text-anchor="middle" class="u-source-s">一段已知功能的 DNA · 起点</text>
+            </g>
+
+            <!-- callout to target -->
+            <g data-anim="fade" style="--d:.65s">
+              <path d="M 800 405 H 700" fill="none" stroke="#B86A05" stroke-width="2.5" marker-end="url(#s15-arrow)"/>
+              <text x="812" y="399" class="u-anno">按统计规律一刀切</text>
+              <text x="812" y="424" class="u-cap">只留下“大概率配套”的候选</text>
+            </g>
+
+            <!-- target label -->
+            <g data-anim="pop" style="--d:.7s">
+              <rect x="442" y="540" width="236" height="48" rx="24" fill="#0F1A38"/>
+              <text x="560" y="572" text-anchor="middle" class="u-target-t">候选分布被改变</text>
+              <text x="560" y="618" text-anchor="middle" class="u-target-s">只留下“大概率配套”的小候选区</text>
+            </g>
+          </svg>
+          <div class="s15-legend">
+            <span><i class="g"></i>灰点 = 随机排列组合（20<sup>100</sup> 种）</span>
+            <span><i class="k"></i>高亮区 = 邻近上文改变分布后的候选区</span>
           </div>
         </div>
       </div>
-    `
-  });
-})();
+    </div>
+  `
+});

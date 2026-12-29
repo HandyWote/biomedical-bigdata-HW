@@ -1,10 +1,10 @@
 /* ============================================================
-   Slide 01 · 封面：Evo 1.5（三篇系列论文的中间一篇）
+   Slide 01 · 封面：论文作者与系列位置
    ============================================================ */
 DECK.define({
   id: 1,
   section: 'COVER',
-  title: '从“DNA 文字接龙”到“造出全新基因”',
+  title: 'Evo 1.5：三篇系列论文的中间一篇',
   steps: 0,
   dark: true,
   css: `
@@ -42,7 +42,7 @@ DECK.define({
     [data-slide="1"] .cover-inner {
       position: absolute;
       inset: 0;
-      padding: 58px 110px 186px;
+      padding: 58px 110px 182px;
       display: flex;
       flex-direction: column;
     }
@@ -81,10 +81,10 @@ DECK.define({
       letter-spacing: .04em;
     }
     [data-slide="1"] .cover-title {
-      margin-top: 24px;
-      font-family: var(--serif);
+      margin-top: 26px;
+      font-family: var(--sans);
       font-weight: 700;
-      font-size: 82px;
+      font-size: 74px;
       line-height: 1.16;
       letter-spacing: -.012em;
       color: #fff;
@@ -97,34 +97,41 @@ DECK.define({
       background-clip: text;
       color: transparent;
     }
-    [data-slide="1"] .cover-sub {
-      margin-top: 14px;
+    [data-slide="1"] .paper-card {
+      margin-top: 26px;
+      max-width: 1420px;
+      padding: 22px 28px;
+      border-radius: 16px;
+      border: 1px solid rgba(141, 183, 255, .32);
+      background: linear-gradient(120deg, rgba(11, 106, 233, .18), rgba(255, 255, 255, .045));
       display: flex;
-      align-items: center;
-      gap: 14px;
-      font-size: 26px;
+      flex-direction: column;
+      gap: 10px;
+    }
+    [data-slide="1"] .paper-title {
+      font-family: var(--sans);
+      font-size: 28px;
+      line-height: 1.3;
+      font-weight: 700;
+      color: #F2F6FF;
+    }
+    [data-slide="1"] .paper-authors {
+      display: flex;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 10px 22px;
+      font-size: 20px;
       line-height: 1.35;
-      font-weight: 300;
-      letter-spacing: .04em;
       color: #C9D5EE;
     }
-    [data-slide="1"] .cover-sub .series-tag {
-      display: inline-flex;
-      align-items: center;
-      height: 34px;
-      padding: 0 14px;
-      border-radius: 999px;
-      background: rgba(11, 106, 233, .22);
-      border: 1px solid rgba(141, 183, 255, .45);
-      color: #B9D4FF;
-      font-family: var(--sans);
-      font-size: 15px;
+    [data-slide="1"] .paper-authors b {
+      color: #fff;
       font-weight: 600;
-      letter-spacing: .08em;
-      white-space: nowrap;
+      letter-spacing: .01em;
     }
+    [data-slide="1"] .paper-authors .affil { color: #8DB7FF; font-weight: 600; }
     [data-slide="1"] .paper-pill {
-      margin-top: 20px;
+      margin-top: 18px;
       display: inline-flex;
       align-items: center;
       gap: 12px;
@@ -159,47 +166,8 @@ DECK.define({
     [data-slide="1"] .paper-pill .venue { color: #8DB7FF; font-weight: 600; white-space: nowrap; }
     [data-slide="1"] .paper-pill .who { color: #C9D5EE; white-space: nowrap; }
 
-    [data-slide="1"] .cover-lead {
-      margin-top: auto;
-      display: grid;
-      grid-template-columns: .9fr 1.1fr 1.25fr;
-      gap: 14px;
-      width: 100%;
-    }
-    [data-slide="1"] .lead-item {
-      padding: 11px 16px;
-      border-radius: 11px;
-      border: 1px solid rgba(255, 255, 255, .14);
-      background: rgba(255, 255, 255, .04);
-      display: flex;
-      flex-direction: column;
-      gap: 3px;
-      min-width: 0;
-    }
-    [data-slide="1"] .lead-item .lk {
-      font-size: 10.5px;
-      font-weight: 700;
-      letter-spacing: .14em;
-      text-transform: uppercase;
-      color: #8DB7FF;
-    }
-    [data-slide="1"] .lead-item b {
-      font-family: var(--serif);
-      font-size: 19px;
-      font-weight: 700;
-      line-height: 1.2;
-      color: #fff;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-    [data-slide="1"] .lead-item .ld {
-      font-size: 12.5px;
-      line-height: 1.3;
-      color: rgba(201, 213, 238, .72);
-    }
     [data-slide="1"] .series-row {
-      margin-top: 14px;
+      margin-top: auto;
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       gap: 16px;
@@ -207,7 +175,7 @@ DECK.define({
     }
     [data-slide="1"] .series-card {
       position: relative;
-      padding: 13px 18px 13px 20px;
+      padding: 14px 18px 14px 20px;
       border-radius: 12px;
       border: 1px solid rgba(255, 255, 255, .16);
       background: rgba(255, 255, 255, .045);
@@ -241,7 +209,7 @@ DECK.define({
       letter-spacing: .02em;
     }
     [data-slide="1"] .series-card .sc-top .yr {
-      font-family: var(--serif);
+      font-family: var(--sans);
       font-size: 22px;
       font-weight: 700;
       color: #fff;
@@ -349,7 +317,7 @@ DECK.define({
 
     <div class="cover-inner">
       <div class="cover-top">
-        <div class="cover-kicker">JOURNAL CLUB · 论文拆解</div>
+        <div class="cover-kicker">JOURNAL CLUB · 论文信息</div>
         <div class="cover-meta">
           <b>2024611031 · 黄应辉</b><br>
           2026.12 · 生物医学大数据
@@ -357,12 +325,17 @@ DECK.define({
       </div>
 
       <h1 class="cover-title">
-        从“DNA 文字接龙”
-        <span class="l2">到“造出全新基因”</span>
+        Evo 1.5
+        <span class="l2">三篇系列论文的中间一篇</span>
       </h1>
 
-      <div class="cover-sub">
-        <span>Evo 1.5 · 三篇系列论文的中间一篇</span>
+      <div class="paper-card" data-anim="rise" style="--d:.08s">
+        <div class="paper-title">Semantic design of functional de novo genes from a genomic language model</div>
+        <div class="paper-authors">
+          <b>Merchant, King, Nguyen &amp; Hie</b>
+          <span class="affil">Stanford University &amp; Arc Institute</span>
+          <span>Nature 649, 749–758 (2026) · 2025-11-19 在线</span>
+        </div>
       </div>
 
       <div class="paper-pill" data-shared-id="shared-paper-pill">
@@ -371,11 +344,27 @@ DECK.define({
         <span class="sep">·</span>
         <span class="venue">Nature 649, 749–758 (2026)</span>
         <span class="sep">·</span>
-        <span>2025-11-19 在线</span>
-        <span class="sep">·</span>
         <span class="who">Merchant, King, Nguyen &amp; Hie · Stanford &amp; Arc Institute</span>
       </div>
 
+      <div class="series-row">
+        <div class="series-card" data-anim="rise" style="--d:.16s">
+          <div class="sc-top"><span class="yr">2024</span><span>系列第一篇 · Evo 1.0</span></div>
+          <div class="sc-venue">Science · 2024-11</div>
+          <div class="sc-desc">Evo 1.5 的上一代底座</div>
+        </div>
+        <div class="series-card active" data-anim="rise" style="--d:.24s">
+          <span class="here">本篇</span>
+          <div class="sc-top"><span class="yr">2025</span><span>系列第二篇 · Evo 1.5</span></div>
+          <div class="sc-venue">Nature · 2025-11 在线 / 2026-01 刊出</div>
+          <div class="sc-desc">论文拆解的主角，位于三篇系列的中间</div>
+        </div>
+        <div class="series-card" data-anim="rise" style="--d:.32s">
+          <div class="sc-top"><span class="yr">2026</span><span>系列第三篇 · Evo 2.0</span></div>
+          <div class="sc-venue">Nature · 2026-03 在线 / 2026-04 刊出</div>
+          <div class="sc-desc">Evo 1.5 之后的后续版本</div>
+        </div>
+      </div>
     </div>
 
     <div class="dna-ribbon" data-shared-id="shared-dna-ribbon" aria-label="DNA 碱基序列光带">

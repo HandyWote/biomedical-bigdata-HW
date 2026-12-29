@@ -1,638 +1,372 @@
 /* ============================================================
-   Slide 08 · 主线 · Result 1：上下文补全验证
+   Slide 08 · 支线 · 我们的反问：补得像 = 有功能吗？
    ============================================================ */
-(() => {
-  const GENES = [
-    { name: 'rpoS', sub: 'RNA 聚合酶 σ 因子' },
-    { name: 'gyrA', sub: 'DNA 旋转酶' },
-    { name: 'ftsZ1', sub: '细胞分裂' }
-  ].map(g => `
-    <div class="gene-row">
-      <div class="g-name">
-        <b>${g.name}</b>
-        <span>${g.sub}</span>
+DECK.define({
+  id: 8,
+  section: '支线 · 我们的反问 · 补全与功能',
+  title: '补全得再像，能证明新序列有功能吗？',
+  steps: 0,
+  css: `
+    [data-slide="8"] .content {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      min-height: 0;
+    }
+    [data-slide="8"] .ask-grid {
+      flex: 1 1 auto;
+      min-height: 0;
+      display: grid;
+      grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr);
+      gap: 18px;
+    }
+    [data-slide="8"] .card-pad {
+      padding: 18px 20px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      min-height: 0;
+      overflow: hidden;
+    }
+    [data-slide="8"] .card-head {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    [data-slide="8"] .head-mark {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      height: 30px;
+      padding: 0 11px;
+      border-radius: 8px;
+      background: var(--ink);
+      color: #fff;
+      font-size: 12.5px;
+      font-weight: 600;
+      letter-spacing: .04em;
+      white-space: nowrap;
+    }
+    [data-slide="8"] .head-mark.blue { background: var(--blue); }
+    [data-slide="8"] .head-mark.amber { background: var(--amber); }
+    [data-slide="8"] .card-title {
+      font-family: var(--sans);
+      font-weight: 700;
+      font-size: 23px;
+      line-height: 1.15;
+      color: var(--ink);
+      white-space: nowrap;
+    }
+    [data-slide="8"] .card-note {
+      margin-left: auto;
+      font-size: 12.5px;
+      color: var(--gray);
+      line-height: 1.3;
+      white-space: nowrap;
+    }
+    [data-slide="8"] .split {
+      flex: 1 1 auto;
+      min-height: 0;
+      display: grid;
+      grid-template-rows: 1fr 1fr;
+      gap: 12px;
+    }
+    [data-slide="8"] .split-box {
+      padding: 14px 16px;
+      border-radius: 13px;
+      border: 1.5px solid var(--line);
+      background: var(--soft);
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      min-height: 0;
+    }
+    [data-slide="8"] .split-box.can {
+      border-color: #C9DBFC;
+      background: linear-gradient(120deg, #F3F8FF, #FFFFFF 74%);
+    }
+    [data-slide="8"] .split-box.cannot {
+      border-color: #F0CFC9;
+      background: linear-gradient(120deg, #FFF7F5, #FFFFFF 74%);
+    }
+    [data-slide="8"] .split-k {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 14px;
+      font-weight: 700;
+      line-height: 1.2;
+    }
+    [data-slide="8"] .split-box.can .split-k { color: var(--blue); }
+    [data-slide="8"] .split-box.cannot .split-k { color: var(--red); }
+    [data-slide="8"] .split-k i {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 24px;
+      height: 24px;
+      border-radius: 7px;
+      color: #fff;
+      font-style: normal;
+      font-size: 13px;
+      font-weight: 700;
+    }
+    [data-slide="8"] .split-box.can .split-k i { background: var(--blue); }
+    [data-slide="8"] .split-box.cannot .split-k i { background: var(--red); }
+    [data-slide="8"] .split-box ul {
+      margin: 0;
+      padding-left: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      font-size: 14.5px;
+      line-height: 1.42;
+      color: #35415C;
+    }
+    [data-slide="8"] .split-box li b { color: var(--ink); font-weight: 600; }
+
+    /* right visual */
+    [data-slide="8"] .visual-card {
+      padding: 18px 20px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      min-height: 0;
+      overflow: hidden;
+    }
+    [data-slide="8"] .q-flow {
+      flex: 1 1 auto;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 12px;
+    }
+    [data-slide="8"] .q-node {
+      padding: 15px 18px;
+      border-radius: 14px;
+      border: 1.5px solid var(--line);
+      background: #fff;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      min-width: 0;
+    }
+    [data-slide="8"] .q-node.metric {
+      border-color: #C9DBFC;
+      background: linear-gradient(120deg, #F2F7FF, #FFFFFF 78%);
+    }
+    [data-slide="8"] .q-node.func {
+      border-color: #CBE7D9;
+      background: linear-gradient(120deg, #F2FBF7, #FFFFFF 78%);
+    }
+    [data-slide="8"] .q-icon {
+      flex: 0 0 auto;
+      width: 58px;
+      height: 58px;
+      border-radius: 13px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Inter', var(--sans);
+      font-weight: 700;
+      font-size: 23px;
+      line-height: 1;
+      color: #fff;
+    }
+    [data-slide="8"] .q-node.metric .q-icon { background: linear-gradient(145deg, #0B6AE9, #3A8EFF); }
+    [data-slide="8"] .q-node.func .q-icon { background: linear-gradient(145deg, #0E8F62, #35B385); }
+    [data-slide="8"] .q-text {
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    [data-slide="8"] .q-text .k {
+      font-size: 11.5px;
+      font-weight: 600;
+      letter-spacing: .08em;
+      color: var(--gray-2);
+      line-height: 1.2;
+    }
+    [data-slide="8"] .q-text b {
+      font-family: var(--sans);
+      font-size: 21px;
+      font-weight: 700;
+      line-height: 1.18;
+      color: var(--ink);
+    }
+    [data-slide="8"] .q-text span {
+      font-size: 12.5px;
+      line-height: 1.35;
+      color: var(--gray);
+    }
+    [data-slide="8"] .q-arrow {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      font-family: 'Inter', var(--sans);
+      font-weight: 700;
+      font-size: 15px;
+      color: var(--gray-2);
+    }
+    [data-slide="8"] .q-arrow .mark {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      background: #FFF4E4;
+      border: 1.5px solid #F0D0A2;
+      color: var(--amber);
+      font-size: 25px;
+      line-height: 1;
+    }
+    [data-slide="8"] .answer-box {
+      padding: 14px 16px;
+      border-radius: 12px;
+      border: 1.5px solid #F0CFC9;
+      background: #FFF7F5;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    [data-slide="8"] .answer-box b {
+      font-family: var(--sans);
+      font-size: 23px;
+      font-weight: 700;
+      color: var(--red);
+      white-space: nowrap;
+    }
+    [data-slide="8"] .answer-box span {
+      font-size: 13px;
+      line-height: 1.42;
+      color: #5A3A35;
+    }
+
+    /* bottom fact / judgment strip */
+    [data-slide="8"] .judge-strip {
+      flex: 0 0 auto;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    [data-slide="8"] .judge-item {
+      padding: 11px 14px;
+      border-radius: 11px;
+      border: 1px solid var(--line);
+      background: var(--soft);
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      font-size: 13px;
+      line-height: 1.42;
+      color: #35415C;
+    }
+    [data-slide="8"] .judge-item.judge {
+      border-color: #F0D6A8;
+      background: #FFF9EE;
+      color: #5A3E12;
+    }
+    [data-slide="8"] .judge-tag {
+      flex: 0 0 auto;
+      padding: 4px 8px;
+      border-radius: 6px;
+      font-size: 11.5px;
+      font-weight: 700;
+      line-height: 1.1;
+      white-space: nowrap;
+      background: var(--blue);
+      color: #fff;
+    }
+    [data-slide="8"] .judge-item.judge .judge-tag { background: var(--amber); }
+    [data-slide="8"] .judge-item b { color: inherit; font-weight: 600; }
+  `,
+  html: `
+    <div class="slide-inner">
+      <div class="slide-head">
+        <div class="eyebrow">支线 · 我们的反问 · 补全与功能</div>
+        <h1 class="slide-title">补全得再像，能证明新序列有功能吗？<span class="hl-red">不能。</span></h1>
+        <div class="premise">
+          <b>论文事实：</b>Result 1 报的是氨基酸序列恢复率，衡量续写结果与天然基因有多像。<b>我们的判断：</b>“补得像”只是序列层面的接近，功能必须在活细胞里测。
+        </div>
       </div>
-      <div class="g-prompts">
-        ${[30, 50, 80].map(p => `
-          <div class="gp">
-            <span class="gp-lab">给 ${p}% 开头</span>
-            <div class="gp-track">
-              <span class="gp-known" style="width:${p}%"></span>
-              <span class="gp-gap" style="width:${100 - p}%"></span>
+
+      <div class="content">
+        <div class="ask-grid">
+          <div class="card card-pad" data-anim="rise" style="--d:.05s">
+            <div class="card-head">
+              <span class="head-mark blue">拆开看</span>
+              <div class="card-title">同一个“85%”，能说明什么、不能说明什么</div>
             </div>
-          </div>`).join('')}
-      </div>
-    </div>`).join('');
+            <div class="split">
+              <div class="split-box can">
+                <div class="split-k"><i>✓</i>补全分数能说明</div>
+                <ul>
+                  <li>给定前半段序列，模型能把后半段续得<b>与天然序列高度相似</b>。</li>
+                  <li>可以量化比较不同版本、不同窗口的<b>序列恢复表现</b>。</li>
+                  <li>论文报告的例子：rpoS 给 30% 开头，Evo 1.5 恢复率 <b>85%</b>。</li>
+                </ul>
+              </div>
+              <div class="split-box cannot">
+                <div class="split-k"><i>!</i>补全分数不能说明</div>
+                <ul>
+                  <li>续出的序列在活细胞里<b>有没有功能</b>。</li>
+                  <li>是否产生<b>全新功能或新机制</b>，而不只是接近天然序列。</li>
+                  <li>是否排除了对训练数据的<b>记忆或局部复用</b>。</li>
+                </ul>
+              </div>
+            </div>
+          </div>
 
-  DECK.define({
-    id: 8,
-    section: '主线 · Result 1 · 上下文补全验证',
-    title: '只给开头，Evo 1.5 把基因续对：超越 Evo 1 两个窗口',
-    steps: 0,
-    css: `
-      [data-slide="8"] .content {
-        display: flex;
-        flex-direction: column;
-        gap: 16px;
-      }
-      [data-slide="8"] .top {
-        flex: 1 1 auto;
-        min-height: 0;
-        display: grid;
-        grid-template-columns: 1.16fr 0.84fr;
-        gap: 18px;
-      }
-      [data-slide="8"] .card-pad {
-        padding: 20px 22px;
-        display: flex;
-        flex-direction: column;
-        min-height: 0;
-      }
-      [data-slide="8"] .sec-head {
-        display: flex;
-        align-items: center;
-        gap: 12px;
-        flex: 0 0 auto;
-      }
-      [data-slide="8"] .sec-no {
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        height: 30px;
-        padding: 0 11px;
-        border-radius: 8px;
-        background: var(--blue);
-        color: #fff;
-        font-size: 13px;
-        font-weight: 700;
-        letter-spacing: .04em;
-        white-space: nowrap;
-      }
-      [data-slide="8"] .sec-title {
-        font-family: var(--serif);
-        font-weight: 700;
-        font-size: 27px;
-        line-height: 1.15;
-        color: var(--ink);
-      }
-      [data-slide="8"] .sec-title b { color: var(--blue); font-weight: 700; }
-
-      /* ---------- single gene completion ---------- */
-      [data-slide="8"] .single-card {
-        gap: 14px;
-      }
-      [data-slide="8"] .single-sub {
-        margin-top: 6px;
-        font-size: 15.5px;
-        line-height: 1.45;
-        color: var(--gray);
-      }
-      [data-slide="8"] .gene-table {
-        flex: 1 1 auto;
-        min-height: 0;
-        display: flex;
-        flex-direction: column;
-        gap: 10px;
-      }
-      [data-slide="8"] .gene-head,
-      [data-slide="8"] .gene-row {
-        display: grid;
-        grid-template-columns: 152px 1fr;
-        gap: 14px;
-        align-items: center;
-      }
-      [data-slide="8"] .gene-head {
-        padding: 0 12px;
-        font-size: 12.5px;
-        font-weight: 600;
-        letter-spacing: .06em;
-        color: var(--gray-2);
-      }
-      [data-slide="8"] .gene-head .gp-heads {
-        display: grid;
-        grid-template-columns: repeat(3, 1fr);
-        gap: 10px;
-      }
-      [data-slide="8"] .gene-row {
-        flex: 1 1 0;
-        min-height: 0;
-        padding: 10px 12px;
-        border-radius: 12px;
-        background: #F8FAFD;
-        border: 1px solid var(--line);
-      }
-      [data-slide="8"] .g-name {
-        display: flex;
-        flex-direction: column;
-        gap: 2px;
-        min-width: 0;
-      }
-      [data-slide="8"] .g-name b {
-        font-family: 'Inter', var(--sans);
-        font-weight: 700;
-        font-size: 26px;
-        line-height: 1.1;
-        color: var(--ink);
-      }
-      [data-slide="8"] .g-name span {
-        font-size: 12.5px;
-        color: var(--gray);
-        line-height: 1.25;
-      }
-      [data-slide="8"] .g-prompts {
-        display: grid;
-        grid-template-columns: repeat(3, 1fr);
-        gap: 10px;
-      }
-      [data-slide="8"] .gp {
-        min-width: 0;
-        display: flex;
-        flex-direction: column;
-        gap: 5px;
-      }
-      [data-slide="8"] .gp-lab {
-        font-size: 12px;
-        font-weight: 600;
-        color: #35415C;
-        line-height: 1.1;
-        white-space: nowrap;
-      }
-      [data-slide="8"] .gp-track {
-        display: flex;
-        height: 22px;
-        border-radius: 6px;
-        overflow: hidden;
-        border: 1px solid var(--line);
-        background: #fff;
-      }
-      [data-slide="8"] .gp-known {
-        background: linear-gradient(90deg, #0B6AE9, #5FA0FF);
-      }
-      [data-slide="8"] .gp-gap {
-        background:
-          repeating-linear-gradient(135deg, #E8EDF7 0 5px, #F7F9FD 5px 10px);
-      }
-      [data-slide="8"] .single-foot {
-        flex: 0 0 auto;
-        display: flex;
-        align-items: center;
-        gap: 10px;
-        padding: 10px 14px;
-        border-radius: 10px;
-        background: var(--blue-soft);
-        border: 1px solid var(--blue-line);
-        font-size: 15px;
-        line-height: 1.35;
-        color: #2B3856;
-      }
-      [data-slide="8"] .single-foot b { color: var(--blue); font-weight: 700; }
-      [data-slide="8"] .legend-dot {
-        display: inline-flex;
-        align-items: center;
-        gap: 5px;
-        font-size: 12px;
-        color: var(--gray);
-        white-space: nowrap;
-      }
-      [data-slide="8"] .legend-dot i {
-        display: inline-block;
-        width: 18px;
-        height: 10px;
-        border-radius: 3px;
-      }
-      [data-slide="8"] .legend-dot .known { background: linear-gradient(90deg, #0B6AE9, #5FA0FF); }
-      [data-slide="8"] .legend-dot .gap {
-        background: repeating-linear-gradient(135deg, #E8EDF7 0 4px, #F7F9FD 4px 8px);
-        border: 1px solid var(--line);
-      }
-
-      /* ---------- right column ---------- */
-      [data-slide="8"] .right-col {
-        min-height: 0;
-        display: flex;
-        flex-direction: column;
-        gap: 14px;
-      }
-      [data-slide="8"] .compare-card {
-        flex: 0 0 172px;
-        padding: 16px 18px;
-        display: flex;
-        flex-direction: column;
-        gap: 10px;
-        overflow: hidden;
-      }
-      [data-slide="8"] .cmp-title {
-        font-family: var(--serif);
-        font-weight: 700;
-        font-size: 20px;
-        color: var(--ink);
-        line-height: 1.15;
-      }
-      [data-slide="8"] .cmp-row {
-        flex: 1 1 auto;
-        min-height: 0;
-        display: flex;
-        align-items: center;
-        gap: 10px;
-      }
-      [data-slide="8"] .k8-chip {
-        flex: 0 0 auto;
-        display: flex;
-        align-items: center;
-        gap: 12px;
-        height: 84px;
-        padding: 0 18px 0 16px;
-        border-radius: 14px;
-        background: linear-gradient(135deg, #0F1A38 0%, #1B2B74 100%);
-        color: #fff;
-        box-shadow: 0 10px 24px rgba(15, 26, 56, .22);
-      }
-      [data-slide="8"] .k8-num {
-        font-family: var(--serif);
-        font-weight: 700;
-        font-size: 50px;
-        line-height: 1;
-        color: #7FE3EC;
-        letter-spacing: -.02em;
-      }
-      [data-slide="8"] .k8-tx {
-        display: flex;
-        flex-direction: column;
-        gap: 4px;
-        font-size: 14.5px;
-        font-weight: 600;
-        line-height: 1.25;
-        white-space: nowrap;
-      }
-      [data-slide="8"] .k8-tx small {
-        font-size: 11.5px;
-        font-weight: 400;
-        color: #9DB9FF;
-        letter-spacing: .02em;
-      }
-      [data-slide="8"] .mini-vers {
-        flex: 1 1 auto;
-        min-width: 0;
-        display: flex;
-        flex-direction: column;
-        gap: 7px;
-      }
-      [data-slide="8"] .ver {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 8px;
-        padding: 8px 11px;
-        border-radius: 9px;
-        background: #F7F9FD;
-        border: 1px solid var(--line);
-        font-size: 13.5px;
-        font-weight: 600;
-        color: var(--ink);
-        white-space: nowrap;
-      }
-      [data-slide="8"] .ver span {
-        font-size: 12px;
-        font-weight: 400;
-        color: var(--gray);
-      }
-
-      /* ---------- rpoS bar chart ---------- */
-      [data-slide="8"] .chart-card {
-        flex: 1 1 auto;
-        padding: 18px 22px;
-        display: flex;
-        flex-direction: column;
-        gap: 10px;
-        overflow: hidden;
-      }
-      [data-slide="8"] .chart-head {
-        display: flex;
-        align-items: baseline;
-        justify-content: space-between;
-        gap: 10px;
-      }
-      [data-slide="8"] .chart-title {
-        font-family: var(--serif);
-        font-weight: 700;
-        font-size: 24px;
-        color: var(--ink);
-        line-height: 1.15;
-      }
-      [data-slide="8"] .chart-title b { color: var(--blue); }
-      [data-slide="8"] .chart-sub {
-        font-size: 13px;
-        color: var(--gray);
-        white-space: nowrap;
-      }
-      [data-slide="8"] .bars {
-        flex: 1 1 auto;
-        min-height: 0;
-        display: flex;
-        flex-direction: column;
-        justify-content: center;
-        gap: 22px;
-        padding-top: 2px;
-      }
-      [data-slide="8"] .bar-item {
-        display: flex;
-        flex-direction: column;
-        gap: 7px;
-      }
-      [data-slide="8"] .bar-top {
-        display: flex;
-        align-items: baseline;
-        justify-content: space-between;
-        gap: 10px;
-      }
-      [data-slide="8"] .bar-name {
-        font-size: 18px;
-        font-weight: 600;
-        color: var(--ink);
-        line-height: 1.2;
-      }
-      [data-slide="8"] .bar-name small {
-        display: block;
-        margin-top: 2px;
-        font-size: 12.5px;
-        font-weight: 400;
-        color: var(--gray);
-      }
-      [data-slide="8"] .bar-val {
-        font-family: 'Inter', var(--sans);
-        font-weight: 700;
-        font-size: 34px;
-        line-height: 1;
-        white-space: nowrap;
-      }
-      [data-slide="8"] .bar-val.blue { color: var(--blue); }
-      [data-slide="8"] .bar-val.amber { color: var(--amber); }
-      [data-slide="8"] .bar-track {
-        height: 30px;
-        border-radius: 8px;
-        background: #EEF2F8;
-        border: 1px solid var(--line);
-        overflow: hidden;
-      }
-      [data-slide="8"] .bar-fill {
-        height: 100%;
-        border-radius: 7px;
-      }
-      [data-slide="8"] .bar-fill.blue {
-        width: 85%;
-        background: linear-gradient(90deg, #0B6AE9, #5FA0FF);
-      }
-      [data-slide="8"] .bar-fill.amber {
-        width: 65%;
-        background: linear-gradient(90deg, #B86A05, #E8A84C);
-      }
-      [data-slide="8"] .chart-note {
-        flex: 0 0 auto;
-        padding: 10px 13px;
-        border-radius: 10px;
-        background: var(--soft);
-        border: 1px solid var(--line);
-        font-size: 14px;
-        line-height: 1.4;
-        color: #35415C;
-      }
-      [data-slide="8"] .chart-note b { color: var(--ink); font-weight: 600; }
-
-      /* ---------- trp operon completion ---------- */
-      [data-slide="8"] .operon-card {
-        flex: 0 0 170px;
-        padding: 16px 22px;
-        display: flex;
-        flex-direction: column;
-        gap: 10px;
-        overflow: hidden;
-      }
-      [data-slide="8"] .op-line {
-        flex: 1 1 auto;
-        min-height: 0;
-        display: flex;
-        align-items: center;
-        gap: 18px;
-      }
-      [data-slide="8"] .op-label {
-        flex: 0 0 210px;
-        display: flex;
-        flex-direction: column;
-        gap: 5px;
-      }
-      [data-slide="8"] .op-label .tag {
-        align-self: flex-start;
-        padding: 5px 10px;
-        border-radius: 7px;
-        background: var(--blue);
-        color: #fff;
-        font-size: 12.5px;
-        font-weight: 700;
-        letter-spacing: .04em;
-        white-space: nowrap;
-      }
-      [data-slide="8"] .op-label .t {
-        font-family: var(--serif);
-        font-weight: 700;
-        font-size: 24px;
-        line-height: 1.15;
-        color: var(--ink);
-      }
-      [data-slide="8"] .op-label .d {
-        font-size: 13px;
-        line-height: 1.35;
-        color: var(--gray);
-      }
-      [data-slide="8"] .op-track-wrap {
-        flex: 1 1 auto;
-        min-width: 0;
-        display: flex;
-        flex-direction: column;
-        gap: 7px;
-      }
-      [data-slide="8"] .op-track {
-        display: flex;
-        align-items: stretch;
-        gap: 8px;
-        height: 50px;
-      }
-      [data-slide="8"] .op-gene {
-        flex: 1 1 0;
-        min-width: 0;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        border-radius: 9px;
-        font-size: 15px;
-        font-weight: 600;
-        white-space: nowrap;
-      }
-      [data-slide="8"] .op-gene.known {
-        background: var(--blue-soft);
-        border: 1.5px solid var(--blue-line);
-        color: var(--blue);
-      }
-      [data-slide="8"] .op-gene.gen {
-        background: #F7F9FD;
-        border: 1.5px dashed var(--gray-2);
-        color: var(--gray);
-      }
-      [data-slide="8"] .op-gene.fix {
-        background: var(--green-soft);
-        border: 1.5px solid #BFE3D1;
-        color: var(--green);
-      }
-      [data-slide="8"] .op-bracket {
-        display: flex;
-        align-items: center;
-        gap: 8px;
-        font-size: 13px;
-        line-height: 1.3;
-        color: var(--gray);
-      }
-      [data-slide="8"] .op-bracket b { color: var(--green); font-weight: 600; }
-      [data-slide="8"] .op-pass {
-        flex: 0 0 auto;
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        justify-content: center;
-        gap: 3px;
-        width: 178px;
-        height: 84px;
-        border-radius: 14px;
-        background: linear-gradient(135deg, #0E8F62, #35B47F);
-        color: #fff;
-        box-shadow: 0 8px 18px rgba(14, 143, 98, .22);
-      }
-      [data-slide="8"] .op-pass b {
-        font-family: var(--serif);
-        font-size: 24px;
-        font-weight: 700;
-        line-height: 1.05;
-      }
-      [data-slide="8"] .op-pass span {
-        font-size: 12px;
-        opacity: .9;
-      }
-    `,
-    html: `
-      <div class="slide-inner">
-        <div class="slide-head">
-          <div class="eyebrow">主线 · Result 1 · 上下文补全验证</div>
-          <h1 class="slide-title">只给开头，Evo 1.5 把基因续对：<span class="hl">超越 Evo 1 两个窗口</span></h1>
-          <div class="premise">
-            论文先用<b>基因补全</b>和<b>操纵子补全</b>验货：给 rpoS / gyrA / ftsZ1 的 <b>30% / 50% / 80%</b> 开头，每个提示生成 500 条，测氨基酸序列恢复率；通过后才进入湿实验。
+          <div class="card visual-card" data-anim="rise" style="--d:.15s">
+            <div class="card-head">
+              <span class="head-mark amber">逻辑缺口</span>
+              <div class="card-title">序列相似度 ≠ 功能读出</div>
+              <div class="card-note">两步之间不能直接画等号</div>
+            </div>
+            <div class="q-flow">
+              <div class="q-node metric">
+                <div class="q-icon">%</div>
+                <div class="q-text">
+                  <span class="k">Result 1 测量的量</span>
+                  <b>氨基酸序列恢复率</b>
+                  <span>比较“续写结果”与“天然蛋白序列”的相似程度</span>
+                </div>
+              </div>
+              <div class="q-arrow">
+                <span class="mark">?</span>
+                <span>补得像，下一步就能说有功能吗？</span>
+              </div>
+              <div class="q-node func">
+                <div class="q-icon">✓</div>
+                <div class="q-text">
+                  <span class="k">功能需要另外测的量</span>
+                  <b>活细胞里的功能读出</b>
+                  <span>例如：细菌是否存活 / 生长、是否抑制毒素、是否保护细胞</span>
+                </div>
+              </div>
+            </div>
+            <div class="answer-box">
+              <b>答案：不能直接证明</b>
+              <span>Result 1 只负责“序列补全质量”这一关；论文在后面的 Result 2 / Result 3 才用湿实验回答“有没有功能”。</span>
+            </div>
           </div>
         </div>
 
-        <div class="content">
-          <div class="top">
-            <!-- 左：单基因补全 -->
-            <div class="card card-pad single-card" data-anim="rise" style="--d:.05s">
-              <div class="sec-head">
-                <span class="sec-no">测试 1</span>
-                <div class="sec-title">单基因补全：<b>3 个基因 × 3 种提示比例</b></div>
-              </div>
-              <div class="single-sub">蓝色 = 给模型的已知开头；斜纹 = 模型要续写的剩余序列。</div>
-              <div class="gene-table">
-                <div class="gene-head">
-                  <span>测试基因</span>
-                  <div class="gp-heads">
-                    <span>30% 开头</span>
-                    <span>50% 开头</span>
-                    <span>80% 开头</span>
-                  </div>
-                </div>
-                ${GENES}
-              </div>
-              <div class="single-foot">
-                <span class="legend-dot"><i class="known"></i>已知提示</span>
-                <span class="legend-dot"><i class="gap"></i>待补全</span>
-                <span style="margin-left:auto">• 重点数值：<b>rpoS · 30% 提示 → Evo 1.5 恢复率 85%</b></span>
-              </div>
-            </div>
-
-            <!-- 右：比较对象 + rpoS 结果 -->
-            <div class="right-col">
-              <div class="card compare-card" data-anim="rise" style="--d:.15s">
-                <div class="cmp-title">比较对象：同一套架构，不同窗口与数据</div>
-                <div class="cmp-row">
-                  <div class="k8-chip" data-shared-id="shared-8k-chip">
-                    <span class="k8-num">8K</span>
-                    <span class="k8-tx">Evo 1.5<small>在 8K 分支继续训练</small></span>
-                  </div>
-                  <div class="mini-vers">
-                    <div class="ver">Evo 1 · 8K 版 <span>同架构</span></div>
-                    <div class="ver">Evo 1 · 131K 版 <span>线性位置插值扩展</span></div>
-                  </div>
-                </div>
-              </div>
-
-              <div class="card chart-card" data-anim="rise" style="--d:.25s">
-                <div class="chart-head">
-                  <div class="chart-title">rpoS · 只给 <b>30%</b> 开头，恢复率对比</div>
-                  <div class="chart-sub">氨基酸序列恢复率</div>
-                </div>
-                <div class="bars">
-                  <div class="bar-item">
-                    <div class="bar-top">
-                      <div class="bar-name">Evo 1.5<small>8K 分支 · 约 470B token</small></div>
-                      <div class="bar-val blue">85%</div>
-                    </div>
-                    <div class="bar-track"><div class="bar-fill blue" data-anim="growX" style="--d:.35s"></div></div>
-                  </div>
-                  <div class="bar-item">
-                    <div class="bar-top">
-                      <div class="bar-name">Evo 1 · 131K<small>论文给出的对照数值</small></div>
-                      <div class="bar-val amber">65%</div>
-                    </div>
-                    <div class="bar-track"><div class="bar-fill amber" data-anim="growX" style="--d:.5s"></div></div>
-                  </div>
-                </div>
-                <div class="chart-note">
-                  Evo 1.5 也<b>超过 Evo 1 8K 版</b>；论文用单基因补全验证生成质量，再推进到操纵子级和湿实验。
-                </div>
-              </div>
-            </div>
+        <div class="judge-strip">
+          <div class="judge-item">
+            <span class="judge-tag">论文事实</span>
+            <span>Result 1 的测试对象是 <b>rpoS / gyrA / ftsZ1 三种提示比例</b> 与 <b>trp 操纵子</b>；指标是<b>序列恢复率</b>，不是生长/存活等功能指标。</span>
           </div>
-
-          <!-- 底部：trp 操纵子补全 -->
-          <div class="card operon-card" data-anim="rise" style="--d:.35s">
-            <div class="sec-head">
-              <span class="sec-no">测试 2</span>
-              <div class="sec-title">操纵子补全：从单基因升级到<b>多基因基因簇</b></div>
-            </div>
-            <div class="op-line">
-              <div class="op-label">
-                <span class="tag">trp 操纵子</span>
-                <div class="t">整段操纵子续写</div>
-                <div class="d">给定上游已知序列，补全下游基因簇，检验上下文能否跨多个基因延续。</div>
-              </div>
-              <div class="op-track-wrap">
-                <div class="op-track">
-                  <div class="op-gene known">上游已知基因</div>
-                  <div class="op-gene known">上游已知基因</div>
-                  <div class="op-gene gen">模型续写：下游基因</div>
-                  <div class="op-gene gen">模型续写：下游基因</div>
-                  <div class="op-gene fix">整段 trp 操纵子补全</div>
-                </div>
-                <div class="op-bracket">
-                  <span>蓝色 = 提示上下文</span>
-                  <span>·</span>
-                  <span>虚线 = 模型补全</span>
-                  <span>·</span>
-                  <b>绿色 = 论文检查的完整操纵子</b>
-                </div>
-              </div>
-              <div class="op-pass">
-                <b>通过</b>
-                <span>进入湿实验</span>
-              </div>
-            </div>
+          <div class="judge-item judge">
+            <span class="judge-tag">我们的判断</span>
+            <span>“补得像”只能说明模型学会了在上下文中续写相似序列；<b>不能把恢复率高直接说成“造出了有功能的新基因”</b>，那需要独立的湿实验证据。</span>
           </div>
         </div>
       </div>
-    `
-  });
-})();
+    </div>
+  `
+});

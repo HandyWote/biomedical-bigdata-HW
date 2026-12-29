@@ -1,10 +1,10 @@
 /* ============================================================
-   Slide 02 · 论文问题：只给一段碱基，能续写出有功能的新基因吗？
+   Slide 02 · 论文问题：DNA 上下文能否续写出有功能的新基因
    ============================================================ */
 DECK.define({
   id: 2,
   section: 'PART 01 · 论文问题',
-  title: '不看 3D、不做微调：只给一段碱基，能续写出有功能的新基因吗？',
+  title: '只给一段 DNA 上下文，能续写出有功能的新基因吗？',
   steps: 0,
   css: `
     [data-slide="2"] .head-top {
@@ -58,7 +58,7 @@ DECK.define({
       gap: 16px;
     }
     [data-slide="2"] .flow-title {
-      font-family: var(--serif);
+      font-family: var(--sans);
       font-weight: 700;
       font-size: 24px;
       line-height: 1.2;
@@ -121,7 +121,7 @@ DECK.define({
       border-radius: 8px;
       background: var(--blue-soft);
       color: var(--blue);
-      font-family: var(--serif);
+      font-family: var(--sans);
       font-weight: 700;
       font-size: 17px;
       flex: 0 0 auto;
@@ -139,7 +139,7 @@ DECK.define({
     }
     [data-slide="2"] .stage.model .st-kicker { color: #8DB7FF; }
     [data-slide="2"] .st-title {
-      font-family: var(--serif);
+      font-family: var(--sans);
       font-weight: 700;
       font-size: 25px;
       line-height: 1.18;
@@ -217,7 +217,7 @@ DECK.define({
       gap: 4px;
     }
     [data-slide="2"] .model-core .big {
-      font-family: var(--serif);
+      font-family: var(--sans);
       font-weight: 700;
       font-size: 30px;
       line-height: 1.05;
@@ -310,62 +310,62 @@ DECK.define({
       letter-spacing: .04em;
     }
 
-    /* bottom constraints */
+    /* bottom question definition */
     [data-slide="2"] .constraints {
-      flex: 0 0 246px;
+      flex: 0 0 202px;
       min-height: 0;
       display: grid;
       grid-template-columns: repeat(3, 1fr) 1.08fr;
       gap: 16px;
     }
     [data-slide="2"] .con-card {
-      padding: 20px 22px;
+      padding: 18px 20px;
       border-radius: 16px;
       border: 1px solid var(--line);
       background: #fff;
       box-shadow: var(--shadow-sm);
       display: flex;
       flex-direction: column;
-      gap: 9px;
+      gap: 7px;
       overflow: hidden;
     }
     [data-slide="2"] .con-card .no {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      width: 34px;
-      height: 34px;
+      width: 32px;
+      height: 32px;
       border-radius: 10px;
-      background: var(--red-soft);
-      border: 1px solid rgba(188, 51, 37, .24);
-      color: var(--red);
-      font-family: var(--serif);
+      background: var(--blue-soft);
+      border: 1px solid var(--blue-line);
+      color: var(--blue);
+      font-family: var(--sans);
       font-weight: 700;
-      font-size: 20px;
+      font-size: 19px;
       flex: 0 0 auto;
     }
     [data-slide="2"] .con-card .ct {
-      font-family: var(--serif);
+      font-family: var(--sans);
       font-weight: 700;
-      font-size: 24px;
+      font-size: 22px;
       line-height: 1.15;
       color: var(--ink);
     }
     [data-slide="2"] .con-card .cd {
-      font-size: 15px;
-      line-height: 1.5;
+      font-size: 14px;
+      line-height: 1.45;
       color: #4B5770;
     }
     [data-slide="2"] .con-card .cd b { color: var(--ink); font-weight: 600; }
     [data-slide="2"] .only-card {
-      padding: 20px 22px;
+      padding: 18px 22px;
       border-radius: 16px;
       background: linear-gradient(140deg, #0F1A38, #1B2B74);
       color: #fff;
       display: flex;
       flex-direction: column;
       justify-content: center;
-      gap: 8px;
+      gap: 7px;
       box-shadow: 0 12px 26px rgba(15, 26, 56, .20);
       overflow: hidden;
     }
@@ -374,26 +374,26 @@ DECK.define({
       align-items: center;
       align-self: flex-start;
       gap: 7px;
-      height: 28px;
+      height: 26px;
       padding: 0 11px;
       border-radius: 999px;
       background: rgba(110, 168, 255, .22);
       border: 1px solid rgba(141, 183, 255, .4);
       color: #B9D4FF;
-      font-size: 12px;
+      font-size: 11.5px;
       font-weight: 700;
       letter-spacing: .06em;
     }
     [data-slide="2"] .only-card .ot {
-      font-family: var(--serif);
+      font-family: var(--sans);
       font-weight: 700;
-      font-size: 27px;
+      font-size: 25px;
       line-height: 1.16;
       color: #fff;
     }
     [data-slide="2"] .only-card .od {
-      font-size: 14.5px;
-      line-height: 1.45;
+      font-size: 13.5px;
+      line-height: 1.42;
       color: #C7D5F5;
     }
     [data-slide="2"] .only-card .od b { color: #fff; font-weight: 600; }
@@ -411,27 +411,27 @@ DECK.define({
             <span class="sep">·</span>
             <span>2025-11-19 在线</span>
             <span class="sep">·</span>
-            <span>Stanford &amp; Arc Institute</span>
+            <span>Stanford University &amp; Arc Institute</span>
           </div>
         </div>
-        <h1 class="slide-title">只给一段碱基序列，能续写出<span class="hl">有功能的新基因</span>吗？</h1>
+        <h1 class="slide-title">只给一段 DNA 上下文，能续写出<span class="hl">有功能的新基因</span>吗？</h1>
         <div class="premise">
-          论文问题：不依赖 3D 结构、不做任务微调，仅凭已知 DNA 上下文让模型往下续写，再把候选序列送进活细菌验证功能。
+          论文要回答的唯一问题：给模型一段已知的 DNA 上下文，让它往下续写；新写出的序列能否在活细菌里真的有功能？
         </div>
       </div>
 
       <div class="content">
         <div class="card q-flow">
           <div class="flow-head">
-            <div class="flow-title">论文要回答的核心问题：<b>只看一维字母，能不能写出真能干活的新基因？</b></div>
-            <div class="flow-sub">输入序列 → 模型 → 输出序列 → 功能验证</div>
+            <div class="flow-title">把问题拆开：<b>输入上下文 → 模型续写 → 得到候选 → 功能验证</b></div>
+            <div class="flow-sub">问题本身不预设答案</div>
           </div>
 
           <div class="flow-track">
-            <div class="stage input">
+            <div class="stage input" data-anim="rise" style="--d:.05s">
               <div class="st-top"><span class="st-no">1</span><span class="st-kicker">INPUT · 已知上下文</span></div>
               <div class="st-title">一段已知功能的 DNA</div>
-              <div class="st-desc">从公开基因数据库取一段研究明白的功能基因，当作题干。</div>
+              <div class="st-desc">从公开基因数据库取一段研究明白的功能基因，当作续写的开头。</div>
               <div class="input-dna" data-shared-id="shared-dna-ribbon" aria-label="输入 DNA 序列条">
                 <div class="seq-label"><span>已知 DNA 序列</span><b>5′ → 3′</b></div>
                 <div class="seq-bases">
@@ -441,36 +441,36 @@ DECK.define({
               </div>
             </div>
 
-            <div class="flow-arrow" aria-hidden="true">→</div>
+            <div class="flow-arrow" aria-hidden="true" data-anim="fade" style="--d:.15s">→</div>
 
-            <div class="stage model">
+            <div class="stage model" data-anim="rise" style="--d:.12s">
               <div class="st-top"><span class="st-no">2</span><span class="st-kicker">MODEL · Evo 1.5</span></div>
               <div class="st-title">Evo 1.5 往下续写</div>
-              <div class="st-desc">只学过“看到前面一串 A/T/C/G，猜下一个字母”，不看 3D 立体结构。</div>
+              <div class="st-desc">只利用 DNA 字母序列本身，顺着上文生成后续碱基。</div>
               <div class="model-core">
                 <span class="big">Evo 1.5</span>
-                <span class="sub">BASE MODEL · 8K CONTEXT · 1D DNA</span>
+                <span class="sub">DNA LANGUAGE MODEL · 1D SEQUENCE</span>
               </div>
             </div>
 
-            <div class="flow-arrow" aria-hidden="true">→</div>
+            <div class="flow-arrow" aria-hidden="true" data-anim="fade" style="--d:.22s">→</div>
 
-            <div class="stage output">
+            <div class="stage output" data-anim="rise" style="--d:.19s">
               <div class="st-top"><span class="st-no">3</span><span class="st-kicker">OUTPUT · 新序列</span></div>
               <div class="st-title">续写出全新 DNA</div>
-              <div class="st-desc">一次生成成千上万条后续序列，再筛掉长度不对、中途出现终止符号的候选。</div>
+              <div class="st-desc">模型一次生成大量后续序列，作为待验证的候选。</div>
               <div class="output-dna">
                 <div class="seq-label">De novo 候选序列</div>
                 <div class="out-bases">ATGCGTACGTTAGCC<span> ···</span></div>
               </div>
             </div>
 
-            <div class="flow-arrow" aria-hidden="true">→</div>
+            <div class="flow-arrow" aria-hidden="true" data-anim="fade" style="--d:.29s">→</div>
 
-            <div class="stage verify">
-              <div class="st-top"><span class="st-no">4</span><span class="st-kicker">VERIFY · 湿实验</span></div>
-              <div class="st-title">塞进活细菌测功能</div>
-              <div class="st-desc">把候选序列合成真 DNA，导入大肠杆菌，看它是否真的管用。</div>
+            <div class="stage verify" data-anim="rise" style="--d:.26s">
+              <div class="st-top"><span class="st-no">4</span><span class="st-kicker">VERIFY · 功能判据</span></div>
+              <div class="st-title">放进活细菌看功能</div>
+              <div class="st-desc">把候选序列合成真 DNA，导入大肠杆菌，看它在真实细胞里是否管用。</div>
               <div class="verify-visual">
                 <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                   <circle cx="24" cy="25" r="16"/>
@@ -486,31 +486,31 @@ DECK.define({
           </div>
 
           <div class="flow-foot">
-            <span class="tag">一句话</span>
-            <span>不看 3D 结构，只输入一段碱基序列，就能<b>续写下一段有功能的碱基序列</b>——这是论文全篇要回答的问题。</span>
+            <span class="tag">问题</span>
+            <span>只给一段 DNA 上下文，模型能不能<b>续写出下一段有功能的基因</b>？这就是论文全篇要回答的问题。</span>
           </div>
         </div>
 
         <div class="constraints">
-          <div class="con-card">
-            <span class="no">✕</span>
-            <div class="ct">不看 3D 结构</div>
-            <div class="cd">模型从头到尾<b>没见过任何蛋白质立体长相</b>，只读一维 DNA 字母串。</div>
+          <div class="con-card" data-anim="rise" style="--d:.34s">
+            <span class="no">1</span>
+            <div class="ct">输入是什么</div>
+            <div class="cd">一段<b>已知功能的 DNA 上下文</b>，作为续写的开头。</div>
           </div>
-          <div class="con-card">
-            <span class="no">✕</span>
-            <div class="ct">不做指令微调</div>
-            <div class="cd">不是 ChatGPT 式对话模型，<b>听不懂人类指令</b>，只做“猜下一个字母”。</div>
+          <div class="con-card" data-anim="rise" style="--d:.40s">
+            <span class="no">2</span>
+            <div class="ct">要续写什么</div>
+            <div class="cd">模型顺着上文往下写，产出<b>全新的 DNA 序列</b>。</div>
           </div>
-          <div class="con-card">
-            <span class="no">✕</span>
-            <div class="ct">不做任务微调</div>
-            <div class="cd">没有针对某类蛋白“开小灶”，也<b>没拿特定任务去专门微调</b>。</div>
+          <div class="con-card" data-anim="rise" style="--d:.46s">
+            <span class="no">3</span>
+            <div class="ct">怎么算“有功能”</div>
+            <div class="cd">把候选序列放进<b>活细菌</b>里做功能实验，真管用才算数。</div>
           </div>
-          <div class="only-card">
-            <span class="ok">唯一会做的事</span>
-            <div class="ot">看到前面的 A/T/C/G，猜下一个是什么</div>
-            <div class="od">只做完<b>预训练</b>的毛坯 Base 模型：靠已知基因作为上下文，把瞎猜范围缩小。</div>
+          <div class="only-card" data-anim="rise" style="--d:.52s">
+            <span class="ok">核心问题</span>
+            <div class="ot">DNA 上下文，能不能续写出有功能的新基因？</div>
+            <div class="od">后面所有内容，都在回答这个<b>是或否</b>的问题。</div>
           </div>
         </div>
       </div>

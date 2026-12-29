@@ -3,12 +3,12 @@
    ============================================================ */
 (() => {
   const NAV = [
-    ['01', '封面', 1], ['02', '问题', 2], ['03', '假设', 3], ['04', '结果地图', 4],
-    ['05', 'Evo1.0', 5], ['06', 'Evo1.5', 6], ['07', '分词', 7], ['08', '补全验证', 8],
-    ['09', '为什么8K', 9], ['10', '注意力层', 10], ['11', '条件剪枝', 11], ['12', 'T2TA', 12],
-    ['13', '非编码RNA', 13], ['14', '抗CRISPR', 14], ['15', '概率', 15], ['16', 'SynGenome', 16],
-    ['17', '混血溯源', 17], ['18', '物种局限', 18], ['19', '验证瓶颈', 19], ['20', '幽灵蛋白', 20],
-    ['21', 'Evo2架构', 21], ['22', '结语', 22]
+    ['01', '封面', 1], ['02', '问题', 2], ['03', '假设', 3], ['04', '三步验证', 4],
+    ['05', 'Evo1', 5], ['06', 'Evo1.5', 6], ['07', '补全', 7], ['08', '功能反问', 8],
+    ['09', '蛋白抗毒素', 9], ['10', 'RNA抗毒素', 10], ['11', '抗CRISPR', 11], ['12', '候选比例', 12],
+    ['13', 'SynGenome', 13], ['14', '序列溯源', 14], ['15', '上下文', 15], ['16', '物种局限', 16],
+    ['17', '为什么8K', 17], ['18', '单碱基与架构', 18], ['19', 'Evo2', 19], ['20', '验证瓶颈', 20],
+    ['21', '安全审查', 21], ['22', '结论', 22]
   ];
   const navHtml = NAV.map(([n, t, go]) => (
     `<div class="nav-tile${go === 22 ? ' current' : ''}" data-goto="${go}">` +
@@ -19,7 +19,7 @@
   DECK.define({
     id: 22,
     section: '主线 · 结论',
-    title: '收束 22 页：能力边界、落地瓶颈与安全底线',
+    title: '回到第 2 页：部分续写有功能，稳定性和适用范围仍待验证',
     steps: 0,
     dark: true,
     css: `
@@ -85,9 +85,9 @@
         height: 4px;
         background: var(--accent, #0B6AE9);
       }
-      [data-slide="22"] .sum-card.c1 { --accent: #4D9AF5; --accent-soft: rgba(77, 154, 245, .16); }
-      [data-slide="22"] .sum-card.c2 { --accent: #4FC08D; --accent-soft: rgba(79, 192, 141, .16); }
-      [data-slide="22"] .sum-card.c3 { --accent: #F2B24C; --accent-soft: rgba(242, 178, 76, .16); }
+      [data-slide="22"] .sum-card.c1 { --accent: #4FC08D; --accent-soft: rgba(79, 192, 141, .16); }
+      [data-slide="22"] .sum-card.c2 { --accent: #F2B24C; --accent-soft: rgba(242, 178, 76, .16); }
+      [data-slide="22"] .sum-card.c3 { --accent: #8DB7FF; --accent-soft: rgba(77, 154, 245, .16); }
       [data-slide="22"] .sum-card.c4 { --accent: #FF8A7A; --accent-soft: rgba(255, 138, 122, .16); }
       [data-slide="22"] .sum-top {
         display: flex;
@@ -115,7 +115,7 @@
         border-radius: 8px;
         background: var(--accent);
         color: #0B1228;
-        font-family: var(--serif);
+        font-family: var(--sans);
         font-weight: 700;
         font-size: 16px;
         letter-spacing: 0;
@@ -133,9 +133,9 @@
       }
       [data-slide="22"] .sum-icon svg { width: 26px; height: 26px; display: block; }
       [data-slide="22"] .sum-headline {
-        font-family: var(--serif);
+        font-family: var(--sans);
         font-weight: 700;
-        font-size: 27px;
+        font-size: 26px;
         line-height: 1.24;
         color: #fff;
       }
@@ -149,18 +149,18 @@
       [data-slide="22"] .sum-text b { color: #fff; font-weight: 600; }
       [data-slide="22"] .sum-points {
         flex: 1 1 auto;
-        margin: 12px 0 0;
+        margin: 14px 0 0;
         padding: 0;
         list-style: none;
         display: flex;
         flex-direction: column;
-        justify-content: center;
-        gap: 10px;
+        justify-content: flex-start;
+        gap: 13px;
       }
       [data-slide="22"] .sum-points li {
         position: relative;
         padding-left: 16px;
-        font-size: 13.5px;
+        font-size: 14px;
         line-height: 1.5;
         color: #AFC0DE;
       }
@@ -211,9 +211,9 @@
         display: flex;
         align-items: center;
         justify-content: flex-start;
-        gap: 7px;
+        gap: 6px;
         height: 44px;
-        padding: 0 9px;
+        padding: 0 8px;
         border-radius: 9px;
         background: rgba(255, 255, 255, .055);
         border: 1px solid rgba(255, 255, 255, .11);
@@ -231,12 +231,12 @@
       [data-slide="22"] .nav-tile .n {
         flex: 0 0 auto;
         font-family: 'Inter', monospace;
-        font-size: 11.5px;
+        font-size: 11px;
         font-weight: 600;
         color: #8DB7FF;
       }
       [data-slide="22"] .nav-tile .t {
-        font-size: 11.5px;
+        font-size: 11px;
         line-height: 1.15;
         color: #AEBBD4;
         white-space: nowrap;
@@ -259,7 +259,7 @@
       }
       [data-slide="22"] .closing-thanks {
         flex: 0 0 auto;
-        font-family: var(--serif);
+        font-family: var(--sans);
         font-size: 27px;
         font-weight: 700;
         color: #fff;
@@ -299,7 +299,7 @@
       }
       [data-slide="22"] .paper-pill em {
         font-family: var(--sans);
-        font-style: italic;
+        font-style: normal;
         font-weight: 500;
         color: #fff;
         letter-spacing: .01em;
@@ -320,9 +320,9 @@
       <div class="slide-inner">
         <div class="slide-head">
           <div class="eyebrow">主线 · 结论</div>
-          <h1 class="slide-title">收束 22 页：<span class="hl">能力边界、落地瓶颈与安全底线</span></h1>
+          <h1 class="slide-title">回到第 2 页：<span class="hl">部分续写有功能</span>，稳定指定功能与跨物种待验证</h1>
           <div class="premise">
-            <b>主线</b>：论文用基因组上下文做出了能干活的新基因；<b>支线</b>：把它放回真实世界，边界、验证与安全都必须说清楚。
+            第 2 页问：只给一段碱基序列，能续写出有功能的新基因吗？论文的回答是：<b>在细菌体系里，部分候选确实有功能；但还不能稳定指定功能，跨物种推广仍需验证。</b>
           </div>
         </div>
 
@@ -330,7 +330,7 @@
           <div class="cards">
             <div class="sum-card c1" data-anim="rise" style="--d:.05s">
               <div class="sum-top">
-                <div class="sum-label"><span class="no">1</span>主线 · 论文贡献</div>
+                <div class="sum-label"><span class="no">1</span>直接回答 · 有功能</div>
                 <div class="sum-icon">
                   <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                     <path d="M5 21c3-7 8-11 11-11s8 4 11 11"/>
@@ -340,21 +340,21 @@
                   </svg>
                 </div>
               </div>
-              <div class="sum-headline">基因组上下文，<br>可以提示功能基因</div>
+              <div class="sum-headline">部分续写<br>确实有功能</div>
               <div class="sum-text">
-                Evo 1.5 <b>不靠 3D 结构、不靠微调</b>，只输入一段碱基序列，就能续写出在活细菌里干活的新基因。
+                在细菌体系里，给定合适上下文，模型续写的<b>一部分候选</b>经过湿实验验证，真的能在活细胞里干活。
               </div>
               <ul class="sum-points">
                 <li>抗 CRISPR：84 个候选约 17% 有效</li>
-                <li>解毒蛋白 / 非编码 RNA：约 50% 救活</li>
-                <li>SynGenome：1200 亿+ bp 合成基因组数据库</li>
+                <li>解毒蛋白：约 50% 能救活细菌</li>
+                <li>非编码 RNA：EvoAT6 对 ToxN 约 88% 相对存活</li>
               </ul>
-              <div class="sum-foot"><b>主线</b> · Result 1–4 的证据链</div>
+              <div class="sum-foot"><b>证据</b> · 细菌湿实验中的功能验证</div>
             </div>
 
             <div class="sum-card c2" data-anim="rise" style="--d:.15s">
               <div class="sum-top">
-                <div class="sum-label"><span class="no">2</span>支线 · 能力边界</div>
+                <div class="sum-label"><span class="no">2</span>能力边界 · 不稳定</div>
                 <div class="sum-icon">
                   <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                     <path d="M5 26V6M5 26h22"/>
@@ -362,44 +362,43 @@
                   </svg>
                 </div>
               </div>
-              <div class="sum-headline">本质是条件剪枝，<br>只在紧凑细菌里好使</div>
+              <div class="sum-headline">还不能稳定<br>指定功能</div>
               <div class="sum-text">
-                不是真懂生物学，而是靠相邻基因把搜索空间缩小；换到人类 DNA，<b>方法前提直接失效</b>。
+                成功来自提高赔率后的<b>批量筛选</b>，不是听懂指令、按目标功能稳定生成。
               </div>
               <ul class="sum-points">
-                <li>细菌：85–95% 编码，功能基因紧挨着</li>
-                <li>人类 / 动植物：约 98% 非编码</li>
-                <li>协同基因可跨染色体 → 大概率失灵</li>
+                <li>两组实测中都出现了无效候选</li>
+                <li>广谱 EvoAT2 是盲抽筛选出的个例</li>
+                <li>模型只做续写，不能按指令指定功能</li>
               </ul>
-              <div class="sum-foot"><b>支线</b> · 条件剪枝 / 物种局限</div>
+              <div class="sum-foot"><b>边界</b> · 概率真相 / 条件剪枝</div>
             </div>
 
             <div class="sum-card c3" data-anim="rise" style="--d:.25s">
               <div class="sum-top">
-                <div class="sum-label"><span class="no">3</span>支线 · 落地瓶颈</div>
+                <div class="sum-label"><span class="no">3</span>待验证 · 跨物种</div>
                 <div class="sum-icon">
                   <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M8 4h16M8 28h16"/>
-                    <path d="M10 4c0 6 3 9 6 12 3-3 6-6 6-12"/>
-                    <path d="M10 28c0-6 3-9 6-12 3 3 6 6 6 12"/>
+                    <circle cx="16" cy="16" r="12"/>
+                    <path d="M4 16h24M16 4c4 3.5 4 20.5 0 24M16 4c-4 3.5-4 20.5 0 24"/>
                   </svg>
                 </div>
               </div>
-              <div class="sum-headline">缺一台高效的<br>“生物编译器”</div>
+              <div class="sum-headline">跨物种<br>仍然待验证</div>
               <div class="sum-text">
-                生成器已经够快，真正卡住落地的是验证：<b>功能标注稀缺 + 湿实验慢、贵</b>。
+                现有证据来自细菌 / 噬菌体；换到人类和动植物 DNA，<b>方法前提尚未成立</b>。
               </div>
               <ul class="sum-points">
-                <li>功能标注依赖专家 + 湿实验，覆盖不了海量序列</li>
-                <li>AI 生成几分钟 vs 湿实验数周至数月</li>
-                <li>合成 → 转菌 → 养大 → 测活，每一步都烧钱</li>
+                <li>细菌基因组紧凑：85–95% 为编码区</li>
+                <li>人类 / 动植物约 98% 非编码</li>
+                <li>论文讨论也主要限定在原核体系</li>
               </ul>
-              <div class="sum-foot"><b>支线</b> · 验证瓶颈 / 概率真相</div>
+              <div class="sum-foot"><b>边界</b> · 物种局限 / 上下文依赖</div>
             </div>
 
             <div class="sum-card c4" data-anim="rise" style="--d:.35s">
               <div class="sum-top">
-                <div class="sum-label"><span class="no">4</span>支线 · 安全底线</div>
+                <div class="sum-label"><span class="no">4</span>落地与安全底线</div>
                 <div class="sum-icon">
                   <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                     <path d="M16 3l10 4v8c0 6.5-4.2 11.2-10 14-5.8-2.8-10-7.5-10-14V7l10-4z"/>
@@ -407,16 +406,16 @@
                   </svg>
                 </div>
               </div>
-              <div class="sum-headline">幽灵蛋白会绕开<br>现有同源安检</div>
+              <div class="sum-headline">验证瓶颈<br>与安全审查</div>
               <div class="sum-text">
-                序列全新、功能可能危险的蛋白，会让基于同源性的 <b>DNA 合成安检失明</b>。
+                真正卡住落地的是<b>验证成本与功能标注不足</b>；安全审查不能只看序列相似度。
               </div>
               <ul class="sum-points">
-                <li>安检靠比对已知毒素 / 病毒黑名单</li>
-                <li>序列相似度低 → 查无此人、误放行</li>
-                <li>靶点漂移后，现有抗体 / 疫苗可能认不出</li>
+                <li>功能标注稀缺，湿实验慢、贵</li>
+                <li>序列相似度不足以判断功能</li>
+                <li>审查需要功能、结构、来源、专家多类证据</li>
               </ul>
-              <div class="sum-foot"><b>支线</b> · 幽灵蛋白 / 后续 Evo 2</div>
+              <div class="sum-foot"><b>底线</b> · 验证瓶颈 / 安全审查</div>
             </div>
           </div>
 

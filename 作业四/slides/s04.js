@@ -1,395 +1,319 @@
 /* ============================================================
-   Slide 04 · Results 任务地图
+   Slide 04 · Results 任务地图：补全 → 功能实验 → 规模化
    ============================================================ */
 DECK.define({
   id: 4,
   section: 'PART 01 · Results 任务地图',
-  title: '四步任务链：验证仅靠基因组上下文，能否造出真能干活的新基因',
+  title: '三步任务地图：补全 → 功能实验 → 规模化',
   steps: 0,
   css: `
     [data-slide="4"] .content {
       display: flex;
       flex-direction: column;
-      gap: 14px;
+      gap: 18px;
     }
-    [data-slide="4"] .base-band {
-      flex: 0 0 126px;
-      min-height: 0;
+    [data-slide="4"] .map-intro {
+      flex: 0 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
       padding: 14px 20px;
-      display: grid;
-      grid-template-columns: 1fr 54px 1fr 1.28fr;
-      align-items: center;
-      gap: 0;
-      overflow: hidden;
-    }
-    [data-slide="4"] .base-node {
-      min-width: 0;
-      height: 96px;
-      padding: 12px 16px;
       border-radius: 12px;
-      background: #F8FAFD;
-      border: 1.5px solid var(--line);
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      gap: 4px;
+      background: var(--soft);
+      border: 1px solid var(--line);
+      font-size: 15px;
+      line-height: 1.4;
+      color: #35415C;
     }
-    [data-slide="4"] .base-node.now {
-      background: linear-gradient(135deg, #0F1A38, #1B2B74);
-      border-color: #1B2B74;
-      color: #fff;
-    }
-    [data-slide="4"] .bn-top {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-    [data-slide="4"] .bn-top b {
-      font-family: var(--serif);
-      font-size: 22px;
-      font-weight: 700;
-      line-height: 1;
-      color: var(--ink);
-    }
-    [data-slide="4"] .base-node.now .bn-top b { color: #fff; }
-    [data-slide="4"] .bn-top .tag {
+    [data-slide="4"] .map-intro b { color: var(--ink); font-weight: 600; }
+    [data-slide="4"] .map-intro .tag {
+      flex: 0 0 auto;
       display: inline-flex;
       align-items: center;
-      height: 22px;
-      padding: 0 8px;
+      height: 28px;
+      padding: 0 12px;
       border-radius: 999px;
-      background: var(--blue-soft);
-      color: var(--blue);
-      font-size: 11.5px;
-      font-weight: 700;
-      letter-spacing: .03em;
-      white-space: nowrap;
-    }
-    [data-slide="4"] .base-node.now .bn-top .tag { background: rgba(110, 168, 255, .22); color: #B9D4FF; }
-    [data-slide="4"] .bn-desc {
-      font-size: 12.5px;
-      line-height: 1.35;
-      color: var(--gray);
-    }
-    [data-slide="4"] .base-node.now .bn-desc { color: #C7D5F5; }
-    [data-slide="4"] .bn-desc b { color: var(--ink); font-weight: 600; }
-    [data-slide="4"] .base-node.now .bn-desc b { color: #fff; }
-    [data-slide="4"] .band-arrow {
-      text-align: center;
-      font-size: 24px;
-      font-weight: 700;
-      color: var(--blue);
-    }
-    [data-slide="4"] .purpose {
-      min-width: 0;
-      padding-left: 20px;
-      border-left: 3px solid var(--blue);
-      display: flex;
-      flex-direction: column;
-      gap: 5px;
-    }
-    [data-slide="4"] .purpose .pk {
+      background: var(--blue);
+      color: #fff;
       font-size: 12px;
       font-weight: 700;
-      letter-spacing: .13em;
-      text-transform: uppercase;
-      color: var(--blue);
-    }
-    [data-slide="4"] .purpose .pt {
-      font-family: var(--serif);
-      font-weight: 700;
-      font-size: 24px;
-      line-height: 1.18;
-      color: var(--ink);
-    }
-    [data-slide="4"] .purpose .pd {
-      font-size: 13px;
-      line-height: 1.35;
-      color: var(--gray);
+      letter-spacing: .05em;
+      white-space: nowrap;
     }
 
     [data-slide="4"] .chain {
       flex: 1 1 auto;
       min-height: 0;
       display: grid;
-      grid-template-columns: 1fr 30px 1fr 30px 1fr 30px 1fr;
+      grid-template-columns: 1fr 76px 1fr 76px 1fr;
       align-items: stretch;
     }
-    [data-slide="4"] .res-card {
+    [data-slide="4"] .step-card {
       position: relative;
       min-width: 0;
-      padding: 18px 20px 16px;
-      border-radius: 16px;
+      padding: 30px 30px 26px;
+      border-radius: 18px;
       border: 1px solid var(--line);
-      border-top: 6px solid var(--rc, var(--blue));
+      border-top: 7px solid var(--rc, var(--blue));
       background: #fff;
       box-shadow: var(--shadow-sm);
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      gap: 16px;
       overflow: hidden;
     }
-    [data-slide="4"] .res-card.r1 { --rc: #0B6AE9; }
-    [data-slide="4"] .res-card.r2 { --rc: #0E8F9C; }
-    [data-slide="4"] .res-card.r3 { --rc: #B86A05; }
-    [data-slide="4"] .res-card.r4 { --rc: #0E8F62; }
-    [data-slide="4"] .res-top {
+    [data-slide="4"] .step-card.r1 { --rc: #0B6AE9; }
+    [data-slide="4"] .step-card.r2 { --rc: #0E8F9C; }
+    [data-slide="4"] .step-card.r3 { --rc: #0E8F62; }
+    [data-slide="4"] .step-top {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
+      gap: 10px;
     }
-    [data-slide="4"] .res-tag {
+    [data-slide="4"] .step-no {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 56px;
+      height: 56px;
+      border-radius: 16px;
+      background: var(--soft);
+      border: 1px solid var(--line);
+      color: var(--rc);
+      font-family: var(--sans);
+      font-weight: 700;
+      font-size: 32px;
+      line-height: 1;
+    }
+    [data-slide="4"] .step-tag {
       display: inline-flex;
       align-items: center;
       gap: 7px;
-      font-size: 13px;
+      height: 28px;
+      padding: 0 12px;
+      border-radius: 999px;
+      background: #F8FAFD;
+      border: 1px solid var(--line);
+      color: var(--rc);
+      font-size: 12px;
       font-weight: 700;
       letter-spacing: .06em;
-      color: var(--rc);
       white-space: nowrap;
     }
-    [data-slide="4"] .res-tag .dot {
+    [data-slide="4"] .step-tag .dot {
       width: 8px;
       height: 8px;
       border-radius: 50%;
       background: var(--rc);
     }
-    [data-slide="4"] .res-page {
-      font-family: 'Inter', var(--sans);
-      font-size: 11.5px;
-      font-weight: 600;
-      color: var(--gray-2);
-      white-space: nowrap;
-    }
-    [data-slide="4"] .res-title {
-      font-family: var(--serif);
+    [data-slide="4"] .step-title {
+      font-family: var(--sans);
       font-weight: 700;
-      font-size: 28px;
-      line-height: 1.16;
+      font-size: 42px;
+      line-height: 1.14;
       color: var(--ink);
     }
-    [data-slide="4"] .res-sub {
-      font-size: 14.5px;
-      line-height: 1.45;
-      color: #4B5770;
-      min-height: 42px;
+    [data-slide="4"] .step-title .en {
+      display: block;
+      margin-top: 4px;
+      font-family: var(--sans);
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      color: var(--rc);
     }
-    [data-slide="4"] .res-visual {
-      flex: 0 0 auto;
-      min-height: 92px;
-      padding: 10px 12px;
-      border-radius: 11px;
+    [data-slide="4"] .step-q {
+      padding: 14px 16px;
+      border-radius: 12px;
       background: #F8FAFD;
-      border: 1px solid var(--line);
+      border-left: 4px solid var(--rc);
+      font-family: var(--sans);
+      font-weight: 700;
+      font-size: 22px;
+      line-height: 1.35;
+      color: var(--ink);
+    }
+    [data-slide="4"] .step-desc {
+      font-size: 16px;
+      line-height: 1.65;
+      color: #4B5770;
+    }
+    [data-slide="4"] .step-desc b { color: var(--ink); font-weight: 600; }
+    [data-slide="4"] .step-visual {
+      margin-top: auto;
+      min-height: 128px;
+      padding: 16px 18px;
+      border-radius: 12px;
+      background: #FBFCFE;
+      border: 1px dashed var(--line);
       display: flex;
       flex-direction: column;
       justify-content: center;
-      gap: 6px;
+      gap: 10px;
     }
-    [data-slide="4"] .res-metric {
-      display: flex;
-      align-items: baseline;
-      gap: 7px;
-    }
-    [data-slide="4"] .res-metric .num {
-      font-family: var(--serif);
-      font-weight: 700;
-      font-size: 34px;
-      line-height: 1;
-      color: var(--rc);
-      letter-spacing: -.01em;
-    }
-    [data-slide="4"] .res-metric .unit {
-      font-size: 12.5px;
-      line-height: 1.25;
-      color: var(--gray);
-    }
-    [data-slide="4"] .mini-bars {
-      display: flex;
-      flex-direction: column;
-      gap: 5px;
-    }
-    [data-slide="4"] .mb-row {
+    [data-slide="4"] .vis-line {
       display: flex;
       align-items: center;
-      gap: 7px;
-      font-size: 11.5px;
-      color: var(--gray);
+      gap: 8px;
     }
-    [data-slide="4"] .mb-row .lb { flex: 0 0 72px; white-space: nowrap; }
-    [data-slide="4"] .mb-row .tr {
-      flex: 1 1 auto;
-      height: 9px;
-      border-radius: 4px;
-      background: #E7ECF5;
-      overflow: hidden;
-    }
-    [data-slide="4"] .mb-row .fl { height: 100%; border-radius: 4px; background: var(--rc); }
-    [data-slide="4"] .res-facts {
-      margin: 0;
-      padding: 0;
-      list-style: none;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-    [data-slide="4"] .res-facts li {
-      position: relative;
-      padding-left: 16px;
-      font-size: 13.5px;
-      line-height: 1.42;
-      color: #35415C;
-    }
-    [data-slide="4"] .res-facts li::before {
-      content: '';
-      position: absolute;
-      left: 2px;
-      top: 7px;
-      width: 6px;
-      height: 6px;
-      border-radius: 50%;
+    [data-slide="4"] .vis-chip {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 42px;
+      height: 38px;
+      padding: 0 10px;
+      border-radius: 9px;
       background: var(--rc);
+      color: #fff;
+      font-family: 'Inter', var(--sans);
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: .04em;
+      white-space: nowrap;
     }
-    [data-slide="4"] .res-facts b { color: var(--ink); font-weight: 600; }
-    [data-slide="4"] .res-verdict {
-      margin-top: auto;
-      padding: 10px 12px;
-      border-radius: 10px;
-      background: #F6F8FC;
-      border-left: 3px solid var(--rc);
-      font-size: 13px;
-      line-height: 1.42;
-      color: #35415C;
+    [data-slide="4"] .vis-chip.ghost {
+      background: #fff;
+      border: 1.5px solid var(--line);
+      color: var(--ink);
     }
-    [data-slide="4"] .res-verdict b { color: var(--rc); font-weight: 700; }
+    [data-slide="4"] .vis-arrow {
+      color: var(--rc);
+      font-size: 18px;
+      font-weight: 700;
+    }
+    [data-slide="4"] .vis-cap {
+      font-size: 12.5px;
+      line-height: 1.35;
+      color: var(--gray-2);
+    }
     [data-slide="4"] .chain-arrow {
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 22px;
-      font-weight: 700;
       color: var(--blue);
+      font-size: 32px;
+      font-weight: 700;
     }
+
+    [data-slide="4"] .map-foot {
+      flex: 0 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      padding: 12px 18px;
+      border-radius: 12px;
+      background: linear-gradient(120deg, #F2F6FF, #EFFBF5);
+      border: 1px solid var(--line);
+      font-size: 14.5px;
+      line-height: 1.4;
+      color: #35415C;
+    }
+    [data-slide="4"] .map-foot b { color: var(--ink); font-weight: 600; }
+    [data-slide="4"] .map-foot .src { font-size: 12px; color: var(--gray-2); white-space: nowrap; }
   `,
   html: `
     <div class="slide-inner">
       <div class="slide-head">
         <div class="eyebrow">PART 01 · Results 任务地图</div>
-        <h1 class="slide-title">四步任务链：验证仅靠<span class="hl">基因组上下文</span>，能否造出真能干活的新基因</h1>
+        <h1 class="slide-title">三步任务地图：<span class="hl">补全 → 功能实验 → 规模化</span></h1>
         <div class="premise">
-          出发点：Evo 1.0（Science 2024-11）先跑通 8K → 131K 路线；本页 Results 的四步验证，全部基于 Evo 1.5。
+          本页只画论文 Results 的路线图：先做补全，再做功能实验，最后走向规模化；不提前交代任何结果。
         </div>
       </div>
 
       <div class="content">
-        <div class="card base-band">
-          <div class="base-node">
-            <div class="bn-top"><b>Evo 1.0</b><span class="tag">出发点</span></div>
-            <div class="bn-desc"><b>Science 2024-11 · 7B</b> · StripedHyena 1 · 32 层 = 29 Hyena + 3 注意力<br>8K 预训练 → 131K 扩展（线性位置插值），8K / 131K 两版</div>
-          </div>
-          <div class="band-arrow" aria-hidden="true">→</div>
-          <div class="base-node now">
-            <div class="bn-top"><b>Evo 1.5</b><span class="tag">本页结果主力</span></div>
-            <div class="bn-desc"><b>Nature 2025-11 在线 / 2026-01 刊出</b> · 同架构 · 上下文 8K<br>在 1.0 的 8K 分支继续训练：315B → 约 470B token（约 +50%）</div>
-          </div>
-          <div class="purpose">
-            <span class="pk">Core Purpose · 核心目的</span>
-            <div class="pt">验证：仅靠基因组上下文，能否生成有功能的新基因？</div>
-            <div class="pd">四步任务从“补全已有功能”走到“造出全新功能”，再到“批量开源一座合成基因组数据库”。</div>
-          </div>
+        <div class="map-intro">
+          <span><b>读图方式：</b>从左到右依次推进，每一步只回答一个阶段性问题。</span>
+          <span class="tag">路线图 · 不剧透</span>
         </div>
 
         <div class="chain">
-          <div class="res-card r1">
-            <div class="res-top"><span class="res-tag"><span class="dot"></span>RESULT 1</span><span class="res-page">第 8 页</span></div>
-            <div class="res-title">上下文补全验证</div>
-            <div class="res-sub">先证明模型能顺着已有上下文补出原本该有的序列，而不是瞎编。</div>
-            <div class="res-visual">
-              <div class="res-metric">
-                <span class="num">85%</span>
-                <span class="unit">rpoS 30% 提示<br>氨基酸序列恢复率</span>
-              </div>
-              <div class="mini-bars">
-                <div class="mb-row"><span class="lb">Evo 1.5</span><span class="tr"><span class="fl" style="width:85%"></span></span></div>
-                <div class="mb-row"><span class="lb">Evo 1 131K</span><span class="tr"><span class="fl" style="width:65%;opacity:.55"></span></span></div>
-              </div>
+          <div class="step-card r1" data-anim="rise" style="--d:.05s">
+            <div class="step-top">
+              <span class="step-no">1</span>
+              <span class="step-tag"><span class="dot"></span>STEP 1</span>
             </div>
-            <ul class="res-facts">
-              <li><b>rpoS / gyrA / ftsZ1</b> 给 30% / 50% / 80% 开头，每个提示 500 条。</li>
-              <li>再做 <b>trp 操纵子补全</b>，通过后才进入湿实验。</li>
-            </ul>
-            <div class="res-verdict"><b>这一步证明：</b>模型能顺着上下文补出原本该有的功能序列，而不是只能瞎编。</div>
+            <div class="step-title">
+              补全
+              <span class="en">Completion</span>
+            </div>
+            <div class="step-q">模型能顺着上下文，补出原本该有的序列吗？</div>
+            <div class="step-desc">
+              先拿已知功能的基因做上下文，让模型往下续写；检查它能否<b>补全已有功能基因</b>，而不是只会随机吐出字母。
+            </div>
+            <div class="step-visual">
+              <div class="vis-line">
+                <span class="vis-chip ghost">已知基因</span>
+                <span class="vis-arrow">→</span>
+                <span class="vis-chip">补全候选</span>
+              </div>
+              <div class="vis-cap">视觉：已知上下文 → 模型续写 → 待检验的补全序列</div>
+            </div>
           </div>
 
-          <div class="chain-arrow" aria-hidden="true">→</div>
+          <div class="chain-arrow" aria-hidden="true" data-anim="fade" style="--d:.16s">→</div>
 
-          <div class="res-card r2">
-            <div class="res-top"><span class="res-tag"><span class="dot"></span>RESULT 2</span><span class="res-page">第 12–13 页</span></div>
-            <div class="res-title">多组分系统<br>T2TA / T3TA</div>
-            <div class="res-sub">从单基因补全升级到“毒素-抗毒素”成套系统，再扩展到非编码 RNA。</div>
-            <div class="res-visual">
-              <div class="res-metric">
-                <span class="num">≈50%</span>
-                <span class="unit">T2TA 抗毒素候选<br>能救活中毒细菌</span>
-              </div>
-              <div class="mini-bars">
-                <div class="mb-row"><span class="lb">T2TA 蛋白</span><span class="tr"><span class="fl" style="width:50%"></span></span></div>
-                <div class="mb-row"><span class="lb">T3TA RNA</span><span class="tr"><span class="fl" style="width:88%;opacity:.55"></span></span></div>
-              </div>
+          <div class="step-card r2" data-anim="rise" style="--d:.14s">
+            <div class="step-top">
+              <span class="step-no">2</span>
+              <span class="step-tag"><span class="dot"></span>STEP 2</span>
             </div>
-            <ul class="res-facts">
-              <li><b>T2TA：</b>先用 AI 造毒素 EvoRelE1，再以它为上下文生成抗毒素，得到 EvoAT1–4。</li>
-              <li><b>T3TA：</b>非编码 RNA 抗毒素 EvoAT6，对 ToxN 相对存活 <b>88%</b>。</li>
-            </ul>
-            <div class="res-verdict"><b>这一步证明：</b>同一套接龙思路能从单基因走到成套系统，连非编码 RNA 也能造。</div>
+            <div class="step-title">
+              功能实验
+              <span class="en">Functional Assay</span>
+            </div>
+            <div class="step-q">续写出来的序列，放进活细菌里真的管用吗？</div>
+            <div class="step-desc">
+              把候选序列合成真 DNA，导入大肠杆菌等活细胞，做<b>湿实验功能验证</b>；只有真实细胞里管用，才算“有功能”。
+            </div>
+            <div class="step-visual">
+              <div class="vis-line">
+                <span class="vis-chip ghost">候选序列</span>
+                <span class="vis-arrow">→</span>
+                <span class="vis-chip">合成 DNA</span>
+                <span class="vis-arrow">→</span>
+                <span class="vis-chip">活细菌测活</span>
+              </div>
+              <div class="vis-cap">视觉：计算机候选 → 真实 DNA → 细胞功能读出</div>
+            </div>
           </div>
 
-          <div class="chain-arrow" aria-hidden="true">→</div>
+          <div class="chain-arrow" aria-hidden="true" data-anim="fade" style="--d:.25s">→</div>
 
-          <div class="res-card r3">
-            <div class="res-top"><span class="res-tag"><span class="dot"></span>RESULT 3</span><span class="res-page">第 14 页</span></div>
-            <div class="res-title">抗 CRISPR</div>
-            <div class="res-sub">用邻近基因上下文生成能关掉 Cas9 剪刀的“全新刹车片”。</div>
-            <div class="res-visual">
-              <div class="res-metric">
-                <span class="num">≈17%</span>
-                <span class="unit">84 个候选蛋白中<br>真的能拦住 Cas9</span>
-              </div>
-              <div class="mini-bars">
-                <div class="mb-row"><span class="lb">84 候选</span><span class="tr"><span class="fl" style="width:17%"></span></span></div>
-                <div class="mb-row"><span class="lb">有效比例</span><span class="tr"><span class="fl" style="width:17%;opacity:.5"></span></span></div>
-              </div>
+          <div class="step-card r3" data-anim="rise" style="--d:.23s">
+            <div class="step-top">
+              <span class="step-no">3</span>
+              <span class="step-tag"><span class="dot"></span>STEP 3</span>
             </div>
-            <ul class="res-facts">
-              <li>挑出 <b>EvoAcr1–EvoAcr5</b>，其中 EvoAcr1/2 序列新颖但能保护细菌。</li>
-              <li>与已知蛋白库比对<b>查无此物</b>，AlphaFold 也预测像一团乱麻。</li>
-            </ul>
-            <div class="res-verdict"><b>这一步证明：</b>序列全新、结构预测也认不出，但塞进活细菌里真能关掉 Cas9。</div>
-          </div>
-
-          <div class="chain-arrow" aria-hidden="true">→</div>
-
-          <div class="res-card r4">
-            <div class="res-top"><span class="res-tag"><span class="dot"></span>RESULT 4</span><span class="res-page">第 16 页</span></div>
-            <div class="res-title">SynGenome</div>
-            <div class="res-sub">让模型批量生成，自证不是抄袭，并开源一座合成基因组大矿山。</div>
-            <div class="res-visual">
-              <div class="res-metric">
-                <span class="num">1200 亿+</span>
-                <span class="unit">合成碱基字母<br>附带数百万预测结构</span>
-              </div>
-              <div class="mini-bars">
-                <div class="mb-row"><span class="lb">170 万基因</span><span class="tr"><span class="fl" style="width:100%"></span></span></div>
-                <div class="mb-row"><span class="lb">6 种提示</span><span class="tr"><span class="fl" style="width:86%;opacity:.55"></span></span></div>
-              </div>
+            <div class="step-title">
+              规模化
+              <span class="en">Scale-up</span>
             </div>
-            <ul class="res-facts">
-              <li><b>170 万条</b>原核 / 噬菌体基因 × 6 种提示批量生成。</li>
-              <li>片段像“混血儿”：单个蛋白可对应<b>十几个天然蛋白</b>的片段。</li>
-            </ul>
-            <div class="res-verdict"><b>这一步证明：</b>模型不是背数据库，而是把学到的片段重组，批量产出全新合成基因组。</div>
+            <div class="step-q">单个验证跑通后，能不能批量生成与筛选？</div>
+            <div class="step-desc">
+              把前面跑通的流程从单个候选扩展到<b>批量生成与批量筛选</b>，让这套方法能在更大规模上重复使用。
+            </div>
+            <div class="step-visual">
+              <div class="vis-line">
+                <span class="vis-chip ghost">单个验证</span>
+                <span class="vis-arrow">→</span>
+                <span class="vis-chip">批量生成</span>
+                <span class="vis-arrow">→</span>
+                <span class="vis-chip">批量筛选</span>
+              </div>
+              <div class="vis-cap">视觉：单点跑通 → 批量流水线 → 批量筛选</div>
+            </div>
           </div>
+        </div>
+
+        <div class="map-foot">
+          <span><b>地图一句话：</b>先证明“能补全”，再证明“真能干活”，最后把流程“做成规模”。</span>
+          <span class="src">具体结果见后续页面</span>
         </div>
       </div>
     </div>

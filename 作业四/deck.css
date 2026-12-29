@@ -74,7 +74,7 @@
   --amber-soft: #FDF3E3;
   --red: #BC3325;
   --red-soft: #FBEBE8;
-  --serif: 'Cardo', 'Noto Serif CJK SC', 'Songti SC', serif;
+  --serif: var(--sans);
   --sans: 'Inter', 'Noto Sans CJK SC', 'PingFang SC', 'Microsoft YaHei', sans-serif;
   --shadow: 0 14px 36px rgba(15, 26, 56, .09);
   --shadow-sm: 0 6px 18px rgba(15, 26, 56, .07);

@@ -1,471 +1,377 @@
 /* ============================================================
-   Slide 21 · 支线 · 后续版本：Evo 2 架构与 100 万上下文
+   Slide 21 · 支线 · 我们的判断：安全审查
    ============================================================ */
 (() => {
-  const mk = (n, typeFn) => Array.from({ length: n }, (_, i) => {
-    const t = typeFn(i);
-    const label = { hyena: 'Hyena', attn: '注意力', se: 'SE', mr: 'MR', li: 'LI' }[t] || t;
-    return `<span class="abar ${t}" style="--i:${i}" title="Layer ${i + 1}: ${label}"></span>`;
-  }).join('');
-
-  const evo1 = mk(32, i => [8, 16, 24].includes(i) ? 'attn' : 'hyena');
-
-  const se7 = [0, 4, 7, 11, 14, 18, 21, 25, 28];
-  const mr7 = [1, 5, 8, 12, 15, 19, 22, 26, 29];
-  const li7 = [2, 6, 9, 13, 16, 20, 23, 27, 30];
-  const at7 = [3, 10, 17, 24, 31];
-  const evo2_7b = mk(32, i => at7.includes(i) ? 'attn' : se7.includes(i) ? 'se' : mr7.includes(i) ? 'mr' : 'li');
-
-  const se40 = [0, 4, 7, 11, 14, 18, 21, 25, 28, 32, 36, 39, 43, 46];
-  const mr40 = [1, 5, 8, 12, 15, 19, 22, 26, 29, 33, 37, 40, 44, 47];
-  const li40 = [2, 6, 9, 13, 16, 20, 23, 27, 30, 34, 38, 41, 45, 48];
-  const at40 = [3, 10, 17, 24, 31, 35, 42, 49];
-  const evo2_40b = mk(50, i => at40.includes(i) ? 'attn' : se40.includes(i) ? 'se' : mr40.includes(i) ? 'mr' : 'li');
-
-  const steps7 = ['8K 预训练', '32.8K', '65.5K', '131.1K', '262.1K', '524.3K', '1048.6K'];
-  const steps40 = ['8K 预训练', '131.1K', '262.1K', '1048.6K'];
-
   DECK.define({
     id: 21,
-    section: '支线 · 后续版本 · Evo 2 架构与 100 万上下文',
-    title: 'Evo 2：换架构、分段加长，把上下文扩到 100 万',
+    section: '支线 · 我们的判断 · 安全审查',
+    title: '序列相似度不足以判断功能：安全审查还需要哪些证据',
     steps: 0,
     css: `
       [data-slide="21"] {
-        background: linear-gradient(180deg, #FFFFFF 0%, #F8FAFE 100%);
+        background: linear-gradient(180deg, #FFFFFF 0%, #F7FAFE 100%);
       }
-      [data-slide="21"] .eyebrow { color: var(--amber); }
-      [data-slide="21"] .eyebrow::before { background: var(--amber); }
-      [data-slide="21"] .slide-title .hl-amber { color: var(--amber); }
+      [data-slide="21"] .eyebrow { color: var(--blue); }
+      [data-slide="21"] .eyebrow::before { background: var(--blue); }
+      [data-slide="21"] .slide-title .hl-red { color: var(--red); }
       [data-slide="21"] .premise {
-        border-left-color: var(--amber);
-        background: var(--amber-soft);
-        color: #4A3A20;
+        border-left-color: var(--blue);
+        background: var(--blue-soft);
+        color: #263A63;
       }
-      [data-slide="21"] .premise b { color: #6E4300; }
+      [data-slide="21"] .premise b { color: #0B3C8C; }
       [data-slide="21"] .content {
-        display: flex;
-        flex-direction: column;
-        gap: 14px;
+        display: grid;
+        grid-template-columns: minmax(0, .88fr) minmax(0, 1.42fr);
+        grid-template-rows: minmax(0, 1fr) auto;
+        gap: 16px;
         min-height: 0;
       }
 
-      /* ---------- top: three architecture cards ---------- */
-      [data-slide="21"] .arch-grid {
-        flex: 0 0 336px;
-        min-height: 0;
-        display: grid;
-        grid-template-columns: 1.04fr 1.04fr .92fr;
-        gap: 16px;
-      }
-      [data-slide="21"] .arch-card {
-        min-height: 0;
-        padding: 18px 22px 16px;
-        border-radius: 16px;
-        border: 1px solid var(--line);
-        background: #fff;
-        box-shadow: var(--shadow-sm);
-        display: flex;
-        flex-direction: column;
-        gap: 10px;
-        overflow: hidden;
-      }
-      [data-slide="21"] .arch-card.v1 { border-top: 5px solid #17A2B8; }
-      [data-slide="21"] .arch-card.v2 { border-top: 5px solid #0B6AE9; }
-      [data-slide="21"] .arch-card.v3 { border-top: 5px solid #0E8F62; }
-      [data-slide="21"] .ac-head {
-        display: flex;
-        align-items: baseline;
-        justify-content: space-between;
-        gap: 8px;
-      }
-      [data-slide="21"] .ac-name {
-        font-family: var(--serif);
-        font-weight: 700;
-        font-size: 25px;
-        line-height: 1.05;
-        color: var(--ink);
-        white-space: nowrap;
-      }
-      [data-slide="21"] .ac-meta {
-        font-size: 14px;
-        font-weight: 600;
-        color: var(--gray);
-        white-space: nowrap;
-      }
-      [data-slide="21"] .ac-sub {
-        font-size: 14.5px;
-        line-height: 1.35;
-        color: var(--gray);
-      }
-      [data-slide="21"] .bars {
-        flex: 1 1 auto;
-        min-height: 92px;
-        display: flex;
-        align-items: stretch;
-        gap: 2px;
-        padding: 8px 6px 6px;
-        border-radius: 10px;
-        background: #F7F9FD;
-        border: 1px solid var(--line);
-      }
-      [data-slide="21"] .abar {
-        flex: 1 1 0;
-        min-width: 2px;
-        border-radius: 2px 2px 1px 1px;
-        align-self: stretch;
-      }
-      [data-slide="21"] .abar.hyena { background: #17A2B8; }
-      [data-slide="21"] .abar.attn { background: #E8730C; box-shadow: 0 0 0 1px rgba(232, 115, 12, .25); }
-      [data-slide="21"] .abar.se { background: #0B6AE9; }
-      [data-slide="21"] .abar.mr { background: #5A8DEE; }
-      [data-slide="21"] .abar.li { background: #9AB8F5; }
-      [data-slide="21"] .ac-legend {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 5px 11px;
-        font-size: 12.5px;
-        color: var(--gray);
-        line-height: 1.3;
-      }
-      [data-slide="21"] .ac-legend i {
-        display: inline-block;
-        width: 10px;
-        height: 10px;
-        border-radius: 2px;
-        margin-right: 5px;
-        vertical-align: -1px;
-      }
-      [data-slide="21"] .ac-facts {
-        font-size: 13.5px;
-        line-height: 1.42;
-        color: #35415C;
-      }
-      [data-slide="21"] .ac-facts b { color: var(--ink); font-weight: 600; }
-
-      /* ---------- bottom: ladder + ops ---------- */
-      [data-slide="21"] .bottom-grid {
-        flex: 1 1 auto;
-        min-height: 0;
-        display: grid;
-        grid-template-columns: 1.12fr .88fr;
-        gap: 16px;
-      }
-      [data-slide="21"] .b-card {
+      /* ---------- left: what similarity can / cannot tell ---------- */
+      [data-slide="21"] .sim-card {
         min-width: 0;
         min-height: 0;
-        padding: 17px 22px 15px;
-        border-radius: 16px;
-        border: 1px solid var(--line);
+        padding: 18px 20px 17px;
+        border-radius: 17px;
         background: #fff;
+        border: 1px solid var(--line);
         box-shadow: var(--shadow-sm);
         display: flex;
         flex-direction: column;
         overflow: hidden;
       }
-      [data-slide="21"] .b-title {
-        flex: 0 0 auto;
+      [data-slide="21"] .sec-head {
         display: flex;
         align-items: center;
         gap: 10px;
-        font-family: var(--serif);
+        margin-bottom: 12px;
+      }
+      [data-slide="21"] .sec-head .bar {
+        width: 5px;
+        height: 26px;
+        border-radius: 3px;
+        background: var(--blue);
+      }
+      [data-slide="21"] .sec-title {
+        font-family: var(--sans);
+        font-size: 24px;
         font-weight: 700;
-        font-size: 23px;
-        line-height: 1.18;
+        line-height: 1.15;
         color: var(--ink);
       }
-      [data-slide="21"] .b-title .pill { margin-left: auto; font-size: 12.5px; padding: 5px 10px; }
-      [data-slide="21"] .b-sub {
-        margin-top: 6px;
-        font-size: 13.5px;
+      [data-slide="21"] .sim-visual {
+        flex: 0 0 auto;
+        padding: 10px 12px;
+        border-radius: 13px;
+        background: #F7F9FD;
+        border: 1px solid var(--line);
+        margin-bottom: 12px;
+      }
+      [data-slide="21"] .sim-visual svg { width: 100%; display: block; }
+      [data-slide="21"] .sim-rows {
+        flex: 1 1 auto;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        gap: 12px;
+      }
+      [data-slide="21"] .sim-row {
+        padding: 10px 12px;
+        border-radius: 10px;
+        border: 1px solid var(--line);
+        background: #FBFCFE;
+      }
+      [data-slide="21"] .sim-row.high { border-left: 4px solid var(--cyan); }
+      [data-slide="21"] .sim-row.low { border-left: 4px solid var(--red); }
+      [data-slide="21"] .sr-q {
+        font-size: 13px;
+        font-weight: 700;
+        color: var(--ink);
+        line-height: 1.3;
+      }
+      [data-slide="21"] .sr-a {
+        margin-top: 4px;
+        font-size: 13px;
+        line-height: 1.45;
+        color: #42506B;
+      }
+      [data-slide="21"] .sr-a b { color: var(--ink); font-weight: 600; }
+      [data-slide="21"] .sim-foot {
+        margin-top: auto;
+        padding-top: 10px;
+        border-top: 1px dashed var(--line);
+        font-size: 12px;
         line-height: 1.4;
         color: var(--gray);
       }
-      [data-slide="21"] .b-sub b { color: var(--ink); font-weight: 600; }
-      [data-slide="21"] .ladder-wrap {
-        flex: 1 1 auto;
+
+      /* ---------- right: four evidence cards ---------- */
+      [data-slide="21"] .evidence-card {
+        min-width: 0;
         min-height: 0;
-        margin-top: 11px;
+        padding: 15px 18px 14px;
+        border-radius: 17px;
+        background: #fff;
+        border: 1px solid var(--line);
+        box-shadow: var(--shadow-sm);
         display: flex;
         flex-direction: column;
-        gap: 12px;
-        justify-content: center;
+        overflow: hidden;
       }
-      [data-slide="21"] .lad-group {
-        padding: 11px 13px 10px;
-        border-radius: 12px;
-        background: #F8FAFD;
-        border: 1px solid var(--line);
-      }
-      [data-slide="21"] .lad-group.hot {
-        background: #FFFBF4;
-        border-color: #EAD2AA;
-      }
-      [data-slide="21"] .lad-head {
-        display: flex;
-        align-items: baseline;
-        justify-content: space-between;
-        gap: 10px;
-        margin-bottom: 8px;
-      }
-      [data-slide="21"] .lad-name {
-        font-size: 14.5px;
-        font-weight: 700;
-        color: var(--ink);
-        white-space: nowrap;
-      }
-      [data-slide="21"] .lad-note {
-        font-size: 12px;
-        color: var(--gray);
-        white-space: nowrap;
-      }
-      [data-slide="21"] .lad-track {
-        display: flex;
-        align-items: center;
-        flex-wrap: nowrap;
-        gap: 4px;
-      }
-      [data-slide="21"] .lad-step {
-        flex: 0 0 auto;
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        height: 27px;
-        padding: 0 7px;
-        border-radius: 7px;
-        background: var(--blue-soft);
-        border: 1px solid var(--blue-line);
-        color: var(--blue);
-        font-family: 'Inter', monospace;
-        font-weight: 600;
-        font-size: 12px;
-        white-space: nowrap;
-      }
-      [data-slide="21"] .lad-step.hot {
-        background: var(--amber-soft);
-        border-color: #E9C892;
-        color: var(--amber);
-        font-weight: 700;
-      }
-      [data-slide="21"] .lad-step.pretrain {
-        background: #EEF1F6;
-        border-color: #D8DEEA;
-        color: #5E687C;
-      }
-      [data-slide="21"] .lad-arrow { color: var(--gray-2); font-size: 12px; line-height: 1; }
-      [data-slide="21"] .ladder-foot {
-        margin-top: 9px;
-        padding-top: 9px;
-        border-top: 1px dashed var(--line);
-        font-size: 13px;
-        line-height: 1.42;
-        color: var(--gray);
-      }
-      [data-slide="21"] .ladder-foot b { color: var(--ink); font-weight: 600; }
-
-      [data-slide="21"] .op-row {
-        display: flex;
-        align-items: center;
-        gap: 10px;
-        padding: 8px 10px;
-        border-radius: 9px;
-        background: var(--soft);
-        border: 1px solid var(--line);
-      }
-      [data-slide="21"] .op-row + .op-row { margin-top: 8px; }
-      [data-slide="21"] .op-tag {
-        flex: 0 0 auto;
-        width: 58px;
-        height: 32px;
-        border-radius: 7px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        color: #fff;
-        font-family: 'Inter', monospace;
-        font-weight: 700;
-        font-size: 14px;
-      }
-      [data-slide="21"] .op-tag.se { background: #0B6AE9; }
-      [data-slide="21"] .op-tag.mr { background: #5A8DEE; }
-      [data-slide="21"] .op-tag.li { background: #9AB8F5; color: #0F1A38; }
-      [data-slide="21"] .op-txt {
-        font-size: 13.5px;
-        line-height: 1.38;
-        color: #35415C;
-      }
-      [data-slide="21"] .op-txt b { color: var(--ink); font-weight: 600; }
-      [data-slide="21"] .metric-row {
-        margin-top: 11px;
+      [data-slide="21"] .ev-grid {
+        flex: 1 1 auto;
+        min-height: 0;
         display: grid;
-        grid-template-columns: auto 1fr;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        grid-template-rows: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+      }
+      [data-slide="21"] .ev-item {
+        min-width: 0;
+        min-height: 0;
+        padding: 13px 15px 12px;
+        border-radius: 13px;
+        background: #F8FAFE;
+        border: 1px solid var(--line);
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+      }
+      [data-slide="21"] .ev-item.e1 { border-top: 4px solid var(--blue); }
+      [data-slide="21"] .ev-item.e2 { border-top: 4px solid var(--cyan); }
+      [data-slide="21"] .ev-item.e3 { border-top: 4px solid var(--amber); }
+      [data-slide="21"] .ev-item.e4 { border-top: 4px solid var(--navy); }
+      [data-slide="21"] .ev-top {
+        display: flex;
         align-items: center;
-        gap: 13px;
-        padding: 10px 13px;
-        border-radius: 11px;
-        background: var(--green-soft);
-        border: 1px solid #BFE3D1;
+        gap: 9px;
+        margin-bottom: 7px;
       }
-      [data-slide="21"] .metric-num {
-        font-family: var(--serif);
+      [data-slide="21"] .ev-icon {
+        flex: 0 0 34px;
+        width: 34px;
+        height: 34px;
+        border-radius: 9px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      [data-slide="21"] .ev-item.e1 .ev-icon { background: var(--blue-soft); color: var(--blue); }
+      [data-slide="21"] .ev-item.e2 .ev-icon { background: var(--cyan-soft); color: var(--cyan); }
+      [data-slide="21"] .ev-item.e3 .ev-icon { background: var(--amber-soft); color: var(--amber); }
+      [data-slide="21"] .ev-item.e4 .ev-icon { background: #E8ECF7; color: var(--navy); }
+      [data-slide="21"] .ev-icon svg { width: 21px; height: 21px; display: block; }
+      [data-slide="21"] .ev-name {
+        font-family: var(--sans);
+        font-size: 19.5px;
         font-weight: 700;
-        font-size: 42px;
-        line-height: 1;
-        color: var(--green);
-        white-space: nowrap;
+        line-height: 1.15;
+        color: var(--ink);
       }
-      [data-slide="21"] .metric-txt {
+      [data-slide="21"] .ev-desc {
         font-size: 13.5px;
-        line-height: 1.45;
-        color: #255544;
+        line-height: 1.5;
+        color: #42506B;
       }
-      [data-slide="21"] .metric-txt b { color: #0C5B3E; font-weight: 700; }
-      [data-slide="21"] .scale-note {
-        margin-top: auto;
-        padding-top: 9px;
-        border-top: 1px dashed var(--line);
+      [data-slide="21"] .ev-desc b { color: var(--ink); font-weight: 600; }
+      [data-slide="21"] .ev-ask {
+        margin-top: 9px;
+        padding: 7px 10px;
+        border-radius: 8px;
+        background: #FFFFFF;
+        border: 1px solid var(--line);
         font-size: 12.5px;
-        line-height: 1.45;
-        color: var(--gray);
+        line-height: 1.38;
+        color: #2E3C58;
       }
-      [data-slide="21"] .scale-note b { color: var(--ink); font-weight: 600; }
+      [data-slide="21"] .ev-ask b { color: var(--blue); font-weight: 700; }
+      [data-slide="21"] .ev-limit {
+        margin-top: auto;
+        padding-top: 7px;
+        font-size: 11.5px;
+        line-height: 1.35;
+        color: #7A8497;
+        border-top: 1px dashed #DCE2EE;
+      }
+      [data-slide="21"] .ev-limit b { color: #5B6578; font-weight: 600; }
+
+      /* ---------- bottom defensive principle ---------- */
+      [data-slide="21"] .principle {
+        grid-column: 1 / -1;
+        display: flex;
+        align-items: center;
+        gap: 18px;
+        padding: 14px 20px;
+        border-radius: 16px;
+        background: linear-gradient(90deg, #EEF5FF 0%, #F4F8FF 100%);
+        border: 1px solid #C9DDFB;
+      }
+      [data-slide="21"] .pr-mark {
+        flex: 0 0 auto;
+        width: 42px;
+        height: 42px;
+        border-radius: 12px;
+        background: var(--blue);
+        color: #fff;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      [data-slide="21"] .pr-mark svg { width: 25px; height: 25px; display: block; }
+      [data-slide="21"] .pr-text {
+        flex: 1 1 auto;
+        font-family: var(--sans);
+        font-size: 20px;
+        font-weight: 700;
+        line-height: 1.25;
+        color: var(--ink);
+      }
+      [data-slide="21"] .pr-text em { font-style: normal; color: var(--red); }
+      [data-slide="21"] .pr-note {
+        flex: 0 0 auto;
+        max-width: 360px;
+        padding-left: 16px;
+        border-left: 1px solid #C9DDFB;
+        font-size: 12.5px;
+        line-height: 1.42;
+        color: #4A5B78;
+      }
     `,
     html: `
       <div class="slide-inner">
         <div class="slide-head">
-          <div class="eyebrow">支线 · 后续版本 · Evo 2 架构与 100 万上下文</div>
-          <h1 class="slide-title">Evo 2：换架构、分段加长，把上下文扩到 <span class="hl-amber">100 万</span></h1>
+          <div class="eyebrow">支线 · 我们的判断 · 安全审查</div>
+          <h1 class="slide-title">序列相似度<span class="hl-red">不足以判断功能</span>：安全审查还需要哪些证据</h1>
           <div class="premise">
-            对照三代架构：Evo 1.0 / 1.5 是 <b>StripedHyena 1</b>；Evo 2 换成 <b>StripedHyena 2</b>，并用多阶段中期训练把 8K 逐步扩到 1,048,576 bp。
+            <b>论文事实：</b>AI 能生成序列相似度低、三维结构陌生但仍有功能的蛋白。同源性比对只能给出“像不像已知序列”的线索，不能单独回答“有没有功能、是否危险”。
           </div>
         </div>
 
         <div class="content">
-          <div class="arch-grid">
-            <!-- Evo 1.0 / 1.5 with shared-32-layers (target, from slide 10) -->
-            <div class="arch-card v1">
-              <div class="ac-head">
-                <div class="ac-name">Evo 1.0 / 1.5</div>
-                <div class="ac-meta">32 层 · 7B</div>
+          <div class="sim-card" data-anim="rise" style="--d:.06s">
+            <div class="sec-head">
+              <span class="bar"></span>
+              <div class="sec-title">相似度不是功能判决</div>
+            </div>
+
+            <div class="sim-visual">
+              <svg viewBox="0 0 340 132" role="img" aria-label="序列相似度与功能判断关系示意">
+                <defs>
+                  <linearGradient id="s21-sim" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0" stop-color="#0B6AE9"/>
+                    <stop offset="1" stop-color="#3E8FF5"/>
+                  </linearGradient>
+                </defs>
+                <rect x="8" y="10" width="324" height="112" rx="12" fill="#FFFFFF" stroke="#D8DEEA"/>
+                <rect x="26" y="28" width="122" height="40" rx="9" fill="#EAF8FA" stroke="#0E8F9C"/>
+                <text x="87" y="53" text-anchor="middle" font-size="14" font-weight="700" fill="#0E8F9C">相似度比对</text>
+                <text x="87" y="88" text-anchor="middle" font-size="11.5" fill="#5E687C">已知序列黑名单 / 同源库</text>
+                <path d="M 158 48 H 192" stroke="#A9B4C9" stroke-width="2.5" marker-end="url(#s21-arrow)"/>
+                <marker id="s21-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                  <path d="M 0 0 L 10 5 L 0 10 z" fill="#A9B4C9"/>
+                </marker>
+                <rect x="202" y="28" width="116" height="40" rx="9" fill="#FDF2F0" stroke="#E7B6AE"/>
+                <text x="260" y="53" text-anchor="middle" font-size="14" font-weight="700" fill="#BC3325">功能 ≠ 相似</text>
+                <text x="259" y="88" text-anchor="middle" font-size="11.5" fill="#5E687C">还有结构、活性与上下文</text>
+                <rect x="26" y="98" width="292" height="12" rx="6" fill="#EEF2F8"/>
+                <rect x="26" y="98" width="76" height="12" rx="6" fill="url(#s21-sim)"/>
+                <text x="326" y="108" text-anchor="end" font-size="10.5" fill="#7A8497">一个分数，不是全部证据</text>
+              </svg>
+            </div>
+
+            <div class="sim-rows">
+              <div class="sim-row high">
+                <div class="sr-q">相似度高，能说明什么？</div>
+                <div class="sr-a">提示可能来自已知家族或具有相似机制；<b>仍不能证明具体功能、活性强弱或实际风险</b>。</div>
               </div>
-              <div class="ac-sub">StripedHyena 1：29 层 Hyena + 3 层注意力</div>
-              <div class="bars layers" data-shared-id="shared-32-layers" aria-label="32 层堆叠：29 层 Hyena + 3 层注意力，注意力位于第 9、17、25 层">${evo1}</div>
-              <div class="ac-legend">
-                <span><i style="background:#17A2B8"></i>Hyena ×29</span>
-                <span><i style="background:#E8730C"></i>注意力 ×3 · 第 9 / 17 / 25 层</span>
-              </div>
-              <div class="ac-facts">
-                排列：<b>8 Hyena → Attn → 7 Hyena → Attn → 7 Hyena → Attn → 7 Hyena</b>。Evo 1.5 沿用同一架构，只继续增加数据。
+              <div class="sim-row low">
+                <div class="sr-q">相似度低，能排除什么？</div>
+                <div class="sr-a"><b>不能排除新功能或危险功能。</b>论文里的功能蛋白已经出现序列新颖、结构陌生的例子。</div>
               </div>
             </div>
 
-            <!-- Evo 2 7B -->
-            <div class="arch-card v2" data-anim="rise" style="--d:.1s">
-              <div class="ac-head">
-                <div class="ac-name">Evo 2 · 7B</div>
-                <div class="ac-meta">32 层</div>
-              </div>
-              <div class="ac-sub">StripedHyena 2：9 SE + 9 MR + 9 LI + 5 注意力</div>
-              <div class="bars">${evo2_7b}</div>
-              <div class="ac-legend">
-                <span><i style="background:#0B6AE9"></i>SE ×9</span>
-                <span><i style="background:#5A8DEE"></i>MR ×9</span>
-                <span><i style="background:#9AB8F5"></i>LI ×9</span>
-                <span><i style="background:#E8730C"></i>注意力 ×5</span>
-              </div>
-              <div class="ac-facts">
-                注意力在<b>第 4 / 11 / 18 / 25 / 32 层</b>；其余为三种输入依赖卷积，按距离尺度分工。
-              </div>
+            <div class="sim-foot">依据：论文中 EvoAcr1/2 等候选序列新颖、无显著序列同一性 / 强结构匹配，但活细菌实验仍显示功能。</div>
+          </div>
+
+          <div class="evidence-card" data-anim="rise" style="--d:.14s">
+            <div class="sec-head">
+              <span class="bar"></span>
+              <div class="sec-title">审查还需要哪些证据</div>
             </div>
 
-            <!-- Evo 2 40B -->
-            <div class="arch-card v3" data-anim="rise" style="--d:.2s">
-              <div class="ac-head">
-                <div class="ac-name">Evo 2 · 40B</div>
-                <div class="ac-meta">50 层</div>
+            <div class="ev-grid">
+              <div class="ev-item e1">
+                <div class="ev-top">
+                  <div class="ev-icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M9 3h6M10 3v6l-5 8a3 3 0 0 0 2.5 4.5h9A3 3 0 0 0 19 17l-5-8V3"/>
+                      <path d="M7.5 15h9"/>
+                    </svg>
+                  </div>
+                  <div class="ev-name">功能实验证据</div>
+                </div>
+                <div class="ev-desc">在受控条件下测<b>活性或表型</b>，直接观察序列是否真的产生某种功能。</div>
+                <div class="ev-ask"><b>回答：</b>它到底有没有这套功能？</div>
+                <div class="ev-limit"><b>局限：</b>慢、贵、通量有限，不能覆盖海量候选。</div>
               </div>
-              <div class="ac-sub">同为 StripedHyena 2，层数按规模放大</div>
-              <div class="bars">${evo2_40b}</div>
-              <div class="ac-legend">
-                <span><i style="background:#0B6AE9"></i>SE ×14</span>
-                <span><i style="background:#5A8DEE"></i>MR ×14</span>
-                <span><i style="background:#9AB8F5"></i>LI ×14</span>
-                <span><i style="background:#E8730C"></i>注意力 ×8</span>
+
+              <div class="ev-item e2">
+                <div class="ev-top">
+                  <div class="ev-icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M4 7c3-3 5 3 8 0s5 3 8 0M4 12c3-3 5 3 8 0s5 3 8 0M4 17c3-3 5 3 8 0s5 3 8 0"/>
+                    </svg>
+                  </div>
+                  <div class="ev-name">结构 / 基序证据</div>
+                </div>
+                <div class="ev-desc">实验结构、结构预测、<b>保守位点与结构域</b>，用来判断可能的作用机制。</div>
+                <div class="ev-ask"><b>回答：</b>它可能怎么起作用？</div>
+                <div class="ev-limit"><b>局限：</b>预测不等于功能；陌生结构更难判断。</div>
               </div>
-              <div class="ac-facts">
-                注意力在<b>第 4 / 11 / 18 / 25 / 32 / 36 / 43 / 50 层</b>；7B 与 40B 共用同一套混合架构思路。
+
+              <div class="ev-item e3">
+                <div class="ev-top">
+                  <div class="ev-icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <circle cx="6" cy="6" r="2.5"/><circle cx="18" cy="6" r="2.5"/>
+                      <circle cx="12" cy="18" r="2.5"/>
+                      <path d="M8 7.5l2.8 8M16 7.5l-2.8 8M8.5 6h7"/>
+                    </svg>
+                  </div>
+                  <div class="ev-name">来源与上下文证据</div>
+                </div>
+                <div class="ev-desc">序列<b>来源、生成记录、邻近基因与已知功能注释</b>，以及数据是否做过筛除。</div>
+                <div class="ev-ask"><b>回答：</b>它从哪来、上下文是否可信？</div>
+                <div class="ev-limit"><b>局限：</b>上下文只是提示，不能替代功能验证。</div>
+              </div>
+
+              <div class="ev-item e4">
+                <div class="ev-top">
+                  <div class="ev-icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M12 3l8 3v6c0 5-3.4 8.5-8 10-4.6-1.5-8-5-8-10V6l8-3z"/>
+                      <path d="M9 12l2.2 2.2 4-4.2"/>
+                    </svg>
+                  </div>
+                  <div class="ev-name">专家与用途审查</div>
+                </div>
+                <div class="ev-desc">领域专家独立复核、<b>使用场景与风险分级</b>，对未知功能序列采取审慎默认。</div>
+                <div class="ev-ask"><b>回答：</b>谁在什么场景下使用它？</div>
+                <div class="ev-limit"><b>局限：</b>需要标准与责任机制，不能靠单一自动分数。</div>
               </div>
             </div>
           </div>
 
-          <div class="bottom-grid">
-            <!-- left: 1M context ladder -->
-            <div class="b-card" data-anim="rise" style="--d:.28s">
-              <div class="b-title">
-                100 万上下文：多阶段中期训练
-                <span class="pill pill-amber">8K → 1,048.6K</span>
-              </div>
-              <div class="b-sub">
-                先在 <b>8K</b> 预训练，再分段拉长上下文；同时调整<b>位置插值</b>和 <b>RoPE 基频</b>，数据换成更多完整基因组与更长序列。
-              </div>
-
-              <div class="ladder-wrap">
-                <div class="lad-group">
-                  <div class="lad-head">
-                    <span class="lad-name">7B · 32 层</span>
-                    <span class="lad-note">每阶段 50B token · 共 300B</span>
-                  </div>
-                  <div class="lad-track">
-                    ${steps7.map((s, i) => `<span class="lad-step${i === 0 ? ' pretrain' : ''}${i === steps7.length - 1 ? ' hot' : ''}">${s}</span>${i < steps7.length - 1 ? '<span class="lad-arrow">→</span>' : ''}`).join('')}
-                  </div>
-                </div>
-
-                <div class="lad-group hot">
-                  <div class="lad-head">
-                    <span class="lad-name">40B · 50 层</span>
-                    <span class="lad-note">每阶段 200B token · 共 600B</span>
-                  </div>
-                  <div class="lad-track">
-                    ${steps40.map((s, i) => `<span class="lad-step${i === 0 ? ' pretrain' : ''}${i === steps40.length - 1 ? ' hot' : ''}">${s}</span>${i < steps40.length - 1 ? '<span class="lad-arrow">→</span>' : ''}`).join('')}
-                  </div>
-                </div>
-              </div>
-
-              <div class="ladder-foot">
-                最终把上下文扩到 <b>1,048,576 bp（约 100 万）</b>；Evo 2 论文 2026-03 在线、2026-04 刊出。
-              </div>
+          <div class="principle" data-anim="rise" style="--d:.24s">
+            <div class="pr-mark">
+              <svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M14 3l9 3.5v7.2c0 5.8-3.8 9.8-9 11.8-5.2-2-9-6-9-11.8V6.5L14 3z"/>
+                <path d="M9.5 14l3 3 6-6.5"/>
+              </svg>
             </div>
-
-            <!-- right: ops + metrics -->
-            <div class="b-card" data-anim="rise" style="--d:.36s">
-              <div class="b-title">
-                三种卷积 + 少量注意力
-                <span class="pill pill-green">对比 Evo 1</span>
-              </div>
-              <div style="margin-top:11px;">
-                <div class="op-row">
-                  <span class="op-tag se">SE</span>
-                  <div class="op-txt"><b>短显式卷积：</b>内核长度 <b>7</b>，抓很近的局部模式。</div>
-                </div>
-                <div class="op-row">
-                  <span class="op-tag mr">MR</span>
-                  <div class="op-txt"><b>中等正则化卷积：</b>内核长度 <b>128</b>，抓中等距离模式。</div>
-                </div>
-                <div class="op-row">
-                  <span class="op-tag li">LI</span>
-                  <div class="op-txt"><b>长隐式卷积：</b>负责更长距离关系；再加少量注意力做内容匹配。</div>
-                </div>
-              </div>
-
-              <div class="metric-row">
-                <div class="metric-num">~3×</div>
-                <div class="metric-txt">40B、100 万上下文下，<b>吞吐最高约 3 倍</b>（Evo 2 论文报告）。</div>
-              </div>
-
-              <div class="scale-note">
-                <b>scaling 信号：</b>同样 400B token 下，7B 模型 loss 低于 Transformer 和 StripedHyena 1；配套系统论文报告 40B 端到端比优化 Transformer 快 1.2–2.9×。
-              </div>
-            </div>
+            <div class="pr-text">审查原则：<em>“比对没命中”不等于安全</em>；结论应来自多类证据交叉，而不是单一相似度分数。</div>
+            <div class="pr-note">这是防御性审查视角：把未知功能序列当作需要更多证据的对象，而不是直接放行或直接定罪。</div>
           </div>
         </div>
       </div>

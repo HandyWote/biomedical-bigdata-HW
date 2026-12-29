@@ -1,661 +1,356 @@
 /* ============================================================
-   Slide 16 · 主线 Result 4：SynGenome（论文事实）
+   Slide 18 · 支线 · 我们的判断：物种局限
    ============================================================ */
-(() => {
-  const SEGMENTS = [
-    { aa: 'MKAV', c: 1 }, { aa: 'LQST', c: 2 }, { aa: 'VGEK', c: 3 }, { aa: 'PTHR', c: 4 },
-    { aa: 'DNFL', c: 5 }, { aa: 'SYIM', c: 6 }, { aa: 'WQCG', c: 7 }, { aa: 'EDKR', c: 8 },
-    { aa: 'TVAL', c: 9 }, { aa: 'HNPY', c: 10 }, { aa: 'FISW', c: 11 }, { aa: 'CGTM', c: 12 }
-  ];
-  const chainHtml = SEGMENTS.map((s, i) =>
-    `<div class="chain-seg c${s.c}">` +
-      `<span class="seg-no">${String(i + 1).padStart(2, '0')}</span>` +
-      `<span class="seg-aa">${s.aa}</span>` +
-    `</div>`
-  ).join('');
+DECK.define({
+  id: 16,
+  section: '支线 · 我们的判断 01 · 物种局限',
+  title: '相关基因离得远时这套方法受限，但不能断言人类 DNA 失灵',
+  steps: 0,
+  css: `
+    [data-slide="16"] {
+      background: linear-gradient(180deg, #FFFFFF 0%, #F8FAFE 100%);
+    }
+    [data-slide="16"] .eyebrow { color: var(--red); }
+    [data-slide="16"] .eyebrow::before { background: var(--red); }
+    [data-slide="16"] .slide-title .hl-red { color: var(--red); }
+    [data-slide="16"] .premise {
+      border-left-color: var(--red);
+      background: #FDF4F2;
+      color: #4B3532;
+    }
+    [data-slide="16"] .premise b { color: #7F241A; }
+    [data-slide="16"] .content {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 438px;
+      gap: 24px;
+      min-height: 0;
+    }
 
-  DECK.define({
-    id: 16,
-    section: 'PART 02 · Result 4 · SynGenome',
-    title: 'SynGenome：170 万基因 × 6 种提示，生成 1200 亿碱基数据库',
-    steps: 0,
-    css: `
-      [data-slide="16"] .content {
-        display: flex;
-        flex-direction: column;
-        gap: 14px;
-        min-height: 0;
-      }
-      [data-slide="16"] .kpi-row {
-        flex: 0 0 auto;
-        display: grid;
-        grid-template-columns: repeat(4, 1fr);
-        gap: 14px;
-      }
-      [data-slide="16"] .kpi-card {
-        position: relative;
-        padding: 13px 17px 13px 20px;
-        border-radius: 14px;
-        border: 1px solid var(--line);
-        background: #fff;
-        box-shadow: var(--shadow-sm);
-        overflow: hidden;
-        display: flex;
-        flex-direction: column;
-        gap: 5px;
-      }
-      [data-slide="16"] .kpi-card::before {
-        content: '';
-        position: absolute;
-        left: 0;
-        top: 0;
-        bottom: 0;
-        width: 5px;
-        background: var(--blue);
-      }
-      [data-slide="16"] .kpi-card:nth-child(2)::before { background: var(--cyan); }
-      [data-slide="16"] .kpi-card:nth-child(3)::before { background: var(--green); }
-      [data-slide="16"] .kpi-card:nth-child(4)::before { background: var(--amber); }
-      [data-slide="16"] .kpi-card .k {
-        font-size: 11.5px;
-        font-weight: 600;
-        letter-spacing: .09em;
-        text-transform: uppercase;
-        color: var(--gray-2);
-        line-height: 1.2;
-      }
-      [data-slide="16"] .kpi-card b {
-        font-family: 'Inter', var(--sans);
-        font-weight: 700;
-        font-size: 33px;
-        line-height: 1;
-        letter-spacing: -.02em;
-        color: var(--ink);
-        white-space: nowrap;
-      }
-      [data-slide="16"] .kpi-card b.blue { color: var(--blue); }
-      [data-slide="16"] .kpi-card b.cyan { color: var(--cyan); }
-      [data-slide="16"] .kpi-card b.green { color: var(--green); }
-      [data-slide="16"] .kpi-card b.amber { color: var(--amber); }
-      [data-slide="16"] .kpi-card span {
-        font-size: 12.5px;
-        line-height: 1.3;
-        color: var(--gray);
-        white-space: nowrap;
-      }
-      [data-slide="16"] .main-grid {
-        flex: 1 1 auto;
-        min-height: 0;
-        display: grid;
-        grid-template-columns: minmax(0, 1.32fr) minmax(0, .88fr);
-        gap: 18px;
-      }
-      [data-slide="16"] .card-panel {
-        padding: 16px 20px 15px;
-        display: flex;
-        flex-direction: column;
-        gap: 12px;
-        min-height: 0;
-        overflow: hidden;
-      }
-      [data-slide="16"] .card-head {
-        display: flex;
-        align-items: center;
-        gap: 12px;
-        min-width: 0;
-      }
-      [data-slide="16"] .head-mark {
-        flex: 0 0 auto;
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        height: 30px;
-        padding: 0 11px;
-        border-radius: 8px;
-        background: var(--blue);
-        color: #fff;
-        font-size: 12.5px;
-        font-weight: 600;
-        letter-spacing: .04em;
-        line-height: 1;
-        white-space: nowrap;
-      }
-      [data-slide="16"] .head-mark.cyan { background: var(--cyan); }
-      [data-slide="16"] .card-title {
-        font-family: var(--serif);
-        font-weight: 700;
-        font-size: 22px;
-        line-height: 1.15;
-        color: var(--ink);
-        white-space: nowrap;
-      }
-      [data-slide="16"] .head-note {
-        margin-left: auto;
-        font-size: 12.5px;
-        line-height: 1.3;
-        color: var(--gray);
-        white-space: nowrap;
-      }
-      [data-slide="16"] .head-note b { color: var(--blue); font-weight: 600; }
+    /* ---------- left: dual genome comparison ---------- */
+    [data-slide="16"] .genome-card {
+      position: relative;
+      min-width: 0;
+      min-height: 0;
+      padding: 10px 12px;
+      border-radius: 18px;
+      background: #fff;
+      border: 1px solid var(--line);
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
+    }
+    [data-slide="16"] .genome-card svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+    [data-slide="16"] .g-track-t { font-family: var(--sans); font-size: 26px; font-weight: 700; fill: var(--ink); }
+    [data-slide="16"] .g-badge-t { font-family: var(--sans); font-size: 17px; font-weight: 600; }
+    [data-slide="16"] .g-sub { font-family: var(--sans); font-size: 14px; fill: var(--gray); }
+    [data-slide="16"] .g-arc-t { font-family: var(--sans); font-size: 17px; font-weight: 600; }
+    [data-slide="16"] .g-note { font-family: var(--sans); font-size: 14px; fill: var(--gray); }
+    [data-slide="16"] .g-note-red { font-family: var(--sans); font-size: 14px; font-weight: 600; fill: var(--red); }
 
-      /* left flow */
-      [data-slide="16"] .flow-panel {
-        display: grid;
-        grid-template-columns: 1fr;
-        gap: 11px;
-      }
-      [data-slide="16"] .prompt-row {
-        display: grid;
-        grid-template-columns: 1.05fr 34px 1.15fr 34px 1.05fr;
-        gap: 6px;
-        align-items: stretch;
-      }
-      [data-slide="16"] .prompt-block {
-        padding: 11px 12px;
-        border-radius: 12px;
-        border: 1px solid var(--line);
-        background: var(--soft);
-        display: flex;
-        flex-direction: column;
-        gap: 7px;
-        min-width: 0;
-      }
-      [data-slide="16"] .prompt-block .k {
-        font-size: 11px;
-        font-weight: 600;
-        letter-spacing: .08em;
-        color: var(--gray-2);
-        line-height: 1.2;
-      }
-      [data-slide="16"] .prompt-block b {
-        font-family: var(--serif);
-        font-weight: 700;
-        font-size: 19px;
-        line-height: 1.1;
-        color: var(--ink);
-        white-space: nowrap;
-      }
-      [data-slide="16"] .prompt-chips {
-        display: flex;
-        align-items: center;
-        gap: 5px;
-        flex-wrap: nowrap;
-      }
-      [data-slide="16"] .prompt-chips .pill {
-        font-size: 11px;
-        padding: 5px 8px;
-      }
-      [data-slide="16"] .flow-mini-arrow {
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        font-family: 'Inter', var(--sans);
-        font-weight: 700;
-        font-size: 20px;
-        color: #9AA6BA;
-      }
-      [data-slide="16"] .prompt-end {
-        padding: 11px 12px;
-        border-radius: 12px;
-        background: linear-gradient(135deg, #0F1A38, #1B2B74);
-        color: #fff;
-        display: flex;
-        flex-direction: column;
-        justify-content: center;
-        gap: 6px;
-        min-width: 0;
-      }
-      [data-slide="16"] .prompt-end .k {
-        font-size: 10.5px;
-        font-weight: 600;
-        letter-spacing: .08em;
-        color: #9DB9FF;
-        line-height: 1.2;
-      }
-      [data-slide="16"] .prompt-end b {
-        font-family: var(--serif);
-        font-weight: 700;
-        font-size: 20px;
-        line-height: 1.1;
-        color: #fff;
-        white-space: nowrap;
-      }
-      [data-slide="16"] .prompt-end span {
-        font-size: 11px;
-        line-height: 1.3;
-        color: #C7D7FF;
-        white-space: nowrap;
-      }
-      [data-slide="16"] .gene-row {
-        display: flex;
-        align-items: center;
-        gap: 12px;
-        padding: 11px 14px;
-        border-radius: 12px;
-        border: 1.5px solid #C9DBFC;
-        background: linear-gradient(120deg, #F2F7FF, #FFFFFF 75%);
-      }
-      [data-slide="16"] .gene-pill {
-        flex: 0 0 auto;
-        display: inline-flex;
-        align-items: baseline;
-        gap: 7px;
-        padding: 7px 12px;
-        border-radius: 9px;
-        background: #fff;
-        border: 1px solid var(--blue-line);
-        white-space: nowrap;
-      }
-      [data-slide="16"] .gene-pill b {
-        font-family: 'Inter', var(--sans);
-        font-weight: 700;
-        font-size: 21px;
-        line-height: 1;
-        color: var(--blue);
-      }
-      [data-slide="16"] .gene-pill span {
-        font-size: 12px;
-        color: var(--gray);
-      }
-      [data-slide="16"] .gene-desc {
-        font-size: 13px;
-        line-height: 1.4;
-        color: #35415C;
-        min-width: 0;
-      }
-      [data-slide="16"] .gene-desc b { color: var(--ink); font-weight: 600; }
-      [data-slide="16"] .quality-grid {
-        display: grid;
-        grid-template-columns: repeat(3, 1fr);
-        gap: 10px;
-      }
-      [data-slide="16"] .quality-card {
-        padding: 10px 12px;
-        border-radius: 11px;
-        border: 1px solid #CBE7D9;
-        background: linear-gradient(120deg, #F4FCF8, #FFFFFF 72%);
-        display: flex;
-        flex-direction: column;
-        gap: 6px;
-        min-width: 0;
-      }
-      [data-slide="16"] .quality-card .q {
-        display: flex;
-        align-items: baseline;
-        justify-content: space-between;
-        gap: 8px;
-      }
-      [data-slide="16"] .quality-card b {
-        font-family: var(--serif);
-        font-weight: 700;
-        font-size: 16px;
-        line-height: 1.15;
-        color: var(--ink);
-        white-space: nowrap;
-      }
-      [data-slide="16"] .quality-card span {
-        font-size: 11px;
-        color: var(--green);
-        font-weight: 600;
-        white-space: nowrap;
-      }
-      [data-slide="16"] .cmp-bar {
-        height: 7px;
-        border-radius: 4px;
-        background: #EDF1F7;
-        overflow: hidden;
-      }
-      [data-slide="16"] .cmp-bar i {
-        display: block;
-        height: 100%;
-        border-radius: 4px;
-        background: linear-gradient(90deg, #0E8F62, #56C99C);
-      }
-      [data-slide="16"] .quality-card p {
-        margin: 0;
-        font-size: 11.5px;
-        line-height: 1.3;
-        color: var(--gray);
-        white-space: nowrap;
-      }
-      [data-slide="16"] .flow-foot {
-        margin-top: auto;
-        display: flex;
-        align-items: center;
-        gap: 10px;
-        padding: 9px 12px;
-        border-radius: 10px;
-        background: var(--soft);
-        border: 1px solid var(--line);
-        font-size: 12.5px;
-        line-height: 1.35;
-        color: var(--gray);
-      }
-      [data-slide="16"] .flow-foot b { color: var(--ink); font-weight: 600; }
+    /* ---------- right column ---------- */
+    [data-slide="16"] .side-col {
+      min-width: 0;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    [data-slide="16"] .side-img {
+      position: relative;
+      flex: 0 0 188px;
+      border-radius: 16px;
+      overflow: hidden;
+      border: 1px solid var(--line);
+      background-image: url('assets/images/p10-human-genome.jpg');
+      background-color: #DDE4F0;
+    }
+    [data-slide="16"] .side-img::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(15, 26, 56, .05) 25%, rgba(15, 26, 56, .78) 100%);
+    }
+    [data-slide="16"] .side-img .cap {
+      position: absolute;
+      left: 14px;
+      right: 14px;
+      bottom: 11px;
+      z-index: 1;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 10px;
+      color: #fff;
+    }
+    [data-slide="16"] .side-img .cap b {
+      display: block;
+      font-family: var(--sans);
+      font-size: 22px;
+      font-weight: 700;
+      line-height: 1.2;
+    }
+    [data-slide="16"] .side-img .cap span {
+      font-size: 11px;
+      color: rgba(255, 255, 255, .76);
+      white-space: nowrap;
+      padding-bottom: 2px;
+    }
+    [data-slide="16"] .discussion-card {
+      flex: 0 0 auto;
+      padding: 15px 18px 14px;
+      border-radius: 16px;
+      background: var(--amber-soft);
+      border: 1px solid #EAD2AA;
+      border-left: 5px solid var(--amber);
+    }
+    [data-slide="16"] .dc-k {
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      color: var(--amber);
+      line-height: 1.2;
+    }
+    [data-slide="16"] .dc-t {
+      margin-top: 7px;
+      font-family: var(--sans);
+      font-size: 22px;
+      font-weight: 700;
+      line-height: 1.28;
+      color: var(--ink);
+    }
+    [data-slide="16"] .dc-d {
+      margin-top: 6px;
+      font-size: 14px;
+      line-height: 1.5;
+      color: #6A4A1F;
+    }
+    [data-slide="16"] .insight-card {
+      flex: 1 1 auto;
+      min-height: 0;
+      padding: 17px 19px 16px;
+      border-radius: 16px;
+      background: var(--blue-soft);
+      border: 1px solid var(--blue-line);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    [data-slide="16"] .insight-k {
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: .14em;
+      text-transform: uppercase;
+      color: var(--blue);
+      line-height: 1.2;
+    }
+    [data-slide="16"] .insight-t {
+      margin-top: 8px;
+      font-family: var(--sans);
+      font-size: 25px;
+      font-weight: 700;
+      line-height: 1.3;
+      color: var(--ink);
+    }
+    [data-slide="16"] .insight-t .hl { color: var(--blue); }
+    [data-slide="16"] .reason-list {
+      margin-top: 13px;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+    [data-slide="16"] .reason {
+      display: flex;
+      gap: 10px;
+      padding: 11px 12px;
+      border-radius: 11px;
+      background: rgba(255, 255, 255, .72);
+      border: 1px solid #CFE0FC;
+      font-size: 14.5px;
+      line-height: 1.48;
+      color: #35415C;
+    }
+    [data-slide="16"] .reason b { color: var(--ink); font-weight: 600; }
+    [data-slide="16"] .reason .no {
+      flex: 0 0 auto;
+      width: 24px;
+      height: 24px;
+      border-radius: 7px;
+      background: var(--blue);
+      color: #fff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--sans);
+      font-size: 15px;
+      font-weight: 700;
+      line-height: 1;
+    }
+    [data-slide="16"] .insight-foot {
+      margin-top: auto;
+      padding-top: 12px;
+      border-top: 1px dashed #B9D3FB;
+      font-size: 14px;
+      line-height: 1.45;
+      color: #2B3856;
+    }
+    [data-slide="16"] .insight-foot b { color: var(--red); font-weight: 600; }
+  `,
+  html: `
+    <div class="slide-inner">
+      <div class="slide-head">
+        <div class="eyebrow">支线 · 我们的判断 01 · 物种局限</div>
+        <h1 class="slide-title">相关基因离得远时这套方法受限，但<strong class="hl-red">不能断言人类 DNA 失灵</strong></h1>
+        <div class="premise">
+          结论先说清边界：论文 <b>Discussion 自述方法主要限于原核生物</b>；真核基因组里协同基因常常离得远，邻近上下文的提示会变弱——但“离得远”不等于“一定无效”，不能直接断言人类 DNA 必然失灵。
+        </div>
+      </div>
 
-      /* right column */
-      [data-slide="16"] .right-col {
-        display: flex;
-        flex-direction: column;
-        gap: 14px;
-        min-height: 0;
-      }
-      [data-slide="16"] .chimera-card {
-        flex: 1 1 auto;
-        min-height: 0;
-        padding: 15px 18px 14px;
-        display: flex;
-        flex-direction: column;
-        gap: 11px;
-        overflow: hidden;
-      }
-      [data-slide="16"] .chimera-chain {
-        position: relative;
-        padding: 10px;
-        display: flex;
-        align-items: stretch;
-        gap: 3px;
-        border-radius: 13px;
-        border: 1.5px solid var(--blue-line);
-        background: linear-gradient(180deg, #F7FAFF, #EDF3FE);
-        box-shadow: inset 0 1px 0 #fff;
-        min-height: 104px;
-      }
-      [data-slide="16"] .chain-seg {
-        position: relative;
-        flex: 1 1 0;
-        min-width: 0;
-        border-radius: 7px;
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        justify-content: center;
-        gap: 4px;
-        color: #fff;
-        box-shadow: inset 0 -2px 0 rgba(0, 0, 0, .14), 0 2px 5px rgba(15, 26, 56, .11);
-        overflow: hidden;
-      }
-      [data-slide="16"] .chain-seg.c1 { background: linear-gradient(160deg, #0B6AE9, #358BFF); }
-      [data-slide="16"] .chain-seg.c2 { background: linear-gradient(160deg, #0E8F9C, #22AEAF); }
-      [data-slide="16"] .chain-seg.c3 { background: linear-gradient(160deg, #0E8F62, #37AB7E); }
-      [data-slide="16"] .chain-seg.c4 { background: linear-gradient(160deg, #B86A05, #DB8C1F); }
-      [data-slide="16"] .chain-seg.c5 { background: linear-gradient(160deg, #6F45C9, #9068E2); }
-      [data-slide="16"] .chain-seg.c6 { background: linear-gradient(160deg, #BC3325, #D85749); }
-      [data-slide="16"] .chain-seg.c7 { background: linear-gradient(160deg, #2F78D6, #5A9BF0); }
-      [data-slide="16"] .chain-seg.c8 { background: linear-gradient(160deg, #0F8C86, #2FB8AE); }
-      [data-slide="16"] .chain-seg.c9 { background: linear-gradient(160deg, #5C8F2E, #82B451); }
-      [data-slide="16"] .chain-seg.c10 { background: linear-gradient(160deg, #C26A2E, #E08B4D); }
-      [data-slide="16"] .chain-seg.c11 { background: linear-gradient(160deg, #5244AD, #7669CE); }
-      [data-slide="16"] .chain-seg.c12 { background: linear-gradient(160deg, #A33B78, #C45E99); }
-      [data-slide="16"] .seg-no {
-        font-family: 'Inter', var(--sans);
-        font-size: 9.5px;
-        font-weight: 700;
-        line-height: 1;
-        opacity: .86;
-        white-space: nowrap;
-      }
-      [data-slide="16"] .seg-aa {
-        font-family: 'DejaVu Sans Mono', 'Consolas', monospace;
-        font-size: 11px;
-        font-weight: 600;
-        line-height: 1;
-        color: rgba(255, 255, 255, .96);
-      }
-      [data-slide="16"] .chimera-cap {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 10px;
-        font-size: 11.5px;
-        color: var(--gray);
-        line-height: 1.3;
-      }
-      [data-slide="16"] .chimera-cap b { color: var(--blue); font-weight: 600; }
-      [data-slide="16"] .chimera-facts {
-        display: grid;
-        grid-template-columns: 1fr 1fr;
-        gap: 9px;
-      }
-      [data-slide="16"] .c-fact {
-        padding: 9px 11px;
-        border-radius: 10px;
-        background: var(--soft);
-        border: 1px solid var(--line);
-        font-size: 12px;
-        line-height: 1.35;
-        color: #35415C;
-      }
-      [data-slide="16"] .c-fact b { color: var(--ink); font-weight: 600; }
-      [data-slide="16"] .c-fact .ico {
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        width: 22px;
-        height: 22px;
-        margin-bottom: 4px;
-        border-radius: 6px;
-        background: #fff;
-        border: 1px solid var(--line);
-        color: var(--blue);
-        font-size: 12px;
-        font-weight: 700;
-      }
-      [data-slide="16"] .chimera-extra {
-        flex: 1 1 auto;
-        min-height: 0;
-        padding: 11px 13px;
-        border-radius: 11px;
-        background: var(--soft);
-        border: 1px solid var(--line);
-        display: flex;
-        flex-direction: column;
-        justify-content: space-around;
-        gap: 6px;
-      }
-      [data-slide="16"] .ce-title {
-        font-size: 11.5px;
-        font-weight: 600;
-        letter-spacing: .08em;
-        color: var(--gray-2);
-        line-height: 1.2;
-      }
-      [data-slide="16"] .ce-row {
-        display: flex;
-        align-items: flex-start;
-        gap: 9px;
-        font-size: 12.5px;
-        line-height: 1.4;
-        color: #35415C;
-      }
-      [data-slide="16"] .ce-n {
-        flex: 0 0 auto;
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        width: 24px;
-        height: 22px;
-        border-radius: 6px;
-        background: #fff;
-        border: 1px solid var(--line);
-        color: var(--blue);
-        font-family: 'Inter', var(--sans);
-        font-size: 11px;
-        font-weight: 700;
-        line-height: 1;
-      }
-      [data-slide="16"] .ce-row b { color: var(--ink); font-weight: 600; }
-      [data-slide="16"] .conclusion-card {
-        flex: 0 0 auto;
-        padding: 14px 16px;
-        border-radius: 14px;
-        background: linear-gradient(150deg, #0F1A38, #1B2B74);
-        color: #fff;
-      }
-      [data-slide="16"] .conclusion-card .tag {
-        display: inline-flex;
-        padding: 4px 9px;
-        border-radius: 6px;
-        background: rgba(141, 183, 255, .2);
-        border: 1px solid rgba(141, 183, 255, .38);
-        color: #9DC2FF;
-        font-size: 11.5px;
-        font-weight: 600;
-        letter-spacing: .05em;
-        line-height: 1.2;
-      }
-      [data-slide="16"] .conclusion-card p {
-        margin: 8px 0 0;
-        font-size: 14px;
-        line-height: 1.5;
-        color: #DCE6FF;
-      }
-      [data-slide="16"] .conclusion-card p b { color: #FFD36A; font-weight: 600; }
-    `,
-    html: `
-      <div class="slide-inner">
-        <div class="slide-head">
-          <div class="eyebrow">主线 · PART 02 · Result 4 · SynGenome</div>
-          <h1 class="slide-title">170 万基因 × 6 种提示：生成 <span class="hl">1200 亿碱基</span>的合成基因组数据库</h1>
-          <div class="premise">
-            SynGenome 把“上下文设计”批量放大：<b>170 万条原核 / 噬菌体基因</b>，用 <b>6 种提示</b>驱动模型生成，累计 <b>120B+ bp</b> 合成序列，并用 ESMFold 预测 <b>370 万个结构</b>。
-          </div>
+      <div class="content">
+        <!-- LEFT: dual-track genome density comparison -->
+        <div class="genome-card">
+          <svg viewBox="0 0 1240 660" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+            <defs>
+              <marker id="s16-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                <path d="M0 0 L10 5 L0 10 Z" fill="#0E8F62"/>
+              </marker>
+              <marker id="s16-red" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                <path d="M0 0 L10 5 L0 10 Z" fill="#BC3325"/>
+              </marker>
+              <marker id="s16-gray" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                <path d="M0 0 L10 5 L0 10 Z" fill="#8A93A6"/>
+              </marker>
+              <linearGradient id="s16-desert" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0" stop-color="#E7EAF1"/>
+                <stop offset=".5" stop-color="#E0E4EC"/>
+                <stop offset="1" stop-color="#E7EAF1"/>
+              </linearGradient>
+            </defs>
+
+            <!-- ===== TOP TRACK: bacteria ===== -->
+            <text x="24" y="42" class="g-track-t">细菌基因组</text>
+            <rect x="176" y="15" width="228" height="36" rx="9" fill="#E6F5EE" stroke="#BFE3D1" stroke-width="1.5"/>
+            <text x="290" y="39" text-anchor="middle" class="g-badge-t" fill="#0E8F62">85–95% 全是干货</text>
+            <text x="1220" y="40" text-anchor="end" class="g-sub">干同一套活的基因，紧挨着排成流水线</text>
+
+            <g>
+              <rect x="20" y="76" width="1200" height="86" rx="11" fill="#E9EEF6" stroke="#D8DEEA" stroke-width="1.5"/>
+              <rect x="28" y="82" width="35" height="74" rx="4" fill="#0E8F9C"/>
+              <rect x="66" y="82" width="33" height="74" rx="4" fill="#0E8F62"/>
+              <rect x="102" y="82" width="45" height="74" rx="4" fill="#2E7DD1"/>
+              <rect x="150" y="82" width="38" height="74" rx="4" fill="#0E8F62"/>
+              <rect x="191" y="82" width="31" height="74" rx="4" fill="#0E8F9C"/>
+              <rect x="225" y="82" width="42" height="74" rx="4" fill="#2E7DD1"/>
+              <rect x="270" y="82" width="36" height="74" rx="4" fill="#0E8F9C"/>
+              <rect x="309" y="82" width="43" height="74" rx="4" fill="#0E8F62"/>
+              <rect x="355" y="82" width="35" height="74" rx="4" fill="#2E7DD1"/>
+              <rect x="393" y="82" width="40" height="74" rx="4" fill="#0E8F62"/>
+              <rect x="436" y="82" width="39" height="74" rx="4" fill="#0E8F9C"/>
+              <rect x="478" y="82" width="95" height="74" rx="4" fill="#B86A05"/>
+              <text x="525" y="128" text-anchor="middle" fill="#fff" font-size="19" font-weight="600">毒素</text>
+              <rect x="576" y="82" width="95" height="74" rx="4" fill="#0E8F62"/>
+              <text x="623" y="128" text-anchor="middle" fill="#fff" font-size="19" font-weight="600">解药</text>
+              <rect x="674" y="82" width="35" height="74" rx="4" fill="#0E8F62"/>
+              <rect x="712" y="82" width="38" height="74" rx="4" fill="#2E7DD1"/>
+              <rect x="753" y="82" width="45" height="74" rx="4" fill="#0E8F62"/>
+              <rect x="801" y="82" width="33" height="74" rx="4" fill="#0E8F9C"/>
+              <rect x="837" y="82" width="40" height="74" rx="4" fill="#2E7DD1"/>
+              <rect x="880" y="82" width="43" height="74" rx="4" fill="#0E8F9C"/>
+              <rect x="926" y="82" width="35" height="74" rx="4" fill="#0E8F62"/>
+              <rect x="964" y="82" width="42" height="74" rx="4" fill="#2E7DD1"/>
+              <rect x="1009" y="82" width="36" height="74" rx="4" fill="#0E8F62"/>
+              <rect x="1048" y="82" width="38" height="74" rx="4" fill="#0E8F9C"/>
+              <rect x="1089" y="82" width="43" height="74" rx="4" fill="#2E7DD1"/>
+              <rect x="1135" y="82" width="33" height="74" rx="4" fill="#0E8F9C"/>
+              <rect x="1171" y="82" width="41" height="74" rx="4" fill="#0E8F62"/>
+            </g>
+
+            <rect x="24" y="148" width="1192" height="6" rx="3" fill="#4FC08D" opacity=".65" data-anim="growX" style="--d:.15s"/>
+            <path d="M 525 160 Q 550 214 618 166" fill="none" stroke="#0E8F62" stroke-width="3.5" marker-end="url(#s16-green)" data-anim="draw" pathLength="1" style="--d:.25s"/>
+            <g data-anim="pop" style="--d:.6s">
+              <circle cx="645" cy="178" r="15" fill="#0E8F62"/>
+              <path d="M 638 178 L 643 183 L 652 173" fill="none" stroke="#fff" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+              <text x="670" y="184" class="g-arc-t" fill="#0E8F62">续写一跳即中</text>
+              <text x="670" y="207" class="g-sub">毒素后面紧挨着的就是解药</text>
+            </g>
+
+            <!-- ===== BOTTOM TRACK: human / eukaryote ===== -->
+            <text x="24" y="296" class="g-track-t">人类基因组</text>
+            <rect x="320" y="270" width="214" height="36" rx="9" fill="#FDF3E3" stroke="#EFD3A8" stroke-width="1.5"/>
+            <text x="427" y="294" text-anchor="middle" class="g-badge-t" fill="#B86A05">约 98% 非编码 DNA</text>
+            <text x="1220" y="293" text-anchor="end" class="g-sub">协同基因常常分散在不同染色体上</text>
+
+            <rect x="20" y="326" width="1200" height="86" rx="11" fill="url(#s16-desert)" stroke="#D8DEEA" stroke-width="1.5"/>
+            <rect x="40" y="344" width="18" height="50" rx="4" fill="#0E8F9C"/>
+            <rect x="120" y="350" width="14" height="38" rx="4" fill="#2E7DD1"/>
+            <rect x="330" y="342" width="20" height="54" rx="4" fill="#0E8F62"/>
+            <rect x="530" y="350" width="16" height="38" rx="4" fill="#0E8F9C"/>
+            <rect x="780" y="344" width="18" height="50" rx="4" fill="#2E7DD1"/>
+            <rect x="1000" y="352" width="14" height="34" rx="4" fill="#0E8F62"/>
+            <path d="M 176 370 H 310 M 366 372 H 510 M 566 368 H 760 M 818 372 H 980 M 1034 370 H 1190" stroke="#C9D0DD" stroke-width="2" stroke-dasharray="2 12" stroke-linecap="round"/>
+
+            <rect x="24" y="366" width="514" height="6" rx="3" fill="#BC3325" opacity=".50" data-anim="growX" style="--d:.3s"/>
+            <path d="M 350 414 Q 450 482 552 416" fill="none" stroke="#BC3325" stroke-width="3.5" stroke-dasharray="7 5" marker-end="url(#s16-red)" data-anim="draw" pathLength="1" style="--d:.4s"/>
+            <g data-anim="pop" style="--d:.75s">
+              <circle cx="566" cy="366" r="17" fill="#BC3325"/>
+              <path d="M 559 359 L 573 373 M 573 359 L 559 373" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/>
+              <text x="612" y="316" class="g-arc-t" fill="#BC3325">下一个邻居未必是配套基因</text>
+              <text x="24" y="452" class="g-note">约 98% 不编码 → 邻近信息可能不同</text>
+            </g>
+
+            <path d="M 789 394 Q 838 468 900 512" fill="none" stroke="#8A93A6" stroke-width="2.2" stroke-dasharray="6 6" marker-end="url(#s16-gray)" data-anim="draw" pathLength="1" style="--d:.55s"/>
+            <text x="910" y="588" class="g-note">虚线：配套基因在别处</text>
+            <g data-anim="fade" style="--d:.65s">
+              <text x="900" y="492" class="g-sub" style="font-weight:600; fill:#5E687C;">另一条完全不同的染色体</text>
+              <rect x="900" y="504" width="300" height="50" rx="10" fill="#E9EEF6" stroke="#D8DEEA" stroke-width="1.5"/>
+              <rect x="916" y="515" width="16" height="28" rx="4" fill="#0E8F9C"/>
+              <rect x="1008" y="517" width="14" height="24" rx="4" fill="#2E7DD1"/>
+              <rect x="1130" y="515" width="16" height="28" rx="4" fill="#0E8F62"/>
+              <path d="M 944 529 H 996 M 1034 529 H 1118 M 1158 529 H 1184" stroke="#C9D0DD" stroke-width="2" stroke-dasharray="2 10" stroke-linecap="round"/>
+            </g>
+
+            
+            <text x="1220" y="638" text-anchor="end" class="g-note">方法依赖“相关基因离得近”：挨得近时线索最强，离得远时提示变弱。</text>
+          </svg>
         </div>
 
-        <div class="content">
-          <div class="kpi-row">
-            <div class="kpi-card">
-              <div class="k">输入基因</div>
-              <b class="blue">1.7M</b>
-              <span>原核 / 噬菌体基因</span>
-            </div>
-            <div class="kpi-card">
-              <div class="k">提示类型</div>
-              <b class="cyan">6 种</b>
-              <span>3 种位置 × 正向 / 反向互补</span>
-            </div>
-            <div class="kpi-card">
-              <div class="k">合成规模</div>
-              <b class="green">120B+</b>
-              <span>碱基对（bp）合成基因组</span>
-            </div>
-            <div class="kpi-card">
-              <div class="k">结构预测</div>
-              <b class="amber">3.7M</b>
-              <span>ESMFold 预测结构</span>
+        <!-- RIGHT: image + discussion + judgment -->
+        <div class="side-col">
+          <div class="side-img" data-anim="fade" style="--d:.12s">
+            <div class="cap">
+              <b>人类基因组<br>大面积非编码荒漠</b>
+              <span>图源：Wikimedia Commons</span>
             </div>
           </div>
 
-          <div class="main-grid">
-            <div class="card card-panel flow-panel">
-              <div class="card-head">
-                <span class="head-mark">生成管线</span>
-                <div class="card-title">从 170 万条基因到 1200 亿碱基</div>
-                <div class="head-note">大规模批量生成 · <b>开源数据库</b></div>
-              </div>
+          <div class="discussion-card" data-anim="rise" style="--d:.22s">
+            <div class="dc-k">论文 Discussion 自述</div>
+            <div class="dc-t">方法主要限于原核生物</div>
+            <div class="dc-d">论文自己也没有把它说成通用真核设计器：细菌/噬菌体才是这套训练与上下文补全的主场。</div>
+          </div>
 
-              <div class="gene-row">
-                <div class="gene-pill"><b>1.7M</b><span>条基因</span></div>
-                <div class="gene-desc">以原核 / 噬菌体基因为“题干”，分别从 <b>上游、CDS、下游</b> 三个位置提取上下文，再各做<b>正向与反向互补</b>，共 6 种提示。</div>
+          <div class="insight-card" data-anim="rise" style="--d:.34s">
+            <div class="insight-k">我们的判断 · 局限在哪里</div>
+            <div class="insight-t">相关基因离得远，<br><span class="hl">邻近提示就变弱</span></div>
+            <div class="reason-list">
+              <div class="reason">
+                <span class="no">1</span>
+                <div><b>约 98% 是非编码区。</b>非编码区也可参与调控，下一个基因未必是配套功能基因，上下文提示可能变弱。</div>
               </div>
-
-              <div class="prompt-row">
-                <div class="prompt-block">
-                  <span class="k">位置 1 · 基因上游</span>
-                  <b>Upstream</b>
-                  <div class="prompt-chips">
-                    <span class="pill pill-blue">正向</span>
-                    <span class="pill pill-cyan">反向互补</span>
-                  </div>
-                </div>
-                <div class="flow-mini-arrow">+</div>
-                <div class="prompt-block">
-                  <span class="k">位置 2 · 编码区</span>
-                  <b>CDS</b>
-                  <div class="prompt-chips">
-                    <span class="pill pill-blue">正向</span>
-                    <span class="pill pill-cyan">反向互补</span>
-                  </div>
-                </div>
-                <div class="flow-mini-arrow">+</div>
-                <div class="prompt-block">
-                  <span class="k">位置 3 · 基因下游</span>
-                  <b>Downstream</b>
-                  <div class="prompt-chips">
-                    <span class="pill pill-blue">正向</span>
-                    <span class="pill pill-cyan">反向互补</span>
-                  </div>
-                </div>
-              </div>
-
-              <div class="gene-row" style="border-color:#CBE7D9;background:linear-gradient(120deg,#F2FBF7,#FFFFFF 75%)">
-                <div class="gene-pill" style="border-color:#BFE3D1"><b style="color:var(--green)">3×2</b><span>6 种提示</span></div>
-                <div class="gene-desc">输入 <b>Evo 1.5</b> 批量续写 → 得到 <b>SynGenome：120B+ bp</b> 合成序列；再送 <b>ESMFold</b> 预测 <b>3.7M</b> 个结构。</div>
-              </div>
-
-              <div class="quality-grid">
-                <div class="quality-card">
-                  <div class="q"><b>ORF 长度</b><span>≈ 天然</span></div>
-                  <div class="cmp-bar"><i style="width:92%"></i></div>
-                  <p>合成 ORF 长度分布接近天然</p>
-                </div>
-                <div class="quality-card">
-                  <div class="q"><b>密码子偏好</b><span>≈ 天然</span></div>
-                  <div class="cmp-bar"><i style="width:88%"></i></div>
-                  <p>密码子使用与天然基因组相似</p>
-                </div>
-                <div class="quality-card">
-                  <div class="q"><b>Pfam 频率</b><span>≈ 天然</span></div>
-                  <div class="cmp-bar"><i style="width:90%"></i></div>
-                  <p>蛋白家族出现频率接近天然</p>
-                </div>
-              </div>
-
-              <div class="flow-foot">
-                <b>质量对照结论：</b>ORF 长度、密码子偏好、Pfam 频率三项指标都与天然序列相似；同时数据库中包含 <b>chimeric proteins</b>。
+              <div class="reason">
+                <span class="no">2</span>
+                <div><b>协同基因可跨染色体。</b>“看邻居接龙”依赖基因相邻；在真核生物里，配套基因常不在同一条染色体上，或相距很远。</div>
               </div>
             </div>
-
-            <div class="right-col">
-              <div class="card chimera-card">
-                <div class="card-head">
-                  <span class="head-mark cyan">包含混血蛋白</span>
-                  <div class="card-title">SynGenome 中的 chimeric proteins</div>
-                  <div class="head-note">片段来自多个天然蛋白</div>
-                </div>
-                <div class="chimera-chain" data-shared-id="shared-chimera-chain">
-                  ${chainHtml}
-                </div>
-                <div class="chimera-cap">
-                  <span><b>12 段示意</b> · 不同颜色代表不同天然来源片段</span>
-                  <span>示意图，非具体序列计数</span>
-                </div>
-                <div class="chimera-facts">
-                  <div class="c-fact">
-                    <span class="ico">?</span><br>
-                    <b>成分嵌合性：</b>单个生成蛋白的片段可对应多个不同天然蛋白。
-                  </div>
-                  <div class="c-fact">
-                    <span class="ico">✓</span><br>
-                    <b>不止看序列：</b>3.7M 个 ESMFold 结构供后续功能与结构研究。
-                  </div>
-                </div>
-                <div class="chimera-extra">
-                  <div class="ce-title">读 SynGenome 的三条线索</div>
-                  <div class="ce-row"><span class="ce-n">01</span><span><b>规模：</b>170 万条基因 × 6 种提示 → 120B+ bp 合成基因组。</span></div>
-                  <div class="ce-row"><span class="ce-n">02</span><span><b>结构：</b>3.7M 个 ESMFold 预测结构，可直接用于后续研究。</span></div>
-                  <div class="ce-row"><span class="ce-n">03</span><span><b>质量：</b>ORF 长度、密码子偏好、Pfam 频率与天然相似，且包含 chimeric proteins。</span></div>
-                </div>
-              </div>
-
-              <div class="conclusion-card">
-                <span class="tag">Result 4 · 数据库产出</span>
-                <p>SynGenome 不是单个基因的胜利，而是把上下文设计变成<b>可批量检索的合成基因组资源</b>：120B+ bp、3.7M 个预测结构。</p>
-              </div>
+            <div class="insight-foot">
+              因此只能说“<b>相关基因远时提示变弱</b>”，<b>不能断言人类 DNA 必然失灵</b>；论文也主要验证原核，人类/真核仍缺系统验证。
             </div>
           </div>
         </div>
       </div>
-    `
-  });
-})();
+    </div>
+  `
+});

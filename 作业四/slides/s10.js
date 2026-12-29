@@ -1,423 +1,564 @@
 /* ============================================================
-   Slide 10 · 支线 · 架构补充：注意力层与 StripedHyena 1
+   Slide 10 · 主线 Result 2.2：T3TA / 非编码 RNA（论文事实）
    ============================================================ */
 (() => {
-  const LAYERS = Array.from({ length: 32 }, (_, i) => {
-    const n = i + 1;
-    const hot = (n === 9 || n === 17 || n === 25) ? ' hot' : '';
-    return `<div class="layer${hot}" style="--i:${i}"><span class="ln">${n}</span></div>`;
-  }).join('');
+  const HAIRPIN = `
+    <svg viewBox="0 0 120 112" aria-hidden="true">
+      <path d="M20 98 C20 74 44 76 44 50 C44 24 76 24 76 50 C76 76 100 74 100 98"
+            fill="none" stroke="#0E8F62" stroke-width="5" stroke-linecap="round"/>
+      <path d="M30 95 C30 80 52 78 52 50" fill="none" stroke="#0B6AE9" stroke-width="3" stroke-linecap="round" opacity=".55"/>
+      <path d="M90 95 C90 80 68 78 68 50" fill="none" stroke="#0B6AE9" stroke-width="3" stroke-linecap="round" opacity=".55"/>
+      <g stroke="#0B6AE9" stroke-width="2.4" opacity=".55">
+        <line x1="53" y1="42" x2="67" y2="42"/>
+        <line x1="53" y1="51" x2="67" y2="51"/>
+        <line x1="53" y1="60" x2="67" y2="60"/>
+        <line x1="53" y1="69" x2="67" y2="69"/>
+        <line x1="53" y1="78" x2="67" y2="78"/>
+      </g>
+      <circle cx="20" cy="98" r="5" fill="#0E8F62"/>
+      <circle cx="100" cy="98" r="5" fill="#0E8F62"/>
+    </svg>`;
 
   DECK.define({
     id: 10,
-    section: '支线 · 架构补充 · 注意力层与 StripedHyena 1',
-    title: '32 层 = 29 层 Hyena + 3 层注意力',
+    section: '主线 · Result 2.2 · T3TA RNA 功能验证（已发表观察）',
+    title: 'RNA 功能验证：EvoAT6 让 ToxN 中毒细菌恢复到 88% 相对存活',
     steps: 0,
     css: `
       [data-slide="10"] .content {
-        display: flex;
-        flex-direction: column;
-        gap: 16px;
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 342px;
+        gap: 18px;
+        min-height: 0;
       }
-
-      /* ---------- shared 32-layer stack ---------- */
-      [data-slide="10"] .stack-card {
-        flex: 0 0 326px;
-        padding: 16px 24px 14px;
+      [data-slide="10"] .main-col {
         display: flex;
         flex-direction: column;
-        gap: 9px;
+        gap: 14px;
+        min-height: 0;
+      }
+      [data-slide="10"] .switch-card {
+        flex: 0 0 auto;
+        padding: 15px 20px 16px;
+        display: flex;
+        flex-direction: column;
+        gap: 11px;
+      }
+      [data-slide="10"] .card-head {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        min-width: 0;
+      }
+      [data-slide="10"] .head-mark {
+        flex: 0 0 auto;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        height: 30px;
+        padding: 0 11px;
+        border-radius: 8px;
+        background: var(--green);
+        color: #fff;
+        font-size: 13px;
+        font-weight: 600;
+        letter-spacing: .04em;
+        line-height: 1;
+        white-space: nowrap;
+      }
+      [data-slide="10"] .head-mark.blue { background: var(--blue); }
+      [data-slide="10"] .card-title {
+        font-family: var(--sans);
+        font-weight: 700;
+        font-size: 22px;
+        line-height: 1.15;
+        color: var(--ink);
+        white-space: nowrap;
+      }
+      [data-slide="10"] .card-note {
+        margin-left: auto;
+        font-size: 13px;
+        line-height: 1.3;
+        color: var(--gray);
+        white-space: nowrap;
+      }
+      [data-slide="10"] .card-note b { color: var(--green); font-weight: 600; }
+      [data-slide="10"] .compare-row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+      }
+      [data-slide="10"] .type-panel {
+        padding: 12px 15px;
+        border-radius: 12px;
+        border: 1.5px solid var(--line);
+        background: var(--soft);
+        display: flex;
+        align-items: center;
+        gap: 13px;
+        min-width: 0;
+      }
+      [data-slide="10"] .type-panel.rna {
+        border-color: #BFE3D1;
+        background: linear-gradient(120deg, #F0FBF5, #FFFFFF 72%);
+      }
+      [data-slide="10"] .type-icon {
+        flex: 0 0 auto;
+        width: 58px;
+        height: 58px;
+        border-radius: 12px;
+        background: #fff;
+        border: 1px solid var(--line);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-family: var(--sans);
+        font-weight: 700;
+        font-size: 21px;
+        color: var(--blue);
+      }
+      [data-slide="10"] .type-panel.rna .type-icon {
+        border-color: #BFE3D1;
+        padding: 4px;
+      }
+      [data-slide="10"] .type-icon svg { width: 48px; height: 46px; display: block; }
+      [data-slide="10"] .type-text {
+        min-width: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+      }
+      [data-slide="10"] .type-kicker {
+        font-size: 11.5px;
+        font-weight: 600;
+        letter-spacing: .08em;
+        color: var(--gray-2);
+        line-height: 1.2;
+      }
+      [data-slide="10"] .type-name {
+        font-family: var(--sans);
+        font-weight: 700;
+        font-size: 21px;
+        line-height: 1.12;
+        color: var(--ink);
+      }
+      [data-slide="10"] .type-desc {
+        font-size: 12px;
+        line-height: 1.35;
+        color: var(--gray);
+      }
+      [data-slide="10"] .type-panel.rna .type-name { color: #0B5E41; }
+      [data-slide="10"] .type-panel.rna .type-desc b { color: var(--green); font-weight: 600; }
+
+      [data-slide="10"] .survival-card {
+        flex: 1 1 auto;
+        min-height: 0;
+        padding: 16px 22px 16px;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
         overflow: hidden;
       }
-      [data-slide="10"] .stack-head {
+      [data-slide="10"] .chart-head {
         display: flex;
         align-items: baseline;
         justify-content: space-between;
         gap: 14px;
       }
-      [data-slide="10"] .stack-title {
-        font-family: var(--serif);
+      [data-slide="10"] .chart-title {
+        font-family: var(--sans);
         font-weight: 700;
-        font-size: 27px;
+        font-size: 21px;
         line-height: 1.15;
         color: var(--ink);
       }
-      [data-slide="10"] .stack-title b { color: var(--cyan); font-weight: 700; }
-      [data-slide="10"] .stack-title b.hot { color: #E8730C; }
-      [data-slide="10"] .stack-meta {
-        font-size: 14px;
-        color: var(--gray);
-        white-space: nowrap;
-      }
-      [data-slide="10"] .stack-meta b {
-        font-family: var(--serif);
-        font-size: 26px;
-        color: var(--ink);
-        margin: 0 2px;
-      }
-      [data-slide="10"] .stack-legend {
-        display: flex;
-        align-items: center;
-        gap: 22px;
-        font-size: 14.5px;
-        color: #35415C;
-        line-height: 1.2;
-      }
-      [data-slide="10"] .lg {
-        display: inline-flex;
-        align-items: center;
-        gap: 8px;
-        white-space: nowrap;
-      }
-      [data-slide="10"] .lg i {
-        display: inline-block;
-        width: 14px;
-        height: 14px;
-        border-radius: 4px;
-      }
-      [data-slide="10"] .lg.cy i { background: linear-gradient(180deg, #4CC7D1, #0E8F9C); }
-      [data-slide="10"] .lg.or i { background: linear-gradient(180deg, #FFC165, #F97316); }
-      [data-slide="10"] .layers {
-        flex: 1 1 auto;
-        min-height: 0;
-        display: flex;
-        align-items: stretch;
-        gap: 4px;
-        padding: 0 2px;
-      }
-      [data-slide="10"] .layer {
-        position: relative;
-        flex: 1 1 0;
-        min-width: 0;
-        border-radius: 6px 6px 3px 3px;
-        background: linear-gradient(180deg, #4CC7D1 0%, #0E8F9C 100%);
-        display: flex;
-        align-items: flex-start;
-        justify-content: center;
-        padding-top: 8px;
-        box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .18);
-      }
-      [data-slide="10"] .layer .ln {
-        font-family: 'Inter', monospace;
-        font-size: 11px;
-        font-weight: 600;
-        color: rgba(255, 255, 255, .92);
-        padding: 1px 4px;
-        border-radius: 4px;
-        background: rgba(15, 26, 56, .18);
-      }
-      [data-slide="10"] .layer.hot {
-        background: linear-gradient(180deg, #FFC165 0%, #F97316 55%, #E85D04 100%);
-        box-shadow: 0 0 0 1.5px #E85D04, 0 4px 14px rgba(249, 115, 22, .35);
-        z-index: 1;
-      }
-      [data-slide="10"] .layer.hot .ln {
-        color: #4A2200;
-        font-weight: 700;
-        background: rgba(255, 255, 255, .58);
-      }
-      [data-slide="10"] .stack-foot {
-        flex: 0 0 auto;
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 12px;
+      [data-slide="10"] .chart-title span {
+        font-family: var(--sans);
         font-size: 13px;
+        font-weight: 400;
         color: var(--gray);
-        line-height: 1.3;
+        margin-left: 8px;
       }
-      [data-slide="10"] .stack-foot b { color: var(--ink); font-weight: 600; }
-
-      /* ---------- bottom explanation ---------- */
-      [data-slide="10"] .bottom {
-        flex: 1 1 auto;
-        min-height: 0;
-        display: grid;
-        grid-template-columns: 1.02fr 0.98fr 1.08fr;
-        gap: 16px;
-      }
-      [data-slide="10"] .info-card {
-        min-height: 0;
-        padding: 18px 20px;
-        display: flex;
-        flex-direction: column;
-        gap: 11px;
-        overflow: hidden;
-      }
-      [data-slide="10"] .info-title {
-        display: flex;
-        align-items: center;
-        gap: 9px;
-        font-family: var(--serif);
-        font-weight: 700;
-        font-size: 23px;
-        line-height: 1.15;
-        color: var(--ink);
-      }
-      [data-slide="10"] .info-title .dot {
-        width: 11px;
-        height: 11px;
-        border-radius: 4px;
-        flex: 0 0 auto;
-      }
-      [data-slide="10"] .info-title .dot.cy { background: var(--cyan); }
-      [data-slide="10"] .info-title .dot.or { background: #E8730C; }
-
-      /* hyena card */
-      [data-slide="10"] .mini-flow {
-        display: flex;
-        flex-direction: column;
-        gap: 7px;
-      }
-      [data-slide="10"] .mf-row {
-        display: flex;
-        align-items: center;
-        gap: 9px;
-        padding: 10px 11px;
-        border-radius: 10px;
-        background: #F4FBFB;
-        border: 1px solid #CFE9EC;
-      }
-      [data-slide="10"] .mf-tag {
-        flex: 0 0 auto;
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        height: 26px;
-        padding: 0 8px;
-        border-radius: 6px;
-        background: var(--cyan);
-        color: #fff;
-        font-family: 'Inter', var(--sans);
-        font-size: 11.5px;
-        font-weight: 700;
-        letter-spacing: .03em;
+      [data-slide="10"] .axis-note {
+        font-size: 12px;
+        color: var(--gray-2);
         white-space: nowrap;
       }
-      [data-slide="10"] .mf-txt {
-        font-size: 14px;
-        line-height: 1.3;
-        color: #28535A;
-      }
-      [data-slide="10"] .mf-txt b { color: var(--ink); font-weight: 600; }
-      [data-slide="10"] .info-list {
-        margin: 0;
-        padding: 0;
-        list-style: none;
+      [data-slide="10"] .bars {
+        flex: 1 1 auto;
+        min-height: 0;
         display: flex;
         flex-direction: column;
-        gap: 8px;
+        justify-content: space-evenly;
+        gap: 0;
+        margin: 2px 0;
       }
-      [data-slide="10"] .info-list li {
+      [data-slide="10"] .chart-insight {
+        margin-top: 0;
+        padding: 10px 13px;
+        border-radius: 10px;
+        border: 1px solid var(--blue-line);
+        background: var(--blue-soft);
+        font-size: 13px;
+        line-height: 1.45;
+        color: #2B3856;
+      }
+      [data-slide="10"] .chart-insight b { color: var(--ink); font-weight: 600; }
+      [data-slide="10"] .bar-row {
+        display: grid;
+        grid-template-columns: 190px minmax(0, 1fr) 86px;
+        gap: 14px;
+        align-items: center;
+      }
+      [data-slide="10"] .bar-label {
+        display: flex;
+        flex-direction: column;
+        gap: 3px;
+        min-width: 0;
+      }
+      [data-slide="10"] .bar-label b {
+        font-family: 'Inter', var(--sans);
+        font-weight: 700;
+        font-size: 17px;
+        line-height: 1.1;
+        color: var(--ink);
+        white-space: nowrap;
+      }
+      [data-slide="10"] .bar-label span {
+        font-size: 11.5px;
+        line-height: 1.25;
+        color: var(--gray);
+        white-space: nowrap;
+      }
+      [data-slide="10"] .surv-track {
+        height: 40px;
+        border-radius: 10px;
+        background: #EDF1F7;
+        border: 1.5px solid var(--line);
+        overflow: hidden;
         position: relative;
-        padding-left: 18px;
-        font-size: 14.5px;
-        line-height: 1.48;
-        color: #35415C;
       }
-      [data-slide="10"] .info-list li::before {
-        content: '';
-        position: absolute;
-        left: 3px;
-        top: 8px;
-        width: 7px;
-        height: 7px;
-        border-radius: 50%;
-        background: var(--ac, var(--cyan));
+      [data-slide="10"] .surv-fill {
+        height: 100%;
+        border-radius: 8px;
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        padding-right: 10px;
+        color: #fff;
+        font-size: 12px;
+        font-weight: 600;
+        white-space: nowrap;
       }
-      [data-slide="10"] .info-list li b { color: var(--ink); font-weight: 600; }
-      [data-slide="10"] .info-list.or { --ac: #E8730C; }
-      [data-slide="10"] .info-foot {
-        margin-top: auto;
-        padding: 9px 11px;
+      [data-slide="10"] .surv-fill.ref { background: linear-gradient(90deg, #B8C2D4, #D3DBE8); color: #44506A; }
+      [data-slide="10"] .surv-fill.green { background: linear-gradient(90deg, #0E8F62, #3FBD8C); }
+      [data-slide="10"] .surv-fill.red { background: linear-gradient(90deg, #B86A05, #DC9540); }
+      [data-slide="10"] .bar-val {
+        text-align: right;
+        font-family: 'Inter', var(--sans);
+        font-weight: 700;
+        font-size: 26px;
+        line-height: 1;
+        letter-spacing: -.01em;
+        color: var(--ink);
+        white-space: nowrap;
+      }
+      [data-slide="10"] .bar-val.green { color: var(--green); }
+      [data-slide="10"] .bar-val.amber { color: var(--amber); }
+      [data-slide="10"] .chart-foot {
+        flex: 0 0 auto;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+      }
+      [data-slide="10"] .foot-fact {
+        padding: 10px 13px;
         border-radius: 10px;
         background: var(--soft);
         border: 1px solid var(--line);
-        font-size: 13px;
+        font-size: 12.5px;
         line-height: 1.4;
-        color: var(--gray);
+        color: #35415C;
       }
-      [data-slide="10"] .info-foot b { color: var(--ink); font-weight: 600; }
+      [data-slide="10"] .foot-fact b { color: var(--ink); font-weight: 600; }
+      [data-slide="10"] .foot-fact.green {
+        background: #F2FBF7;
+        border-color: #BFE3D1;
+      }
+      [data-slide="10"] .foot-fact.green b { color: var(--green); }
 
-      /* attention card */
-      [data-slide="10"] .attn-layers {
+      /* right column */
+      [data-slide="10"] .side-col {
         display: flex;
-        align-items: stretch;
-        gap: 8px;
-        height: 64px;
+        flex-direction: column;
+        gap: 14px;
+        min-height: 0;
       }
-      [data-slide="10"] .al {
-        flex: 1 1 0;
-        min-width: 0;
-        border-radius: 9px;
-        background: linear-gradient(180deg, #FFC165, #F97316);
+      [data-slide="10"] .rna-hero {
+        flex: 0 0 236px;
+        position: relative;
+        padding: 16px 18px 14px;
+        border-radius: 16px;
+        border: 1.5px solid #BFE3D1;
+        background:
+          radial-gradient(circle at 50% 38%, rgba(14, 143, 98, .10), transparent 62%),
+          linear-gradient(160deg, #F4FCF8, #FFFFFF);
+        box-shadow: var(--shadow-sm);
         display: flex;
         flex-direction: column;
         align-items: center;
-        justify-content: center;
-        gap: 2px;
-        color: #4A2200;
-        box-shadow: 0 5px 12px rgba(249, 115, 22, .2);
+        justify-content: space-between;
+        overflow: hidden;
       }
-      [data-slide="10"] .al b {
-        font-family: 'Inter', var(--sans);
-        font-size: 19px;
-        font-weight: 700;
+      [data-slide="10"] .rna-hero .kicker {
+        align-self: flex-start;
+        font-size: 11.5px;
+        font-weight: 600;
+        letter-spacing: .12em;
+        text-transform: uppercase;
+        color: var(--green);
         line-height: 1;
       }
-      [data-slide="10"] .al span {
-        font-size: 10.5px;
-        font-weight: 600;
-        line-height: 1.1;
-        opacity: .8;
+      [data-slide="10"] .rna-hero svg {
+        width: 132px;
+        height: 122px;
+        display: block;
+        margin-top: 2px;
       }
-
-      /* arrangement card */
-      [data-slide="10"] .arrange {
+      [data-slide="10"] .rna-hero .name-row {
         display: flex;
-        align-items: stretch;
-        gap: 5px;
-        height: 68px;
-      }
-      [data-slide="10"] .ab {
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        justify-content: center;
-        gap: 2px;
-        border-radius: 9px;
-        font-family: 'Inter', var(--sans);
-        font-size: 14px;
-        font-weight: 700;
-        line-height: 1.1;
+        align-items: baseline;
+        gap: 8px;
         white-space: nowrap;
       }
-      [data-slide="10"] .ab span {
-        font-family: var(--sans);
-        font-size: 10.5px;
-        font-weight: 400;
-        opacity: .8;
+      [data-slide="10"] .rna-hero .name-row b {
+        font-family: 'Inter', var(--sans);
+        font-weight: 700;
+        font-size: 23px;
+        line-height: 1;
+        color: #0B5E41;
+        letter-spacing: .01em;
       }
-      [data-slide="10"] .ab.h {
-        flex: 8;
-        background: var(--cyan-soft);
-        border: 1.5px solid #BFE6EA;
-        color: var(--cyan);
-      }
-      [data-slide="10"] .ab.h.seven { flex: 7; }
-      [data-slide="10"] .ab.a {
-        flex: 2.6;
-        background: linear-gradient(180deg, #FFC165, #F97316);
-        border: 1.5px solid #E85D04;
-        color: #4A2200;
-        box-shadow: 0 4px 10px rgba(249, 115, 22, .18);
-      }
-      [data-slide="10"] .arrange-eq {
-        display: flex;
-        align-items: center;
-        gap: 8px;
-        padding: 10px 12px;
-        border-radius: 10px;
-        background: #F7F9FD;
-        border: 1px solid var(--line);
-        font-size: 14.5px;
+      [data-slide="10"] .rna-hero .name-row span {
+        font-size: 12px;
+        color: var(--green);
         font-weight: 600;
-        color: var(--ink);
+      }
+      [data-slide="10"] .rna-hero .sub {
+        font-size: 12px;
+        color: var(--gray);
         line-height: 1.3;
       }
-      [data-slide="10"] .arrange-eq b.cy { color: var(--cyan); font-weight: 700; }
-      [data-slide="10"] .arrange-eq b.or { color: #E8730C; font-weight: 700; }
+      [data-slide="10"] .kpi-panel {
+        flex: 1 1 auto;
+        min-height: 0;
+        padding: 14px 17px 12px;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        overflow: hidden;
+      }
+      [data-slide="10"] .panel-kicker {
+        font-size: 12px;
+        font-weight: 600;
+        letter-spacing: .12em;
+        text-transform: uppercase;
+        color: var(--green);
+        line-height: 1;
+      }
+      [data-slide="10"] .kpi-row {
+        flex: 1 1 0;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        gap: 4px;
+        padding: 8px 0 7px;
+        border-bottom: 1px solid var(--line);
+      }
+      [data-slide="10"] .kpi-row:last-child { border-bottom: none; }
+      [data-slide="10"] .kpi-top {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 10px;
+      }
+      [data-slide="10"] .kpi-top b {
+        font-family: 'Inter', var(--sans);
+        font-weight: 700;
+        font-size: 24px;
+        line-height: 1;
+        color: var(--ink);
+      }
+      [data-slide="10"] .kpi-top b.green { color: var(--green); }
+      [data-slide="10"] .kpi-top b.amber { color: var(--amber); }
+      [data-slide="10"] .kpi-top span {
+        font-size: 11.5px;
+        color: var(--gray);
+        text-align: right;
+        line-height: 1.25;
+      }
+      [data-slide="10"] .kpi-row p {
+        margin: 0;
+        font-size: 12.5px;
+        line-height: 1.35;
+        color: var(--gray);
+      }
+      [data-slide="10"] .kpi-row p b { color: var(--ink); font-weight: 600; }
+      [data-slide="10"] .conclusion-card {
+        flex: 0 0 auto;
+        padding: 13px 16px;
+        border-radius: 14px;
+        background: linear-gradient(150deg, #0B3F32, #11684F);
+        color: #fff;
+      }
+      [data-slide="10"] .conclusion-card .tag {
+        display: inline-flex;
+        padding: 4px 9px;
+        border-radius: 6px;
+        background: rgba(255, 255, 255, .14);
+        border: 1px solid rgba(255, 255, 255, .28);
+        color: #B8F3D9;
+        font-size: 11.5px;
+        font-weight: 600;
+        letter-spacing: .05em;
+        line-height: 1.2;
+      }
+      [data-slide="10"] .conclusion-card p {
+        margin: 8px 0 0;
+        font-size: 13.5px;
+        line-height: 1.45;
+        color: #DDFBF0;
+      }
+      [data-slide="10"] .conclusion-card p b { color: #FFE28A; font-weight: 600; }
     `,
     html: `
       <div class="slide-inner">
         <div class="slide-head">
-          <div class="eyebrow">支线 · 架构补充 · 注意力层与 StripedHyena 1</div>
-          <h1 class="slide-title">32 层 = <span class="hl">29 层 Hyena</span> + <span class="hl-amber">3 层注意力</span></h1>
+          <div class="eyebrow">主线 · Result 2.2 · T3TA RNA 功能验证（已发表观察）</div>
+          <h1 class="slide-title">RNA 功能验证：EvoAT6 让 ToxN 中毒细菌恢复到 <span class="hl-green">88% 相对存活</span></h1>
           <div class="premise">
-            Evo 1 / 1.5 共用同一套 <b>StripedHyena 1</b>：注意力在第 <b>9 / 17 / 25 层</b>（从 1 开始数），排列为 <b>8H→A→7H→A→7H→A→7H</b>。
+            上一项实验验证了蛋白质抗毒素。这一次，研究团队检验的是非编码 RNA 能否发挥抗毒素作用。
           </div>
         </div>
 
         <div class="content">
-          <!-- 32 层堆叠（共享元素：第 21 页的源） -->
-          <div class="card stack-card">
-            <div class="stack-head">
-              <div class="stack-title">32 层堆叠：<b>29 层 Hyena 长卷积</b> + <b class="hot">3 层 Transformer 注意力</b></div>
-              <div class="stack-meta">总参数 <b>7B</b> · 上下文 8K</div>
+          <div class="main-col">
+            <div class="card switch-card">
+              <div class="card-head">
+                <span class="head-mark blue">T2TA</span>
+                <span class="card-title" style="font-size:20px">蛋白抗毒素</span>
+                <span class="card-note">论文图 2 · 相对存活率</span>
+              </div>
+              <div class="compare-row">
+                <div class="type-panel">
+                  <div class="type-icon">Aa</div>
+                  <div class="type-text">
+                    <span class="type-kicker">T2TA · 蛋白抗毒素（前页已列）</span>
+                    <span class="type-name">毒素蛋白 + 抗毒素蛋白</span>
+                    <span class="type-desc">观察：EvoAT1/2 把中毒细菌的生长恢复到未中毒水平的 95–100%。</span>
+                  </div>
+                </div>
+                <div class="type-panel rna">
+                  <div class="type-icon">${HAIRPIN}</div>
+                  <div class="type-text">
+                    <span class="type-kicker">T3TA · 重复 RNA 抗毒素（本页）</span>
+                    <span class="type-name">ToxN 毒素 + 重复 RNA 抗毒素</span>
+                    <span class="type-desc">观察：AI 生成的 <b>EvoAT6</b> 让 ToxN 中毒细菌恢复到 <b>88% 相对存活</b>。</span>
+                  </div>
+                </div>
+              </div>
             </div>
-            <div class="stack-legend">
-              <span class="lg cy"><i></i>Hyena 长卷积 ×29 · 共 29 层</span>
-              <span class="lg or"><i></i>Transformer 注意力 ×3 · 第 9 / 17 / 25 层</span>
-              <span style="margin-left:auto;color:var(--gray-2)">编号从 1 开始</span>
-            </div>
-            <div class="layers" data-shared-id="shared-32-layers" aria-label="32 层堆叠：29 层 Hyena + 3 层注意力">${LAYERS}</div>
-            <div class="stack-foot">
-              <span><b>青色 29 层</b> = Hyena；<b>橙色 3 层</b> = 注意力。</span>
-              <span>32 层中只有 3 层做注意力，其余 29 层走 Hyena 长卷积。</span>
+
+            <div class="card survival-card">
+              <div class="chart-head">
+                <div class="chart-title">相对存活率<span>T3TA 湿实验读出 · 越高表示毒素被解除越多</span></div>
+                <div class="axis-note">论文已发表读出 · 天然 ToxI 参考设为 100%</div>
+              </div>
+              <div class="bars">
+                <div class="bar-row">
+                  <div class="bar-label">
+                    <b>天然 ToxI（参考）</b>
+                    <span>天然重复 RNA 抗毒素 · 对照</span>
+                  </div>
+                  <div class="surv-track">
+                    <div class="surv-fill ref" data-anim="growX" style="width:100%;--d:.05s">参考满值</div>
+                  </div>
+                  <div class="bar-val">100%</div>
+                </div>
+                <div class="bar-row">
+                  <div class="bar-label">
+                    <b>EvoAT6 + ToxN</b>
+                    <span>AI 生成的重复 RNA 抗毒素</span>
+                  </div>
+                  <div class="surv-track">
+                    <div class="surv-fill green" data-anim="growX" style="width:88%;--d:.18s">成功解毒</div>
+                  </div>
+                  <div class="bar-val green">88%</div>
+                </div>
+                <div class="bar-row">
+                  <div class="bar-label">
+                    <b>EvoT1</b>
+                    <span>AI 生成的新毒素 · 表达后存活</span>
+                  </div>
+                  <div class="surv-track">
+                    <div class="surv-fill red" data-anim="growX" style="width:33%;--d:.31s">生长受抑</div>
+                  </div>
+                  <div class="bar-val amber">33%</div>
+                </div>
+              </div>
+              <div class="chart-insight">
+                <b>读出说明：</b>“相对存活率”越高，表示细菌受毒素抑制越少；这里是 EvoAT6 与天然 ToxI 的单条观察对照，不是对所有 RNA 的统计结论。
+              </div>
+              <div class="chart-foot">
+                <div class="foot-fact green">
+                  <b>论文报告：EvoAT6 与天然 ToxI 约 78% 同一性</b>；同时相对存活为 88%。
+                </div>
+                <div class="foot-fact">
+                  <b>论文报告：EvoT1 表达后仅 33% 存活</b>；无强序列相似，也无强结构相似。
+                </div>
+              </div>
             </div>
           </div>
 
-          <div class="bottom">
-            <!-- Hyena -->
-            <div class="card info-card" data-anim="rise" style="--d:.1s">
-              <div class="info-title"><span class="dot cy"></span>Hyena ×29：负责长序列算力</div>
-              <div class="mini-flow">
-                <div class="mf-row">
-                  <span class="mf-tag">1 · 进场</span>
-                  <div class="mf-txt"><b>长度 L 的门控向量</b>逐个元素相乘 · <b>O(L)</b></div>
-                </div>
-                <div class="mf-row">
-                  <span class="mf-tag">2 · 混合</span>
-                  <div class="mf-txt"><b>FFT 长卷积</b>按相对距离混合历史信号 · <b>O(L log L)</b></div>
-                </div>
-                <div class="mf-row">
-                  <span class="mf-tag">3 · 出场</span>
-                  <div class="mf-txt">另一组<b>长度 L 的门控向量</b>逐个元素相乘 · <b>O(L)</b></div>
-                </div>
+          <div class="side-col">
+            <div class="rna-hero">
+              <span class="kicker">T3TA · 非编码 RNA 抗毒素</span>
+              ${HAIRPIN}
+              <div class="name-row">
+                <b>EvoAT6</b>
+                <span>AI 生成</span>
               </div>
-              <ul class="info-list">
-                <li>不建 <b>L×L 稠密注意力表</b>，避免长序列平方级开销。</li>
-                <li>29 层占绝大多数，长序列算力主要落在这里。</li>
-              </ul>
-              <div class="info-foot">复杂度 <b>O(NDL(log L + D))</b>，N 为阶数，Evo 取 2。</div>
+              <div class="sub">重复 RNA 抗毒素 · 示意图，非序列</div>
             </div>
 
-            <!-- Attention -->
-            <div class="card info-card" data-anim="rise" style="--d:.2s">
-              <div class="info-title"><span class="dot or"></span>注意力 ×3：负责精确匹配</div>
-              <div class="attn-layers">
-                <div class="al"><b>9</b><span>第 9 层</span></div>
-                <div class="al"><b>17</b><span>第 17 层</span></div>
-                <div class="al"><b>25</b><span>第 25 层</span></div>
+            <div class="card kpi-panel">
+              <div class="panel-kicker">T3TA · 已发表观察速览</div>
+              <div class="kpi-row">
+                <div class="kpi-top">
+                  <b class="green">88%</b>
+                  <span>EvoAT6 对 ToxN 相对存活</span>
+                </div>
+                <p>论文报告：面对毒素 <b>ToxN</b>，EvoAT6 让细菌恢复到 <b>88% 相对存活</b>。</p>
               </div>
-              <ul class="info-list or">
-                <li>只在 <b>3 个位置</b>保留标准注意力：第 9 / 17 / 25 层（从 1 开始数）。</li>
-                <li>作用：在少量层里做<b>精确的内容匹配与全局核对</b>。</li>
-                <li>平方级开销集中在少数层，不覆盖全部 32 层。</li>
-              </ul>
-              <div class="info-foot">Hyena 负责“长序列算力”，注意力负责“精确匹配”，两者分工。</div>
+              <div class="kpi-row">
+                <div class="kpi-top">
+                  <b>约 78%</b>
+                  <span>EvoAT6 与 ToxI 同一性</span>
+                </div>
+                <p>论文报告：与天然重复 RNA 抗毒素 <b>ToxI</b> 序列接近。</p>
+              </div>
+              <div class="kpi-row">
+                <div class="kpi-top">
+                  <b class="amber">33%</b>
+                  <span>新毒素 EvoT1 表达后存活</span>
+                </div>
+                <p>论文报告：<b>无强序列 / 结构相似</b>；仅凭这一条不能外推机制全新。</p>
+              </div>
             </div>
 
-            <!-- arrangement -->
-            <div class="card info-card" data-anim="rise" style="--d:.3s">
-              <div class="info-title">层的排列顺序</div>
-              <div class="arrange">
-                <div class="ab h"><b>8H</b><span>第 1–8 层</span></div>
-                <div class="ab a"><b>A</b><span>第 9 层</span></div>
-                <div class="ab h seven"><b>7H</b><span>第 10–16 层</span></div>
-                <div class="ab a"><b>A</b><span>第 17 层</span></div>
-                <div class="ab h seven"><b>7H</b><span>第 18–24 层</span></div>
-                <div class="ab a"><b>A</b><span>第 25 层</span></div>
-                <div class="ab h seven"><b>7H</b><span>第 26–32 层</span></div>
-              </div>
-              <div class="arrange-eq">
-                <span>8H → A → 7H → A → 7H → A → 7H</span>
-              </div>
-              <ul class="info-list">
-                <li><b>H = Hyena 长卷积层</b>；<b style="color:#E8730C">A = Transformer 注意力层</b>。</li>
-                <li>从第 1 层开始累加：8 + 1 + 7 + 1 + 7 + 1 + 7 = <b>32 层</b>，注意力正好落在第 9 / 17 / 25 层。</li>
-              </ul>
-              <div class="info-foot">同一套 32 层结构沿用到 Evo 1.5：<b>架构不变，只继续加数据</b>。</div>
+            <div class="conclusion-card">
+              <span class="tag">事实边界</span>
+              <p>以上是论文报告的<b>单条 RNA 抗毒素 / 新毒素观察</b>；<b>不能据此推断对所有 RNA 都通用</b>。</p>
             </div>
           </div>
         </div>

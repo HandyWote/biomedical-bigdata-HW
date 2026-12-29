@@ -1,356 +1,505 @@
 /* ============================================================
-   Slide 18 · 支线 · 我们的判断：物种局限
+   Slide 10 · 支线 · 架构补充：注意力层与 StripedHyena 1
    ============================================================ */
-DECK.define({
-  id: 18,
-  section: '支线 · 我们的判断 01 · 物种局限',
-  title: '只在细菌好使，换到人类 DNA 大概率失灵',
-  steps: 0,
-  css: `
-    [data-slide="18"] {
-      background: linear-gradient(180deg, #FFFFFF 0%, #F8FAFE 100%);
-    }
-    [data-slide="18"] .eyebrow { color: var(--red); }
-    [data-slide="18"] .eyebrow::before { background: var(--red); }
-    [data-slide="18"] .slide-title .hl-red { color: var(--red); }
-    [data-slide="18"] .premise {
-      border-left-color: var(--red);
-      background: #FDF4F2;
-      color: #4B3532;
-    }
-    [data-slide="18"] .premise b { color: #7F241A; }
-    [data-slide="18"] .content {
-      display: grid;
-      grid-template-columns: minmax(0, 1fr) 438px;
-      gap: 24px;
-      min-height: 0;
-    }
+(() => {
+  const LAYERS = Array.from({ length: 32 }, (_, i) => {
+    const n = i + 1;
+    const hot = (n === 9 || n === 17 || n === 25) ? ' hot' : '';
+    return `<div class="layer${hot}" style="--i:${i}"><span class="ln">${n}</span></div>`;
+  }).join('');
 
-    /* ---------- left: dual genome comparison ---------- */
-    [data-slide="18"] .genome-card {
-      position: relative;
-      min-width: 0;
-      min-height: 0;
-      padding: 10px 12px;
-      border-radius: 18px;
-      background: #fff;
-      border: 1px solid var(--line);
-      box-shadow: var(--shadow-sm);
-      overflow: hidden;
-    }
-    [data-slide="18"] .genome-card svg {
-      width: 100%;
-      height: 100%;
-      display: block;
-    }
-    [data-slide="18"] .g-track-t { font-family: var(--serif); font-size: 26px; font-weight: 700; fill: var(--ink); }
-    [data-slide="18"] .g-badge-t { font-family: var(--sans); font-size: 17px; font-weight: 600; }
-    [data-slide="18"] .g-sub { font-family: var(--sans); font-size: 14px; fill: var(--gray); }
-    [data-slide="18"] .g-arc-t { font-family: var(--sans); font-size: 17px; font-weight: 600; }
-    [data-slide="18"] .g-note { font-family: var(--sans); font-size: 14px; fill: var(--gray); }
-    [data-slide="18"] .g-note-red { font-family: var(--sans); font-size: 14px; font-weight: 600; fill: var(--red); }
+  DECK.define({
+    id: 18,
+    section: '支线 · 架构补充 · 注意力层与 StripedHyena 1',
+    title: '32 层 = 29 层 Hyena + 3 层注意力',
+    steps: 0,
+    css: `
+      [data-slide="18"] .content {
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+      }
 
-    /* ---------- right column ---------- */
-    [data-slide="18"] .side-col {
-      min-width: 0;
-      min-height: 0;
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-    }
-    [data-slide="18"] .side-img {
-      position: relative;
-      flex: 0 0 188px;
-      border-radius: 16px;
-      overflow: hidden;
-      border: 1px solid var(--line);
-      background-image: url('assets/images/p10-human-genome.jpg');
-      background-color: #DDE4F0;
-    }
-    [data-slide="18"] .side-img::after {
-      content: '';
-      position: absolute;
-      inset: 0;
-      background: linear-gradient(180deg, rgba(15, 26, 56, .05) 25%, rgba(15, 26, 56, .78) 100%);
-    }
-    [data-slide="18"] .side-img .cap {
-      position: absolute;
-      left: 14px;
-      right: 14px;
-      bottom: 11px;
-      z-index: 1;
-      display: flex;
-      align-items: flex-end;
-      justify-content: space-between;
-      gap: 10px;
-      color: #fff;
-    }
-    [data-slide="18"] .side-img .cap b {
-      display: block;
-      font-family: var(--serif);
-      font-size: 22px;
-      font-weight: 700;
-      line-height: 1.2;
-    }
-    [data-slide="18"] .side-img .cap span {
-      font-size: 11px;
-      color: rgba(255, 255, 255, .76);
-      white-space: nowrap;
-      padding-bottom: 2px;
-    }
-    [data-slide="18"] .discussion-card {
-      flex: 0 0 auto;
-      padding: 15px 18px 14px;
-      border-radius: 16px;
-      background: var(--amber-soft);
-      border: 1px solid #EAD2AA;
-      border-left: 5px solid var(--amber);
-    }
-    [data-slide="18"] .dc-k {
-      font-size: 12px;
-      font-weight: 700;
-      letter-spacing: .12em;
-      text-transform: uppercase;
-      color: var(--amber);
-      line-height: 1.2;
-    }
-    [data-slide="18"] .dc-t {
-      margin-top: 7px;
-      font-family: var(--serif);
-      font-size: 22px;
-      font-weight: 700;
-      line-height: 1.28;
-      color: var(--ink);
-    }
-    [data-slide="18"] .dc-d {
-      margin-top: 6px;
-      font-size: 14px;
-      line-height: 1.5;
-      color: #6A4A1F;
-    }
-    [data-slide="18"] .insight-card {
-      flex: 1 1 auto;
-      min-height: 0;
-      padding: 17px 19px 16px;
-      border-radius: 16px;
-      background: var(--blue-soft);
-      border: 1px solid var(--blue-line);
-      display: flex;
-      flex-direction: column;
-      overflow: hidden;
-    }
-    [data-slide="18"] .insight-k {
-      font-size: 12px;
-      font-weight: 700;
-      letter-spacing: .14em;
-      text-transform: uppercase;
-      color: var(--blue);
-      line-height: 1.2;
-    }
-    [data-slide="18"] .insight-t {
-      margin-top: 8px;
-      font-family: var(--serif);
-      font-size: 25px;
-      font-weight: 700;
-      line-height: 1.3;
-      color: var(--ink);
-    }
-    [data-slide="18"] .insight-t .hl { color: var(--blue); }
-    [data-slide="18"] .reason-list {
-      margin-top: 13px;
-      display: flex;
-      flex-direction: column;
-      gap: 11px;
-    }
-    [data-slide="18"] .reason {
-      display: flex;
-      gap: 10px;
-      padding: 11px 12px;
-      border-radius: 11px;
-      background: rgba(255, 255, 255, .72);
-      border: 1px solid #CFE0FC;
-      font-size: 14.5px;
-      line-height: 1.48;
-      color: #35415C;
-    }
-    [data-slide="18"] .reason b { color: var(--ink); font-weight: 600; }
-    [data-slide="18"] .reason .no {
-      flex: 0 0 auto;
-      width: 24px;
-      height: 24px;
-      border-radius: 7px;
-      background: var(--blue);
-      color: #fff;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      font-family: var(--serif);
-      font-size: 15px;
-      font-weight: 700;
-      line-height: 1;
-    }
-    [data-slide="18"] .insight-foot {
-      margin-top: auto;
-      padding-top: 12px;
-      border-top: 1px dashed #B9D3FB;
-      font-size: 14px;
-      line-height: 1.45;
-      color: #2B3856;
-    }
-    [data-slide="18"] .insight-foot b { color: var(--red); font-weight: 600; }
-  `,
-  html: `
-    <div class="slide-inner">
-      <div class="slide-head">
-        <div class="eyebrow">支线 · 我们的判断 01 · 物种局限</div>
-        <h1 class="slide-title">只在细菌好使，换到人类 DNA <strong class="hl-red">大概率失灵</strong></h1>
-        <div class="premise">
-          结论先说：这套方法不是通用基因组设计器。论文 <b>Discussion 也自述主要限于原核生物</b>——它靠的是细菌把基因写得极紧凑。
+      /* ---------- shared 32-layer stack ---------- */
+      [data-slide="18"] .stack-card {
+        flex: 0 0 292px;
+        padding: 16px 24px 14px;
+        display: flex;
+        flex-direction: column;
+        gap: 9px;
+        overflow: hidden;
+      }
+      [data-slide="18"] .stack-head {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 14px;
+      }
+      [data-slide="18"] .stack-title {
+        font-family: var(--sans);
+        font-weight: 700;
+        font-size: 27px;
+        line-height: 1.15;
+        color: var(--ink);
+      }
+      [data-slide="18"] .stack-title b { color: var(--cyan); font-weight: 700; }
+      [data-slide="18"] .stack-title b.hot { color: #E8730C; }
+      [data-slide="18"] .stack-meta {
+        font-size: 14px;
+        color: var(--gray);
+        white-space: nowrap;
+      }
+      [data-slide="18"] .stack-meta b {
+        font-family: var(--sans);
+        font-size: 26px;
+        color: var(--ink);
+        margin: 0 2px;
+      }
+      [data-slide="18"] .stack-legend {
+        display: flex;
+        align-items: center;
+        gap: 22px;
+        font-size: 14.5px;
+        color: #35415C;
+        line-height: 1.2;
+      }
+      [data-slide="18"] .lg {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        white-space: nowrap;
+      }
+      [data-slide="18"] .lg i {
+        display: inline-block;
+        width: 14px;
+        height: 14px;
+        border-radius: 4px;
+      }
+      [data-slide="18"] .lg.cy i { background: linear-gradient(180deg, #4CC7D1, #0E8F9C); }
+      [data-slide="18"] .lg.or i { background: linear-gradient(180deg, #FFC165, #F97316); }
+      [data-slide="18"] .layers {
+        flex: 1 1 auto;
+        min-height: 0;
+        display: flex;
+        align-items: stretch;
+        gap: 4px;
+        padding: 0 2px;
+      }
+      [data-slide="18"] .layer {
+        position: relative;
+        flex: 1 1 0;
+        min-width: 0;
+        border-radius: 6px 6px 3px 3px;
+        background: linear-gradient(180deg, #4CC7D1 0%, #0E8F9C 100%);
+        display: flex;
+        align-items: flex-start;
+        justify-content: center;
+        padding-top: 8px;
+        box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .18);
+      }
+      [data-slide="18"] .layer .ln {
+        font-family: 'Inter', monospace;
+        font-size: 11px;
+        font-weight: 600;
+        color: rgba(255, 255, 255, .92);
+        padding: 1px 4px;
+        border-radius: 4px;
+        background: rgba(15, 26, 56, .18);
+      }
+      [data-slide="18"] .layer.hot {
+        background: linear-gradient(180deg, #FFC165 0%, #F97316 55%, #E85D04 100%);
+        box-shadow: 0 0 0 1.5px #E85D04, 0 4px 14px rgba(249, 115, 22, .35);
+        z-index: 1;
+      }
+      [data-slide="18"] .layer.hot .ln {
+        color: #4A2200;
+        font-weight: 700;
+        background: rgba(255, 255, 255, .58);
+      }
+      [data-slide="18"] .stack-foot {
+        flex: 0 0 auto;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        font-size: 13px;
+        color: var(--gray);
+        line-height: 1.3;
+      }
+      [data-slide="18"] .stack-foot b { color: var(--ink); font-weight: 600; }
+
+      /* ---------- bottom explanation ---------- */
+      [data-slide="18"] .bottom {
+        flex: 1 1 auto;
+        min-height: 0;
+        display: grid;
+        grid-template-columns: 0.96fr 1.04fr;
+        gap: 16px;
+      }
+      [data-slide="18"] .info-card {
+        min-height: 0;
+        padding: 15px 18px 14px;
+        display: flex;
+        flex-direction: column;
+        gap: 9px;
+        overflow: hidden;
+      }
+      [data-slide="18"] .info-title {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        font-family: var(--sans);
+        font-weight: 700;
+        font-size: 23px;
+        line-height: 1.15;
+        color: var(--ink);
+      }
+      [data-slide="18"] .info-title .dot {
+        width: 11px;
+        height: 11px;
+        border-radius: 4px;
+        flex: 0 0 auto;
+      }
+      [data-slide="18"] .info-title .dot.cy { background: var(--cyan); }
+      [data-slide="18"] .info-title .dot.or { background: #E8730C; }
+
+      /* hyena card */
+      [data-slide="18"] .mini-flow {
+        display: flex;
+        flex-direction: column;
+        gap: 7px;
+      }
+      [data-slide="18"] .mf-row {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        padding: 10px 11px;
+        border-radius: 10px;
+        background: #F4FBFB;
+        border: 1px solid #CFE9EC;
+      }
+      [data-slide="18"] .mf-tag {
+        flex: 0 0 auto;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        height: 26px;
+        padding: 0 8px;
+        border-radius: 6px;
+        background: var(--cyan);
+        color: #fff;
+        font-family: 'Inter', var(--sans);
+        font-size: 11.5px;
+        font-weight: 700;
+        letter-spacing: .03em;
+        white-space: nowrap;
+      }
+      [data-slide="18"] .mf-txt {
+        font-size: 14px;
+        line-height: 1.3;
+        color: #28535A;
+      }
+      [data-slide="18"] .mf-txt b { color: var(--ink); font-weight: 600; }
+      [data-slide="18"] .info-list {
+        margin: 0;
+        padding: 0;
+        list-style: none;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+      [data-slide="18"] .info-list li {
+        position: relative;
+        padding-left: 18px;
+        font-size: 14.5px;
+        line-height: 1.48;
+        color: #35415C;
+      }
+      [data-slide="18"] .info-list li::before {
+        content: '';
+        position: absolute;
+        left: 3px;
+        top: 8px;
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: var(--ac, var(--cyan));
+      }
+      [data-slide="18"] .info-list li b { color: var(--ink); font-weight: 600; }
+      [data-slide="18"] .info-list.or { --ac: #E8730C; }
+      [data-slide="18"] .info-foot {
+        margin-top: auto;
+        padding: 9px 11px;
+        border-radius: 10px;
+        background: var(--soft);
+        border: 1px solid var(--line);
+        font-size: 13px;
+        line-height: 1.4;
+        color: var(--gray);
+      }
+      [data-slide="18"] .info-foot b { color: var(--ink); font-weight: 600; }
+
+      /* attention card */
+      [data-slide="18"] .attn-layers {
+        display: flex;
+        align-items: stretch;
+        gap: 8px;
+        height: 64px;
+      }
+      [data-slide="18"] .al {
+        flex: 1 1 0;
+        min-width: 0;
+        border-radius: 9px;
+        background: linear-gradient(180deg, #FFC165, #F97316);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 2px;
+        color: #4A2200;
+        box-shadow: 0 5px 12px rgba(249, 115, 22, .2);
+      }
+      [data-slide="18"] .al b {
+        font-family: 'Inter', var(--sans);
+        font-size: 19px;
+        font-weight: 700;
+        line-height: 1;
+      }
+      [data-slide="18"] .al span {
+        font-size: 10.5px;
+        font-weight: 600;
+        line-height: 1.1;
+        opacity: .8;
+      }
+
+      /* arrangement card */
+      [data-slide="18"] .arrange {
+        display: flex;
+        align-items: stretch;
+        gap: 5px;
+        height: 68px;
+      }
+      [data-slide="18"] .ab {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 2px;
+        border-radius: 9px;
+        font-family: 'Inter', var(--sans);
+        font-size: 14px;
+        font-weight: 700;
+        line-height: 1.1;
+        white-space: nowrap;
+      }
+      [data-slide="18"] .ab span {
+        font-family: var(--sans);
+        font-size: 10.5px;
+        font-weight: 400;
+        opacity: .8;
+      }
+      [data-slide="18"] .ab.h {
+        flex: 8;
+        background: var(--cyan-soft);
+        border: 1.5px solid #BFE6EA;
+        color: var(--cyan);
+      }
+      [data-slide="18"] .ab.h.seven { flex: 7; }
+      [data-slide="18"] .ab.a {
+        flex: 2.6;
+        background: linear-gradient(180deg, #FFC165, #F97316);
+        border: 1.5px solid #E85D04;
+        color: #4A2200;
+        box-shadow: 0 4px 10px rgba(249, 115, 22, .18);
+      }
+      [data-slide="18"] .arrange-eq {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 10px 12px;
+        border-radius: 10px;
+        background: #F7F9FD;
+        border: 1px solid var(--line);
+        font-size: 14.5px;
+        font-weight: 600;
+        color: var(--ink);
+        line-height: 1.3;
+      }
+      [data-slide="18"] .arrange-eq b.cy { color: var(--cyan); font-weight: 700; }
+      [data-slide="18"] .arrange-eq b.or { color: #E8730C; font-weight: 700; }
+      /* ---------- token cost ---------- */
+      [data-slide="18"] .tok-row {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      [data-slide="18"] .tk-chip {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        height: 34px;
+        padding: 0 11px;
+        border-radius: 9px;
+        background: var(--blue-soft);
+        border: 1.5px solid var(--blue-line);
+        font-family: 'Inter', monospace;
+        font-weight: 700;
+        font-size: 17px;
+        color: var(--blue);
+      }
+      [data-slide="18"] .tok-row .pill {
+        margin-left: auto;
+        font-size: 12px;
+        padding: 4px 9px;
+      }
+      [data-slide="18"] .cost-wrap {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        padding: 9px 11px;
+        border-radius: 10px;
+        background: #F7F9FD;
+        border: 1px solid var(--line);
+      }
+      [data-slide="18"] .bar-row {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+      }
+      [data-slide="18"] .bar-lab {
+        flex: 0 0 86px;
+        font-size: 13px;
+        font-weight: 600;
+        color: var(--gray);
+        white-space: nowrap;
+      }
+      [data-slide="18"] .bar-track {
+        flex: 1 1 auto;
+        height: 15px;
+        border-radius: 5px;
+        background: #EEF2F8;
+        border: 1px solid var(--line);
+        overflow: hidden;
+      }
+      [data-slide="18"] .bar-fill { height: 100%; border-radius: 4px; }
+      [data-slide="18"] .bar-fill.full { width: 100%; background: linear-gradient(90deg, #0B6AE9, #5FA0FF); }
+      [data-slide="18"] .bar-fill.short { width: 33.3%; background: linear-gradient(90deg, #B86A05, #E8A84C); }
+      [data-slide="18"] .token-cost-line {
+        display: flex;
+        align-items: center;
+        gap: 13px;
+        padding: 8px 11px;
+        border-radius: 10px;
+        background: var(--amber-soft);
+        border: 1px solid #EAD2AA;
+      }
+      [data-slide="18"] .cost-big {
+        flex: 0 0 auto;
+        font-family: var(--sans);
+        font-weight: 700;
+        font-size: 31px;
+        line-height: 1;
+        color: var(--amber);
+        white-space: nowrap;
+      }
+      [data-slide="18"] .cost-big span { color: var(--gray-2); font-size: 19px; margin: 0 4px; }
+      [data-slide="18"] .cost-note {
+        font-size: 13px;
+        line-height: 1.36;
+        color: #4A3A20;
+      }
+      [data-slide="18"] .cost-note b { color: #6E4300; font-weight: 700; }
+      [data-slide="18"] .attn-layers { height: 54px; }
+      [data-slide="18"] .arrange { height: 56px; }
+      [data-slide="18"] .info-list li { font-size: 14px; line-height: 1.42; }
+      [data-slide="18"] .arrange-eq { padding: 8px 11px; font-size: 14px; }
+    `,
+    html: `
+      <div class="slide-inner">
+        <div class="slide-head">
+          <div class="eyebrow">支线 · 背景补充 · 逐碱基代价与 29+3 架构</div>
+          <h1 class="slide-title">逐碱基读取增加计算量，Evo 如何处理长序列？</h1>
+          <div class="premise">
+            CharLevelTokenizer 词表 512，以 <b>A/T/C/G/N</b> 为主，不按密码子也不按 BPE：序列约 <b>3 倍</b>长、注意力开销约 <b>9 倍</b>；Evo 1/1.5 的 32 层里只有 3 层注意力（第 <b>9/17/25</b> 层）。
+          </div>
+        </div>
+
+        <div class="content">
+          <div class="card stack-card">
+            <div class="stack-head">
+              <div class="stack-title">32 层堆叠：<b>29 层 Hyena 长卷积</b> + <b class="hot">3 层 Transformer 注意力</b></div>
+              <div class="stack-meta">总参数 <b>7B</b> · 上下文 8K</div>
+            </div>
+            <div class="stack-legend">
+              <span class="lg cy"><i></i>Hyena 长卷积 ×29 · 共 29 层</span>
+              <span class="lg or"><i></i>Transformer 注意力 ×3 · 第 9 / 17 / 25 层</span>
+              <span style="margin-left:auto;color:var(--gray-2)">编号从 1 开始</span>
+            </div>
+            <div class="layers" data-shared-id="shared-32-layers" aria-label="32 层堆叠：29 层 Hyena + 3 层注意力">${LAYERS}</div>
+            <div class="stack-foot">
+              <span><b>青色 29 层</b> = Hyena；<b>橙色 3 层</b> = 注意力。</span>
+              <span>32 层中只有 3 层做注意力，其余 29 层走 Hyena 长卷积。</span>
+            </div>
+          </div>
+
+          <div class="bottom">
+            <!-- tokenization cost -->
+            <div class="card info-card token-card" data-anim="rise" style="--d:.1s">
+              <div class="info-title"><span class="dot cy"></span>为什么逐碱基：不是密码子，也不是 BPE</div>
+              <div class="tok-row">
+                <span class="tk-chip">A</span><span class="tk-chip">T</span><span class="tk-chip">G</span><span class="tk-chip">C</span><span class="tk-chip">N</span>
+                <span class="pill pill-blue">1 bp / token</span>
+              </div>
+              <ul class="info-list">
+                <li><b>词表 512</b>，实际字符以 <b>A/T/C/G/N</b> 为主；保留单碱基分辨率，编码区、非编码区、调控序列都能覆盖。</li>
+                <li><b>密码子只覆盖编码区</b>，移码、重叠基因会让三联体边界失效；<b>k-mer / BPE</b> 能缩短，却牺牲单碱基分辨率与非编码覆盖。</li>
+              </ul>
+              <div class="cost-wrap">
+                <div class="bar-row">
+                  <span class="bar-lab">单碱基 L</span>
+                  <div class="bar-track"><div class="bar-fill full" data-anim="growX" style="--d:.45s"></div></div>
+                </div>
+                <div class="bar-row">
+                  <span class="bar-lab">密码子 L/3</span>
+                  <div class="bar-track"><div class="bar-fill short" data-anim="growX" style="--d:.55s"></div></div>
+                </div>
+              </div>
+              <div class="token-cost-line">
+                <div class="cost-big">3× <span>→</span> 9×</div>
+                <div class="cost-note"><b>长度约 3 倍 → 注意力开销约 9 倍</b>；仅估算全注意力矩阵的元素数。</div>
+              </div>
+              <div class="info-foot">取舍：<b>通用性与单碱基精度优先</b>，代价是序列更长、注意力更贵。</div>
+            </div>
+
+            <!-- 29+3 architecture -->
+            <div class="card info-card arch-card" data-anim="rise" style="--d:.2s">
+              <div class="info-title"><span class="dot or"></span>29 层 Hyena + 3 层注意力：分工</div>
+              <div class="attn-layers">
+                <div class="al"><b>9</b><span>第 9 层</span></div>
+                <div class="al"><b>17</b><span>第 17 层</span></div>
+                <div class="al"><b>25</b><span>第 25 层</span></div>
+              </div>
+              <div class="arrange">
+                <div class="ab h"><b>8H</b><span>第 1–8 层</span></div>
+                <div class="ab a"><b>A</b><span>第 9 层</span></div>
+                <div class="ab h seven"><b>7H</b><span>第 10–16 层</span></div>
+                <div class="ab a"><b>A</b><span>第 17 层</span></div>
+                <div class="ab h seven"><b>7H</b><span>第 18–24 层</span></div>
+                <div class="ab a"><b>A</b><span>第 25 层</span></div>
+                <div class="ab h seven"><b>7H</b><span>第 26–32 层</span></div>
+              </div>
+              <div class="arrange-eq">
+                <span>8H → A → 7H → A → 7H → A → 7H = <b>32 层</b></span>
+              </div>
+              <ul class="info-list or">
+                <li><b>Hyena ×29：</b>FFT 长卷积按相对距离混合历史信号，<b>O(L log L)</b>，不建 L×L 稠密注意力表。</li>
+                <li><b>注意力 ×3：</b>只在第 <b>9 / 17 / 25 层</b>（从 1 开始数）做精确内容匹配与全局核对。</li>
+              </ul>
+              <div class="info-foot">同一套 32 层结构沿用到 Evo 1.5：<b>架构不变，只继续加数据</b>。</div>
+            </div>
+          </div>
         </div>
       </div>
-
-      <div class="content">
-        <!-- LEFT: dual-track genome density comparison -->
-        <div class="genome-card">
-          <svg viewBox="0 0 1240 660" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
-            <defs>
-              <marker id="s18-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-                <path d="M0 0 L10 5 L0 10 Z" fill="#0E8F62"/>
-              </marker>
-              <marker id="s18-red" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-                <path d="M0 0 L10 5 L0 10 Z" fill="#BC3325"/>
-              </marker>
-              <marker id="s18-gray" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-                <path d="M0 0 L10 5 L0 10 Z" fill="#8A93A6"/>
-              </marker>
-              <linearGradient id="s18-desert" x1="0" y1="0" x2="1" y2="0">
-                <stop offset="0" stop-color="#E7EAF1"/>
-                <stop offset=".5" stop-color="#E0E4EC"/>
-                <stop offset="1" stop-color="#E7EAF1"/>
-              </linearGradient>
-            </defs>
-
-            <!-- ===== TOP TRACK: bacteria ===== -->
-            <text x="24" y="42" class="g-track-t">细菌基因组</text>
-            <rect x="176" y="15" width="228" height="36" rx="9" fill="#E6F5EE" stroke="#BFE3D1" stroke-width="1.5"/>
-            <text x="290" y="39" text-anchor="middle" class="g-badge-t" fill="#0E8F62">85–95% 全是干货</text>
-            <text x="1220" y="40" text-anchor="end" class="g-sub">干同一套活的基因，紧挨着排成流水线</text>
-
-            <g>
-              <rect x="20" y="76" width="1200" height="86" rx="11" fill="#E9EEF6" stroke="#D8DEEA" stroke-width="1.5"/>
-              <rect x="28" y="82" width="35" height="74" rx="4" fill="#0E8F9C"/>
-              <rect x="66" y="82" width="33" height="74" rx="4" fill="#0E8F62"/>
-              <rect x="102" y="82" width="45" height="74" rx="4" fill="#2E7DD1"/>
-              <rect x="150" y="82" width="38" height="74" rx="4" fill="#0E8F62"/>
-              <rect x="191" y="82" width="31" height="74" rx="4" fill="#0E8F9C"/>
-              <rect x="225" y="82" width="42" height="74" rx="4" fill="#2E7DD1"/>
-              <rect x="270" y="82" width="36" height="74" rx="4" fill="#0E8F9C"/>
-              <rect x="309" y="82" width="43" height="74" rx="4" fill="#0E8F62"/>
-              <rect x="355" y="82" width="35" height="74" rx="4" fill="#2E7DD1"/>
-              <rect x="393" y="82" width="40" height="74" rx="4" fill="#0E8F62"/>
-              <rect x="436" y="82" width="39" height="74" rx="4" fill="#0E8F9C"/>
-              <rect x="478" y="82" width="95" height="74" rx="4" fill="#B86A05"/>
-              <text x="525" y="128" text-anchor="middle" fill="#fff" font-size="19" font-weight="600">毒素</text>
-              <rect x="576" y="82" width="95" height="74" rx="4" fill="#0E8F62"/>
-              <text x="623" y="128" text-anchor="middle" fill="#fff" font-size="19" font-weight="600">解药</text>
-              <rect x="674" y="82" width="35" height="74" rx="4" fill="#0E8F62"/>
-              <rect x="712" y="82" width="38" height="74" rx="4" fill="#2E7DD1"/>
-              <rect x="753" y="82" width="45" height="74" rx="4" fill="#0E8F62"/>
-              <rect x="801" y="82" width="33" height="74" rx="4" fill="#0E8F9C"/>
-              <rect x="837" y="82" width="40" height="74" rx="4" fill="#2E7DD1"/>
-              <rect x="880" y="82" width="43" height="74" rx="4" fill="#0E8F9C"/>
-              <rect x="926" y="82" width="35" height="74" rx="4" fill="#0E8F62"/>
-              <rect x="964" y="82" width="42" height="74" rx="4" fill="#2E7DD1"/>
-              <rect x="1009" y="82" width="36" height="74" rx="4" fill="#0E8F62"/>
-              <rect x="1048" y="82" width="38" height="74" rx="4" fill="#0E8F9C"/>
-              <rect x="1089" y="82" width="43" height="74" rx="4" fill="#2E7DD1"/>
-              <rect x="1135" y="82" width="33" height="74" rx="4" fill="#0E8F9C"/>
-              <rect x="1171" y="82" width="41" height="74" rx="4" fill="#0E8F62"/>
-            </g>
-
-            <rect x="24" y="148" width="1192" height="6" rx="3" fill="#4FC08D" opacity=".65" data-anim="growX" style="--d:.15s"/>
-            <path d="M 525 160 Q 550 214 618 166" fill="none" stroke="#0E8F62" stroke-width="3.5" marker-end="url(#s18-green)" data-anim="draw" pathLength="1" style="--d:.25s"/>
-            <g data-anim="pop" style="--d:.6s">
-              <circle cx="645" cy="178" r="15" fill="#0E8F62"/>
-              <path d="M 638 178 L 643 183 L 652 173" fill="none" stroke="#fff" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
-              <text x="670" y="184" class="g-arc-t" fill="#0E8F62">续写一跳即中</text>
-              <text x="670" y="207" class="g-sub">毒素后面紧挨着的就是解药</text>
-            </g>
-
-            <!-- ===== BOTTOM TRACK: human / eukaryote ===== -->
-            <text x="24" y="296" class="g-track-t">人类 / 动植物基因组</text>
-            <rect x="320" y="270" width="214" height="36" rx="9" fill="#FDF3E3" stroke="#EFD3A8" stroke-width="1.5"/>
-            <text x="427" y="294" text-anchor="middle" class="g-badge-t" fill="#B86A05">约 98% 非编码留白</text>
-            <text x="1220" y="293" text-anchor="end" class="g-sub">协同基因常常分散在不同染色体上</text>
-
-            <rect x="20" y="326" width="1200" height="86" rx="11" fill="url(#s18-desert)" stroke="#D8DEEA" stroke-width="1.5"/>
-            <rect x="40" y="344" width="18" height="50" rx="4" fill="#0E8F9C"/>
-            <rect x="120" y="350" width="14" height="38" rx="4" fill="#2E7DD1"/>
-            <rect x="330" y="342" width="20" height="54" rx="4" fill="#0E8F62"/>
-            <rect x="530" y="350" width="16" height="38" rx="4" fill="#0E8F9C"/>
-            <rect x="780" y="344" width="18" height="50" rx="4" fill="#2E7DD1"/>
-            <rect x="1000" y="352" width="14" height="34" rx="4" fill="#0E8F62"/>
-            <path d="M 176 370 H 310 M 366 372 H 510 M 566 368 H 760 M 818 372 H 980 M 1034 370 H 1190" stroke="#C9D0DD" stroke-width="2" stroke-dasharray="2 12" stroke-linecap="round"/>
-
-            <rect x="24" y="366" width="514" height="6" rx="3" fill="#BC3325" opacity=".50" data-anim="growX" style="--d:.3s"/>
-            <path d="M 350 414 Q 450 482 552 416" fill="none" stroke="#BC3325" stroke-width="3.5" stroke-dasharray="7 5" marker-end="url(#s18-red)" data-anim="draw" pathLength="1" style="--d:.4s"/>
-            <g data-anim="pop" style="--d:.75s">
-              <circle cx="566" cy="366" r="17" fill="#BC3325"/>
-              <path d="M 559 359 L 573 373 M 573 359 L 559 373" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/>
-              <text x="612" y="316" class="g-arc-t" fill="#BC3325">续写扎进灰色空白区，撞毁</text>
-              <text x="24" y="452" class="g-note">约 98% 不编码 → 下一个多半是废序列</text>
-            </g>
-
-            <path d="M 789 394 Q 838 468 900 512" fill="none" stroke="#8A93A6" stroke-width="2.2" stroke-dasharray="6 6" marker-end="url(#s18-gray)" data-anim="draw" pathLength="1" style="--d:.55s"/>
-            <text x="910" y="588" class="g-note">虚线：配套基因在别处</text>
-            <g data-anim="fade" style="--d:.65s">
-              <text x="900" y="492" class="g-sub" style="font-weight:600; fill:#5E687C;">另一条完全不同的染色体</text>
-              <rect x="900" y="504" width="300" height="50" rx="10" fill="#E9EEF6" stroke="#D8DEEA" stroke-width="1.5"/>
-              <rect x="916" y="515" width="16" height="28" rx="4" fill="#0E8F9C"/>
-              <rect x="1008" y="517" width="14" height="24" rx="4" fill="#2E7DD1"/>
-              <rect x="1130" y="515" width="16" height="28" rx="4" fill="#0E8F62"/>
-              <path d="M 944 529 H 996 M 1034 529 H 1118 M 1158 529 H 1184" stroke="#C9D0DD" stroke-width="2" stroke-dasharray="2 10" stroke-linecap="round"/>
-            </g>
-
-            <text x="24" y="638" class="g-note-red">旁注：就算在细菌里，许多候选也要靠湿实验筛掉（如 T2TA 解毒候选约 50% 救活）。</text>
-            <text x="1220" y="638" text-anchor="end" class="g-note">能成，一半功劳归 AI，另一半靠细菌把代码写得极其紧凑。</text>
-          </svg>
-        </div>
-
-        <!-- RIGHT: image + discussion + judgment -->
-        <div class="side-col">
-          <div class="side-img" data-anim="fade" style="--d:.12s">
-            <div class="cap">
-              <b>人类基因组<br>大面积非编码荒漠</b>
-              <span>图源：Wikimedia Commons</span>
-            </div>
-          </div>
-
-          <div class="discussion-card" data-anim="rise" style="--d:.22s">
-            <div class="dc-k">论文 Discussion 自述</div>
-            <div class="dc-t">方法主要限于原核生物</div>
-            <div class="dc-d">论文自己也没有把它说成通用真核设计器：细菌/噬菌体才是这套训练与上下文补全的主场。</div>
-          </div>
-
-          <div class="insight-card" data-anim="rise" style="--d:.34s">
-            <div class="insight-k">我们的判断 · 为什么换物种就失灵</div>
-            <div class="insight-t">不是换个数据集，<br>而是<span class="hl">方法前提失效</span></div>
-            <div class="reason-list">
-              <div class="reason">
-                <span class="no">1</span>
-                <div><b>约 98% 是非编码区。</b>人类/动植物基因之间有大量空白，下一个基因后面大概率不是配套功能基因。</div>
-              </div>
-              <div class="reason">
-                <span class="no">2</span>
-                <div><b>协同基因可跨染色体。</b>“看邻居接龙”依赖基因相邻；在真核生物里，配套基因常不在同一条染色体上。</div>
-              </div>
-            </div>
-            <div class="insight-foot">
-              照搬到人类 DNA：<b>上下文不再能提示下一个功能基因</b>，这套玩法几乎肯定失灵。
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-  `
-});
+    `
+  });
+})();
