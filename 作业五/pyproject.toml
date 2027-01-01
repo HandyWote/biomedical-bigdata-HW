@@ -1,0 +1,26 @@
+[project]
+name = "homework5"
+version = "0.1.0"
+description = "生物与医学信息大数据课程论文：靶向 EGFR 的小分子活性二分类模型"
+authors = [{ name = "黄应辉" }]
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "numpy>=2.0",
+    "pandas>=2.2",
+    "rdkit>=2024.9",
+    "python-docx>=1.1",
+    "torch==2.13.0; sys_platform == 'linux'",
+    "triton-rocm==3.7.1; sys_platform == 'linux'",
+]
+
+[tool.uv]
+package = false
+
+[[tool.uv.index]]
+name = "pytorch-rocm"
+url = "https://download.pytorch.org/whl/rocm7.1"
+explicit = true
+
+[tool.uv.sources]
+torch = { index = "pytorch-rocm", marker = "sys_platform == 'linux'" }
+triton-rocm = { index = "pytorch-rocm", marker = "sys_platform == 'linux'" }

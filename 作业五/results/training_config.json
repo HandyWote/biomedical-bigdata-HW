@@ -1,0 +1,13 @@
+{
+  "seed": 2024611031,
+  "n_folds": 5,
+  "epochs": 20,
+  "batch_size": 256,
+  "learning_rate": 0.001,
+  "hidden_units": 256,
+  "dropout": 0.3,
+  "loss": "BCEWithLogitsLoss(pos_weight=neg/pos)",
+  "optimizer": "Adam",
+  "threshold": 0.5,
+  "device": "cuda"
+}

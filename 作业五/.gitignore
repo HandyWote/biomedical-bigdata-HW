@@ -1,0 +1,7 @@
+.venv/
+__pycache__/
+*.pyc
+.~lock.*
+data/processed/X_fp.npy
+data/processed/X_desc_raw.npy
+results/checkpoints/
