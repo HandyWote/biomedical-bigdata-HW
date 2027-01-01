@@ -1,0 +1,30 @@
+module.exports=({page,t,rect,line,dot,img,C,callout,layers})=>{
+ let s=page(11,'Evo 1.5 从原来的 8K 分支接着训练','同一个起点有两条路线。Evo 1 扩大窗口，Evo 1.5 保持窗口长度，继续预训练。','Nguyen et al.    /    Science 2024, Training procedure     ·     Merchant et al.    /    Nature 2026, Evo 1.5 pretraining','读到第二篇我们愣了一下。前一篇已经能读十三万多个位置，怎么又回到八千？翻到方法部分才知道，这是一个分支。扩窗的版本还用了两周训练，训练数据组成也有变化。另一支从原始 8K 模型第七万五千步继续训练。累计读过的序列量增加了，其中可以有重复数据。作者没有明确解释为什么选这条路线。');
+ layers(s,465,220,670,47,1);
+ rect(s,491,289,618,104,C.pale,'orig8shade','',7);t(s,'Evo 1   /   8K',500,290,600,60,35,C.blue,true,'center','orig8');t(s,'75,000 步   ·   7B 参数',500,346,600,39,23,C.muted,false,'center');
+ line(s,800,393,800,434,C.muted,3);line(s,417,434,1183,434,C.muted,3);[417,1183].forEach((x,i)=>{line(s,x,434,x,488,C.muted,3,'',true);t(s,i?'增加训练步数':'扩展上下文',x+20,443,247,42,22,C.muted,true)});
+ ['Evo 1   /   131K','Evo 1.5   /   8K'].forEach((v,i)=>{let x=80+i*766;rect(s,x,497,674,94,i?C.teal:C.blue,'bar'+i,'',6);t(s,v,x,497,674,94,37,C.white,true,'center','version'+i);t(s,i?'训练到 112,000 步，步数增加约 49%':'扩窗阶段额外训练了两周',x,603,674,57,26,C.ink,false,'center')});
+ callout(s,'8K 表示一次能读多长。继续训练增加了累计阅读量，模型参数量仍为 70 亿。','阅读笔记');
+ s=page(12,'正文突出了一组相差 20 个百分点的结果','给出 RpoS 对应基因的前 30%，比较补全得到的蛋白质序列与天然参考序列有多像。','Merchant et al.    /    Nature 649, p. 750    ·    数字按正文叙述引用，均为氨基酸序列恢复率','论文正文的例子很醒目，恢复率从百分之六十五到百分之八十五。这个分数描述的是与参考序列的相似程度，不能解释成百分之八十五的蛋白质都能工作。再看柱子下面的版本名，训练经历和窗口长度都变了。大家还记得两条路线从哪一个版本分出来吗？要看继续训练的收益，我们会先找回原来的 8K。');
+ t(s,'氨基酸序列恢复率',82,224,700,45,23,C.muted,true);[0,50,100].forEach(k=>{let y=620-k*3.08;t(s,k+'%',75,y-22,78,44,21,C.muted,false,'right');line(s,170,y,945,y,C.line,1.8)});
+ [65,85].forEach((k,i)=>{let x=264+i*375,h=k*3.08;rect(s,x,620-h,202,h,i?C.teal:C.blue,'bar'+i,'',4);t(s,k+'%',x-15,620-h-65,232,60,46,i?C.teal:C.blue,true,'center','barlabel'+i);t(s,i?'Evo 1.5   /   8K':'Evo 1   /   131K',x-74,630,350,48,26,C.ink,true,'center','version'+i)});
+ line(s,983,270,983,641,C.line,2);t(s,'+20',1032,306,466,136,110,C.blue,true);t(s,'个百分点',1037,452,450,54,35,C.ink,true);t(s,'同一个任务，两个训练版本。\n这差距能归给哪项改动？',1037,533,475,101,26,C.muted);
+ callout(s,'要看继续训练的收益，为什么不拿原来的 8K 和现在的 8K 比？','我们的疑问','click1_baseline');
+ s=page(13,'翻回图 1c，原始的 8K 也在里面','作者同时测了三个模型。正文选了一组做说明，整张图还给出了另外八组测试条件。','Merchant et al.    /    Nature 2026, Fig. 1c    ·    原图，柱高为均值，误差线为标准误，每组 n = 100','请看原图最左边的第一组，浅绿色是 Evo 1 的 131K，绿色是原始 8K，深色是 Evo 1.5。正文给出的两个整数和柱高略有出入，所以这一页统一按图估读。原始 8K 已经超过八成。我们接下来把三种测试对象、三种已知比例逐一配对，看看相同窗口下的差距有多大。');
+ img(s,'recovery.png',76,209,1448,338,'recFig');
+ // Follow the nine groups under the published plots into their cells on the next slide.
+ [0,1,2].forEach(j=>[0,1,2].forEach(i=>{const x=226+443*j+117*i;rect(s,x-18,543,36,5,['00847A','17AD9F','7DD5BF'][i],`heat${i}${j}`,'',3)}));
+ t(s,'读左侧第一组',80,570,300,54,28,C.ink,true);t(s,'RpoS   /   已知 30%',80,624,310,42,22,C.muted);
+ [['Evo 1   /   131K','约 63%','bar0','version0','barlabel0','BBE4D1'],['Evo 1   /   8K','约 82%','orig8shade','orig8','base8val','45C8AA'],['Evo 1.5   /   8K','约 87%','bar1','version1','barlabel1','0794AB']].forEach(([v,k,b,n,l,c],i)=>{let x=412+i*380;rect(s,x,559,340,8,c,b);t(s,v,x,574,340,39,22,C.muted,true,'center',n);t(s,k,x,612,340,62,40,i===1?C.blue:C.ink,true,'center',l)});
+ callout(s,'三项均按柱高估读，与上页正文中的整数略有出入。后续比较统一采用图中柱高。','读图说明');
+ s=page(14,'固定 8K 窗口，九组的平均增幅约为 4.4 个百分点','我们从同一张图读取柱高，把每一组 Evo 1.5 的恢复率减去原始 Evo 1 8K 的恢复率。','本组读图估算    /    Merchant et al. Fig. 1c    ·    九组等权，未重跑模型，未检验统计显著性','我们把比较对象换成同一起点的 8K。九个格子的差值都为正，但从一点三到七点一个百分点不等，九组等权平均约四点四。另一个有意思的现象是，131K 在这九组都低于原始 8K。最大窗口更长，并不保证短任务上的表现更好。两条路线训练量和数据构成都有差异，还要有更严格的对照才能分清原因。');
+ const diffs=[[5.1,1.3,1.5],[3.6,4.2,7.1],[4.2,6.2,6.3]];
+ t(s,'恢复率差值    /    单位为百分点',80,223,855,48,24,C.ink,true);
+ t(s,'已知比例',80,283,150,44,22,C.muted);
+ [30,50,80].forEach((k,i)=>{let x=244+229*i;t(s,k+'%',x,281,220,46,26,C.muted,true,'center');});
+ diffs.forEach((row,j)=>{let y=343+103*j;t(s,['RpoS','GyrA','FtsZ1'][j],80,y,164,94,29,C.ink,true,'left');row.forEach((d,i)=>{let x=244+229*i;rect(s,x,y,220,94,d>6?'006F69':d>5?'088D83':d>4?'7DD5BF':d>2?'ADE5D8':'DBF4EC',`heat${i}${j}`,'',5);t(s,'+'+d.toFixed(1),x,y,220,94,39,d>5?C.white:C.ink,true,'center')})});
+ line(s,980,239,980,640,C.line,2);
+ t(s,'约 4.4',1031,234,480,92,69,C.teal,true);t(s,'个百分点  ·  九组等权平均',1031,330,480,52,27,C.ink,true);line(s,1034,408,1516,408,C.line,2);
+ t(s,'9 / 9',1031,424,470,91,67,C.blue,true);t(s,'这九组里，131K 的平均恢复率\n都低于原始的 8K。',1031,529,490,100,27,C.ink,true);
+ callout(s,'九组差值都为正。两条分支的训练经历不同，不能把差距全归因于窗口长度。','我们的判断','click1_read');
+};
